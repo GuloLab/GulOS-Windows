@@ -12,3 +12,9 @@ desktop.ini
 *.log
 before.json
 after.json
+
+# Local third-party tools (AME Beta / AME Wizard - never commit binaries)
+tools/*
+!tools/AME-Wizard/
+tools/AME-Wizard/*
+!tools/AME-Wizard/README.txt

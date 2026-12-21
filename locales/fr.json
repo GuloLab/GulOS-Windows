@@ -68,9 +68,11 @@
   "opt_disable_bluetooth": "Désactiver le service Bluetooth (sans Bluetooth)",
   "opt_disable_wsearch": "Désactiver l'indexation Windows Search (WSearch)",
 
-  "page_ui_description": "Réglages Explorer et barre des tâches optionnels (décochés par défaut).",
+  "page_ui_description": "Réglages Explorer et barre des tâches (Terminer la tâche coché par défaut).",
   "page_ui_topline": "Sélectionnez les réglages optionnels d'interface",
   "page_ui_bottomline": "Les épingles, icônes du Bureau et thèmes ne sont jamais réinitialisés.",
+  "opt_ui_taskbar_end_task": "Ajouter 'Terminer la tâche' au clic droit sur la barre des tâches (natif Win11)",
+  "opt_ui_everything_toolbar": "Installer EverythingToolbar dans la barre des tâches et masquer Recherche (winget)",
   "opt_ui_classic_context": "Restaurer le menu contextuel classique Windows 10",
   "opt_ui_show_extensions": "Afficher les extensions de fichiers et les fichiers cachés",
   "opt_ui_clean_taskbar": "Masquer les boutons Affichage des tâches et Widgets",

@@ -8,6 +8,16 @@ actions:
       exeDir: true
       wait: true
 
+  # Enable native Windows 11 "End task" option in taskbar right-click menu
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings', value: 'TaskbarEndTask', type: REG_DWORD, data: '1', option: 'ui-taskbar-end-task'}
+
+  # Optional EverythingToolbar replacing only the taskbar Search button (Safe In-Place safeguard)
+  - !powerShell:
+      command: '& ".\scripts\07-install-everything-toolbar.ps1"'
+      exeDir: true
+      wait: true
+      option: 'ui-everything-toolbar'
+
   # Classic Windows 10 right-click context menu
   - !registryValue: {path: 'HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32', value: '', type: REG_SZ, data: '', option: 'ui-classic-context'}
 

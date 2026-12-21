@@ -41,7 +41,7 @@ Contrairement aux playbooks pensés uniquement pour une installation vierge, Gul
 
 ## Démarrage rapide (Application du playbook)
 
-1. Téléchargez **AME Wizard** depuis son site officiel ainsi que `GulOS-Playbook-0.1.0-FR.apbx` (ou `-EN.apbx`).
+1. Téléchargez **AME Wizard / AME Beta** depuis https://ameliorated.io/ (extrayez-le dans `tools\AME-Wizard\`, ignoré par Git, pour le garder en local dans le projet) ainsi que `GulOS-Playbook-0.1.0-FR.apbx` (ou `-EN.apbx`). Vous pouvez ensuite lancer `Launch-AME-Wizard.cmd` (ou `.\scripts\launch-ame-wizard.ps1`) pour ouvrir `dist\` à côté d'AME Wizard.
 2. Vérifiez l'empreinte SHA-256 avec `SHA256SUMS.txt`.
 3. Glissez-déposez le fichier `.apbx` dans AME Wizard.
 4. Lorsque AME Wizard le demande, désactivez temporairement la protection temps réel de Windows Defender afin que TrustedUninstaller puisse s'exécuter.

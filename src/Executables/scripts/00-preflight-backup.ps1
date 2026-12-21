@@ -173,6 +173,7 @@ if (-not [string]::IsNullOrWhiteSpace($userSid)) {
         @{ Name = 'hku_cdm';       Path = "HKU\$userSid\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" },
         @{ Name = 'hku_advinfo';   Path = "HKU\$userSid\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo" },
         @{ Name = 'hku_explorer';  Path = "HKU\$userSid\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" },
+        @{ Name = 'hku_search';    Path = "HKU\$userSid\Software\Microsoft\Windows\CurrentVersion\Search" },
         @{ Name = 'hku_gamebar';   Path = "HKU\$userSid\Software\Microsoft\GameBar" },
         @{ Name = 'hku_gamecfg';   Path = "HKU\$userSid\System\GameConfigStore" },
         @{ Name = 'hku_run';       Path = "HKU\$userSid\Software\Microsoft\Windows\CurrentVersion\Run" }
@@ -201,12 +202,16 @@ try {
     $sysUseLight = $null
     $accentColor = $null
     $colorizationColor = $null
+    $taskbarEndTask = $null
+    $searchboxTaskbarMode = $null
 
     if (-not [string]::IsNullOrWhiteSpace($userSid)) {
         $deskPath = "Registry::HKEY_USERS\$userSid\Control Panel\Desktop"
         $persPath = "Registry::HKEY_USERS\$userSid\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
         $accentPath = "Registry::HKEY_USERS\$userSid\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent"
         $dwmUserPath = "Registry::HKEY_USERS\$userSid\Software\Microsoft\Windows\DWM"
+        $tbDevPath = "Registry::HKEY_USERS\$userSid\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings"
+        $searchUserPath = "Registry::HKEY_USERS\$userSid\Software\Microsoft\Windows\CurrentVersion\Search"
 
         if (Test-Path -LiteralPath $deskPath) {
             $desk = Get-ItemProperty -LiteralPath $deskPath -ErrorAction SilentlyContinue
@@ -228,18 +233,26 @@ try {
             if ($null -eq $accentColor) { $accentColor = $dwmU.AccentColor }
             $colorizationColor = $dwmU.ColorizationColor
         }
+        if (Test-Path -LiteralPath $tbDevPath) {
+            $taskbarEndTask = (Get-ItemProperty -LiteralPath $tbDevPath -Name 'TaskbarEndTask' -ErrorAction SilentlyContinue).TaskbarEndTask
+        }
+        if (Test-Path -LiteralPath $searchUserPath) {
+            $searchboxTaskbarMode = (Get-ItemProperty -LiteralPath $searchUserPath -Name 'SearchboxTaskbarMode' -ErrorAction SilentlyContinue).SearchboxTaskbarMode
+        }
     }
 
     $appearanceObj = [PSCustomObject]@{
-        UserSid             = $userSid
-        WallPaper           = $wallPaper
-        WallpaperStyle      = $wallPaperStyle
-        TileWallpaper       = $tileWallpaper
-        AppsUseLightTheme   = $appsUseLight
+        UserSid              = $userSid
+        WallPaper            = $wallPaper
+        WallpaperStyle       = $wallPaperStyle
+        TileWallpaper        = $tileWallpaper
+        AppsUseLightTheme    = $appsUseLight
         SystemUsesLightTheme = $sysUseLight
-        AccentColor         = $accentColor
-        ColorizationColor   = $colorizationColor
-        LockScreenImagePath = $lockScreenImage
+        AccentColor          = $accentColor
+        ColorizationColor    = $colorizationColor
+        LockScreenImagePath  = $lockScreenImage
+        TaskbarEndTask       = $taskbarEndTask
+        SearchboxTaskbarMode = $searchboxTaskbarMode
     }
     $appearanceObj | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $backupDir 'appearance.json') -Encoding ASCII
     Write-GulOSLog -Level OK -Component 'preflight' -Message 'Appearance baseline saved (appearance.json).'

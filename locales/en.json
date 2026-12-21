@@ -68,9 +68,11 @@
   "opt_disable_bluetooth": "Disable Bluetooth Support service (no Bluetooth)",
   "opt_disable_wsearch": "Disable Windows Search indexing (WSearch)",
 
-  "page_ui_description": "Optional Explorer & taskbar tweaks (unchecked to preserve your layout).",
+  "page_ui_description": "Optional Explorer & taskbar tweaks (End Task enabled by default).",
   "page_ui_topline": "Select optional Explorer tweaks",
   "page_ui_bottomline": "Taskbar pins, desktop icons and themes are never reset.",
+  "opt_ui_taskbar_end_task": "Add 'End task' to taskbar right-click menu (native Win11 setting)",
+  "opt_ui_everything_toolbar": "Install EverythingToolbar in taskbar and hide Windows Search button (winget)",
   "opt_ui_classic_context": "Restore classic Windows 10 right-click context menu",
   "opt_ui_show_extensions": "Show file extensions and hidden files in Explorer",
   "opt_ui_clean_taskbar": "Hide Task View and Widgets buttons on taskbar",

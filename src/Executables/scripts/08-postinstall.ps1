@@ -97,6 +97,22 @@ if (Test-Path -LiteralPath $edgeFlag) {
     $lines.Add('')
 }
 
+$evSkippedFlag = Join-Path $script:GulOSLogsDir 'everything-toolbar-skipped.flag'
+if (Test-Path -LiteralPath $evSkippedFlag) {
+    $lines.Add('[WARNING] EverythingToolbar taskbar setup was SKIPPED:')
+    $lines.Add(('  ' + (Get-Content -LiteralPath $evSkippedFlag -Raw).Trim()))
+    $lines.Add('')
+}
+
+$evInstalledFlag = Join-Path $script:GulOSLogsDir 'everything-toolbar-installed.flag'
+if (Test-Path -LiteralPath $evInstalledFlag) {
+    $lines.Add('[INFO] EverythingToolbar:')
+    $lines.Add(('  ' + (Get-Content -LiteralPath $evInstalledFlag -Raw).Trim()))
+    $lines.Add('  On first sign-in after reboot, launch EverythingToolbar and complete its Setup Assistant')
+    $lines.Add('  to place the search box or icon on the Windows 11 taskbar.')
+    $lines.Add('')
+}
+
 if ($null -ne $afterData) {
     $lines.Add(('OS / Build              : {0} (Build {1})' -f $afterData.OS.Caption, $afterData.OS.BuildNumber))
     $lines.Add(('Defender Real-Time      : {0}' -f $afterData.Security.DefenderRealTimeEnabled))

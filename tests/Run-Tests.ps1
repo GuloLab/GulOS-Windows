@@ -171,6 +171,7 @@ try {
             'Executables\GulOS-Assets\lang.txt',
             'Executables\scripts\04-install-browsers.ps1',
             'Executables\scripts\07-apply-branding.ps1',
+            'Executables\scripts\07-install-everything-toolbar.ps1',
             'Executables\GulOS-Toolkit\Check-Drift.ps1',
             'Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1',
             'Executables\GulOS-Toolkit\strings-en.json',
@@ -232,6 +233,23 @@ try {
     }
     & (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Check-Drift.ps1') -CheckOnly -Quiet
     Assert-True ($LASTEXITCODE -eq 0) 'Check-Drift.ps1 -CheckOnly exits with code 0'
+
+    # Taskbar "End task" & EverythingToolbar invariants
+    $uiYml = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Configuration\tweaks\07-ui-explorer\main.yml') -Raw -Encoding UTF8
+    Assert-True ($uiYml -match "TaskbarEndTask.*option:\s*'ui-taskbar-end-task'") '07-ui-explorer defines TaskbarEndTask under ui-taskbar-end-task'
+    Assert-True ($uiYml -match '07-install-everything-toolbar\.ps1' -and $uiYml -match "option:\s*'ui-everything-toolbar'") '07-ui-explorer invokes 07-install-everything-toolbar.ps1 under ui-everything-toolbar'
+
+    $etText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\07-install-everything-toolbar.ps1') -Raw -Encoding ASCII
+    Assert-True ($etText -match 'voidtools\.Everything') '07-install-everything-toolbar.ps1 references voidtools.Everything'
+    Assert-True ($etText -match 'srwi\.EverythingToolbar\.Launcher') '07-install-everything-toolbar.ps1 references srwi.EverythingToolbar.Launcher'
+    Assert-True ($etText -match 'SearchboxTaskbarMode') '07-install-everything-toolbar.ps1 updates SearchboxTaskbarMode'
+    Assert-True ($etText -match 'everything-toolbar-skipped\.flag') '07-install-everything-toolbar.ps1 writes skipped safeguard flag'
+    Assert-True (($etText -notmatch 'Set-Service[^\r\n]*WSearch') -and ($etText -notmatch 'WSearch[^\r\n]*Disabled')) '07-install-everything-toolbar.ps1 does not disable WSearch'
+
+    $pfText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\00-preflight-backup.ps1') -Raw -Encoding ASCII
+    $rbText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Restore-Baseline.ps1') -Raw -Encoding ASCII
+    Assert-True (($pfText -match 'TaskbarEndTask') -and ($pfText -match 'SearchboxTaskbarMode')) '00-preflight-backup.ps1 backs up TaskbarEndTask & SearchboxTaskbarMode'
+    Assert-True (($rbText -match 'TaskbarEndTask') -and ($rbText -match 'SearchboxTaskbarMode')) 'Restore-Baseline.ps1 restores TaskbarEndTask & SearchboxTaskbarMode'
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) {
         Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue

@@ -203,6 +203,14 @@
         <CheckboxPage Description="{{page_ui_description}}">
             <TopLine Text="{{page_ui_topline}}" />
             <Options>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_ui_taskbar_end_task}}</Text>
+                    <Name>ui-taskbar-end-task</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_ui_everything_toolbar}}</Text>
+                    <Name>ui-everything-toolbar</Name>
+                </CheckboxOption>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_ui_classic_context}}</Text>
                     <Name>ui-classic-context</Name>

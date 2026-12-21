@@ -227,6 +227,44 @@ function Restore-Appearance {
         New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageStatus' -PropertyType DWord -Value 1 -Force -ErrorAction SilentlyContinue | Out-Null
         Write-Host ("  Restored lockscreen: {0}" -f $ap.LockScreenImagePath) -ForegroundColor Green
     }
+
+    # Taskbar "End task" setting
+    $apProps = @($ap.PSObject.Properties.Name)
+    if ($apProps -contains 'TaskbarEndTask') {
+        $tbDevKey = Join-Path $rootUser 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings'
+        if ($null -eq $ap.TaskbarEndTask) {
+            if (Test-Path -LiteralPath $tbDevKey) {
+                Remove-ItemProperty -LiteralPath $tbDevKey -Name 'TaskbarEndTask' -ErrorAction SilentlyContinue
+            }
+            Write-Host '  Cleared TaskbarEndTask override (returned to Windows default).' -ForegroundColor Green
+        } else {
+            if (-not (Test-Path -LiteralPath $tbDevKey)) { New-Item -Path $tbDevKey -Force | Out-Null }
+            $endTaskInt = ConvertTo-RegDWordInt32 -Value $ap.TaskbarEndTask
+            New-ItemProperty -LiteralPath $tbDevKey -Name 'TaskbarEndTask' -PropertyType DWord -Value $endTaskInt -Force -ErrorAction SilentlyContinue | Out-Null
+            Write-Host ("  Restored TaskbarEndTask -> {0}" -f $endTaskInt) -ForegroundColor Green
+        }
+    }
+
+    # Taskbar Search button mode
+    if ($apProps -contains 'SearchboxTaskbarMode') {
+        $searchKey = Join-Path $rootUser 'Software\Microsoft\Windows\CurrentVersion\Search'
+        if ($null -eq $ap.SearchboxTaskbarMode) {
+            if (Test-Path -LiteralPath $searchKey) {
+                Remove-ItemProperty -LiteralPath $searchKey -Name 'SearchboxTaskbarMode' -ErrorAction SilentlyContinue
+            }
+            Write-Host '  Cleared SearchboxTaskbarMode override (returned to Windows default).' -ForegroundColor Green
+        } else {
+            if (-not (Test-Path -LiteralPath $searchKey)) { New-Item -Path $searchKey -Force | Out-Null }
+            $searchInt = ConvertTo-RegDWordInt32 -Value $ap.SearchboxTaskbarMode
+            New-ItemProperty -LiteralPath $searchKey -Name 'SearchboxTaskbarMode' -PropertyType DWord -Value $searchInt -Force -ErrorAction SilentlyContinue | Out-Null
+            Write-Host ("  Restored SearchboxTaskbarMode -> {0}" -f $searchInt) -ForegroundColor Green
+        }
+        if ((Test-Path -LiteralPath "$env:ProgramFiles\EverythingToolbar\EverythingToolbar.Launcher.exe") -or
+            (Test-Path -LiteralPath "${env:ProgramFiles(x86)}\EverythingToolbar\EverythingToolbar.Launcher.exe")) {
+            Write-Host '  Tip: to uninstall EverythingToolbar, run: winget uninstall srwi.EverythingToolbar.Launcher' -ForegroundColor DarkGray
+        }
+    }
+
     Write-Host '  Appearance baseline restore finished (sign out/in to refresh).' -ForegroundColor Green
 }
 
