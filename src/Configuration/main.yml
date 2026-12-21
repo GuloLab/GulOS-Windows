@@ -1,0 +1,28 @@
+---
+title: GulOS OSINT
+description: Legal OSINT & OPSEC Windows 11 24H2/25H2/26H2 playbook with full reversible Toolkit.
+privilege: TrustedInstaller
+actions:
+  - !writeStatus: {status: 'Running preflight checks and saving baseline (incl. MAC/TZ/DNS)...'}
+  - !task: {path: 'tweaks\00-preflight-backup\main.yml'}
+
+  - !writeStatus: {status: 'Disabling telemetry, CEIP, ads and AI features...'}
+  - !task: {path: 'tweaks\01-telemetry\main.yml'}
+
+  - !writeStatus: {status: 'Applying OPSEC privacy settings...'}
+  - !task: {path: 'tweaks\02-opsec-privacy\main.yml'}
+
+  - !writeStatus: {status: 'Applying network anti-leak hardening...'}
+  - !task: {path: 'tweaks\03-network-opsec\main.yml'}
+
+  - !writeStatus: {status: 'Installing OSINT browsers and managing Edge...'}
+  - !task: {path: 'tweaks\04-browsers-compartment\main.yml'}
+
+  - !writeStatus: {status: 'Installing selected OSINT tools via winget...'}
+  - !task: {path: 'tweaks\05-osint-suite\main.yml'}
+
+  - !writeStatus: {status: 'Cleaning targeted bloatware and configuring services...'}
+  - !task: {path: 'tweaks\06-bloatware-services\main.yml'}
+
+  - !writeStatus: {status: 'Deploying GulOS OSINT Toolkit and generating report...'}
+  - !task: {path: 'tweaks\07-postinstall\main.yml'}

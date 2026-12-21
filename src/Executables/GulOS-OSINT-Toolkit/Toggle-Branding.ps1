@@ -1,0 +1,113 @@
+# GulOS OSINT Toolkit - Toggle Official Visual Identity (Cobalt-Petrol & Cyan-Glacier)
+# Safe In-Place: uses assets in C:\ProgramData\GulOS-OSINT\Assets\ and allows full reset.
+
+$ErrorActionPreference = 'Continue'
+$id = [Security.Principal.WindowsIdentity]::GetCurrent()
+$p = New-Object Security.Principal.WindowsPrincipal($id)
+if (-not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Host 'Administrator privileges required.' -ForegroundColor Red
+    Read-Host 'Press Enter to continue' | Out-Null
+    exit 1
+}
+
+$assetsDir = 'C:\ProgramData\GulOS-OSINT\Assets'
+$wpPath = Join-Path $assetsDir 'wallpaper.png'
+$lsPath = Join-Path $assetsDir 'lockscreen.png'
+$cspKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\PersonalizationCSP'
+
+function Set-OsintWallpaper {
+    if (-not (Test-Path -LiteralPath $wpPath)) {
+        Write-Host ("Wallpaper asset not found: {0}" -f $wpPath) -ForegroundColor Yellow
+        return
+    }
+    Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name 'WallPaper' -Value $wpPath
+    Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name 'WallpaperStyle' -Value '10'
+    Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name 'TileWallpaper' -Value '0'
+    try {
+        if (-not ('GulOSOsintNative.ToolkitWallpaper' -as [type])) {
+            Add-Type -Namespace 'GulOSOsintNative' -Name 'ToolkitWallpaper' -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Auto, SetLastError = true)]
+public static extern int SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni);
+'@ -ErrorAction Stop
+        }
+        [GulOSOsintNative.ToolkitWallpaper]::SystemParametersInfo(0x0014, 0, $wpPath, 0x01 -bor 0x02) | Out-Null
+    } catch { }
+    Write-Host 'Applied GulOS OSINT wallpaper.' -ForegroundColor Cyan
+}
+
+function Set-OsintLockscreen {
+    if (-not (Test-Path -LiteralPath $lsPath)) {
+        Write-Host ("Lockscreen asset not found: {0}" -f $lsPath) -ForegroundColor Yellow
+        return
+    }
+    if (-not (Test-Path -LiteralPath $cspKey)) { New-Item -Path $cspKey -Force | Out-Null }
+    New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImagePath' -PropertyType String -Value $lsPath -Force | Out-Null
+    New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageUrl' -PropertyType String -Value $lsPath -Force | Out-Null
+    New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageStatus' -PropertyType DWord -Value 1 -Force | Out-Null
+    Write-Host 'Applied GulOS OSINT lockscreen.' -ForegroundColor Cyan
+}
+
+function Clear-OsintLockscreen {
+    if (Test-Path -LiteralPath $cspKey) {
+        Remove-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImagePath' -ErrorAction SilentlyContinue
+        Remove-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageUrl' -ErrorAction SilentlyContinue
+        Remove-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageStatus' -ErrorAction SilentlyContinue
+    }
+    Write-Host 'Cleared PersonalizationCSP lockscreen override.' -ForegroundColor Green
+}
+
+function Set-OsintAccent {
+    $accentAbgr = [BitConverter]::ToInt32([byte[]](0x18, 0xE8, 0xF5, 0xFF), 0)
+    $colorizationArgb = [BitConverter]::ToInt32([byte[]](0xF5, 0xE8, 0x18, 0xC4), 0)
+    [byte[]]$paletteBytes = @(
+        0xE8, 0xFA, 0xFC, 0xFF,
+        0x91, 0xF2, 0xF9, 0xFF,
+        0x6F, 0xF7, 0xFF, 0xFF,
+        0x18, 0xE8, 0xF5, 0xFF,
+        0x11, 0xB8, 0xC7, 0xFF,
+        0x0E, 0x83, 0x99, 0xFF,
+        0x1B, 0x3F, 0x59, 0xFF,
+        0x0D, 0x25, 0x36, 0xFF
+    )
+    $persKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+    if (-not (Test-Path -LiteralPath $persKey)) { New-Item -Path $persKey -Force | Out-Null }
+    New-ItemProperty -LiteralPath $persKey -Name 'AppsUseLightTheme' -PropertyType DWord -Value 0 -Force | Out-Null
+    New-ItemProperty -LiteralPath $persKey -Name 'SystemUsesLightTheme' -PropertyType DWord -Value 0 -Force | Out-Null
+
+    $dwmKey = 'HKCU:\Software\Microsoft\Windows\DWM'
+    if (-not (Test-Path -LiteralPath $dwmKey)) { New-Item -Path $dwmKey -Force | Out-Null }
+    New-ItemProperty -LiteralPath $dwmKey -Name 'AccentColor' -PropertyType DWord -Value $accentAbgr -Force | Out-Null
+    New-ItemProperty -LiteralPath $dwmKey -Name 'ColorizationColor' -PropertyType DWord -Value $colorizationArgb -Force | Out-Null
+    New-ItemProperty -LiteralPath $dwmKey -Name 'ColorizationAfterglow' -PropertyType DWord -Value $colorizationArgb -Force | Out-Null
+    New-ItemProperty -LiteralPath $dwmKey -Name 'ColorPrevalence' -PropertyType DWord -Value 1 -Force | Out-Null
+
+    $accKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent'
+    if (-not (Test-Path -LiteralPath $accKey)) { New-Item -Path $accKey -Force | Out-Null }
+    New-ItemProperty -LiteralPath $accKey -Name 'AccentColorMenu' -PropertyType DWord -Value $accentAbgr -Force | Out-Null
+    New-ItemProperty -LiteralPath $accKey -Name 'StartColorMenu' -PropertyType DWord -Value $accentAbgr -Force | Out-Null
+    New-ItemProperty -LiteralPath $accKey -Name 'AccentPalette' -PropertyType Binary -Value $paletteBytes -Force | Out-Null
+
+    Write-Host 'Applied dark mode and Cyan-Glacier (#18E8F5) accent palette.' -ForegroundColor Cyan
+}
+
+while ($true) {
+    Write-Host ''
+    Write-Host '--- GulOS OSINT Visual Identity (Cobalt-Petrol & Cyan-Glacier) ---' -ForegroundColor Cyan
+    Write-Host '  1. Apply ALL (Wallpaper + Lockscreen + Dark Mode & #18E8F5 Accent)'
+    Write-Host '  2. Apply Desktop Wallpaper only (1920x1080 3D CGI)'
+    Write-Host '  3. Apply Lockscreen only (1920x1080 Cobalt/Cyan)'
+    Write-Host '  4. Clear Lockscreen override (return control to Windows Settings)'
+    Write-Host '  5. Apply Dark Mode + Cyan-Glacier (#18E8F5) Accent'
+    Write-Host '  0. Back'
+    $c = Read-Host 'Select'
+
+    switch ($c) {
+        '1' { Set-OsintWallpaper; Set-OsintLockscreen; Set-OsintAccent }
+        '2' { Set-OsintWallpaper }
+        '3' { Set-OsintLockscreen }
+        '4' { Clear-OsintLockscreen }
+        '5' { Set-OsintAccent }
+        '0' { return }
+        default { Write-Host 'Invalid choice.' -ForegroundColor Yellow }
+    }
+}

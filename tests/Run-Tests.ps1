@@ -1,0 +1,140 @@
+# GulOS OSINT - Automated Non-Destructive Test Suite (PowerShell 5.1)
+
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Path (Split-Path -Path $MyInvocation.MyCommand.Path -Parent) -Parent
+$failures = New-Object System.Collections.Generic.List[string]
+function Assert-True([bool]$Cond, [string]$Msg) {
+    if ($Cond) { Write-Host ("  [PASS] {0}" -f $Msg) -ForegroundColor Green }
+    else { Write-Host ("  [FAIL] {0}" -f $Msg) -ForegroundColor Red; $failures.Add($Msg) | Out-Null }
+}
+
+Write-Host '============================================================' -ForegroundColor Cyan
+Write-Host '  GulOS OSINT - Automated Test Suite' -ForegroundColor Cyan
+Write-Host '============================================================' -ForegroundColor Cyan
+
+$tmpRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("GulOS-OSINT-Tests-{0}" -f [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $tmpRoot -Force | Out-Null
+
+try {
+    # 1. Repository validation
+    Write-Host "`n[1/7] Repository validation"
+    & (Join-Path $repoRoot 'scripts\validate-playbook.ps1') -RepoRoot $repoRoot
+    Assert-True ($LASTEXITCODE -eq 0) 'validate-playbook.ps1 exits 0'
+
+    # 2. MAC generator math (Unicast=0, LAA=1)
+    Write-Host "`n[2/7] LAA MAC generator verification (50 samples)"
+    $macScript = Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Toggle-MacSpoof.ps1'
+    $tok = $null; $pe = $null
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile($macScript, [ref]$tok, [ref]$pe)
+    $fnAst = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'New-ValidLaaMacAddress' }, $true)
+    Assert-True ($null -ne $fnAst) 'Found New-ValidLaaMacAddress function'
+    if ($null -ne $fnAst) {
+        Invoke-Expression $fnAst.Extent.Text
+        $bad = 0
+        for ($i = 0; $i -lt 50; $i++) {
+            $m = New-ValidLaaMacAddress
+            if ($m -notmatch '^[0-9A-F][26AE][0-9A-F]{10}$') { $bad++ }
+        }
+        Assert-True ($bad -eq 0) 'All 50 random MACs are valid unicast LAA addresses'
+        $ouiMac = New-ValidLaaMacAddress -OuiPrefix '001B21'
+        Assert-True ($ouiMac -match '^021B21[0-9A-F]{6}$') ("OUI prefix forced to LAA unicast ({0})" -f $ouiMac)
+    }
+
+    # 3. Bloatware safety & VPN regex
+    Write-Host "`n[3/7] Bloatware safety invariants & VPN exclusion regex"
+    $bloatTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\06-cleanup-bloatware.ps1') -Raw -Encoding ASCII
+    Assert-True ($bloatTxt -notmatch 'Remove-Appx(?:Provisioned)?Package[^\r\n]*\*') 'Zero wildcards in Appx removal'
+    $tMatch = [regex]::Match($bloatTxt, '(?s)\$targets\s*=\s*@\((.*?)\)')
+    Assert-True $tMatch.Success 'Located $targets list in 06-cleanup-bloatware.ps1'
+    $tBlock = if ($tMatch.Success) { $tMatch.Groups[1].Value } else { '' }
+    foreach ($prot in @('Microsoft.WindowsStore', 'Microsoft.DesktopAppInstaller', 'Microsoft.WindowsTerminal', 'WebView', 'NVIDIA', 'Realtek', 'Intel')) {
+        Assert-True ($tBlock -notmatch [regex]::Escape($prot)) ("Protected package '{0}' absent from removal list" -f $prot)
+    }
+    $commonTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\common.ps1') -Raw -Encoding ASCII
+    $rxM = [regex]::Match($commonTxt, "\`$excludePattern\s*=\s*'([^']+)'")
+    Assert-True $rxM.Success 'Loaded VPN/virtual exclusion regex'
+    if ($rxM.Success) {
+        $pat = $rxM.Groups[1].Value
+        Assert-True ('Mullvad' -match $pat -and 'WireGuard Tunnel' -match $pat -and 'vEthernet (WSL)' -match $pat) 'Excludes Mullvad/WireGuard/WSL'
+        Assert-True ('Ethernet' -notmatch $pat -and 'Wi-Fi' -notmatch $pat) 'Keeps physical Ethernet/Wi-Fi'
+    }
+
+    # 4. Case workspace self-test (UTC + SHA-256 + tamper detection)
+    Write-Host "`n[4/7] Case workspace & SHA-256 integrity self-test"
+    $caseTmp = Join-Path $tmpRoot 'cases'
+    New-Item -ItemType Directory -Path $caseTmp -Force | Out-Null
+    & (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Manage-CaseWorkspace.ps1') -SelfTestDir $caseTmp
+    Assert-True ($LASTEXITCODE -eq 0) 'Manage-CaseWorkspace.ps1 -SelfTestDir exits 0'
+
+    # 5. OSINT GUI Toolkit SelfTest & Cyan-Glacier color math
+    Write-Host "`n[5/7] OSINT GUI Toolkit SelfTest & color math"
+    & (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\GulOS-OSINT-GUI.ps1') -SelfTest
+    Assert-True ($LASTEXITCODE -eq 0) 'GulOS-OSINT-GUI.ps1 -SelfTest exits 0'
+
+    $abgrInt = [BitConverter]::ToInt32([byte[]](0x18, 0xE8, 0xF5, 0xFF), 0)
+    $abgrHex = ('0x{0:X8}' -f [BitConverter]::ToUInt32([BitConverter]::GetBytes($abgrInt), 0))
+    Assert-True ($abgrHex -eq '0xFFF5E818') ("Cyan-Glacier ABGR equals 0xFFF5E818 (got {0})" -f $abgrHex)
+    $argbInt = [BitConverter]::ToInt32([byte[]](0xF5, 0xE8, 0x18, 0xC4), 0)
+    $argbHex = ('0x{0:X8}' -f [BitConverter]::ToUInt32([BitConverter]::GetBytes($argbInt), 0))
+    Assert-True ($argbHex -eq '0xC418E8F5') ("Cyan-Glacier ARGB equals 0xC418E8F5 (got {0})" -f $argbHex)
+    foreach ($bf in @((Join-Path $repoRoot 'src\Executables\scripts\07-apply-branding.ps1'), (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1'))) {
+        $bTxt = Get-Content -LiteralPath $bf -Raw -Encoding ASCII
+        $bm = [regex]::Match($bTxt, '\[byte\[\]\]\$paletteBytes\s*=\s*@\(([^)]+)\)')
+        $cnt = if ($bm.Success) { @([regex]::Matches($bm.Groups[1].Value, '0x[0-9A-Fa-f]{2}')).Count } else { 0 }
+        Assert-True ($cnt -eq 32) ("{0} defines 32-byte AccentPalette (got {1})" -f (Split-Path $bf -Leaf), $cnt)
+    }
+    $rbTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Restore-Baseline.ps1') -Raw -Encoding ASCII
+    Assert-True ($rbTxt -match 'function ConvertTo-RegDWordInt32') 'Restore-Baseline.ps1 defines ConvertTo-RegDWordInt32'
+
+    # 6. Build EN & FR .apbx archives & verify integrity
+    Write-Host "`n[6/7] End-to-end APBX build & archive checks"
+    & (Join-Path $repoRoot 'scripts\build-apbx.ps1') -SkipValidation
+    Assert-True ($LASTEXITCODE -eq 0) 'build-apbx.ps1 exits 0'
+    $sz = (Get-Command -Name '7z.exe' -ErrorAction Stop).Source
+    foreach ($lang in @('EN', 'FR')) {
+        $apbx = Join-Path $repoRoot ("dist\GulOS-OSINT-0.1.0-{0}.apbx" -f $lang)
+        & $sz t -pmalte $apbx | Out-Null
+        Assert-True ($LASTEXITCODE -eq 0) ("7z integrity OK for {0}" -f $lang)
+        $list = (& $sz l -pmalte $apbx) -join "`n"
+        foreach ($mh in @('playbook.conf', 'playbook.png', 'Configuration\main.yml', 'Configuration\custom.yml', 'Executables\GulOS-OSINT-Assets\icon.ico', 'Executables\GulOS-OSINT-Assets\wallpaper.png', 'Executables\GulOS-OSINT-Assets\lockscreen.png', 'Executables\GulOS-OSINT-Assets\theme.json', 'Executables\GulOS-OSINT-Assets\lang.txt', 'Executables\scripts\07-apply-branding.ps1', 'Executables\GulOS-OSINT-Toolkit\GulOS-OSINT-GUI.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-MacSpoof.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-KillSwitch.ps1')) {
+            Assert-True ($list -match [regex]::Escape($mh)) ("{0} contains {1}" -f $lang, $mh)
+        }
+        Assert-True ($list -notmatch 'playbook\.conf\.template') ("{0} excludes template" -f $lang)
+        Assert-True ($list -notmatch '\\raw\\') ("{0} excludes \raw\" -f $lang)
+        Assert-True ($list -notmatch '\\proposals\\') ("{0} excludes \proposals\" -f $lang)
+
+        $ext = Join-Path $tmpRoot ("ext-{0}" -f $lang)
+        New-Item -ItemType Directory -Path $ext -Force | Out-Null
+        & $sz e -y -pmalte "-o$ext" $apbx 'playbook.conf' 'Executables\GulOS-OSINT-Assets\lang.txt' | Out-Null
+        Assert-True (((Get-Content -LiteralPath (Join-Path $ext 'lang.txt') -Raw).Trim()) -eq $lang.ToLowerInvariant()) ("{0} lang.txt matches" -f $lang)
+        $cb = [System.IO.File]::ReadAllBytes((Join-Path $ext 'playbook.conf'))
+        Assert-True (-not ($cb.Length -ge 3 -and $cb[0] -eq 0xEF -and $cb[1] -eq 0xBB -and $cb[2] -eq 0xBF)) ("{0} playbook.conf UTF-8 no-BOM" -f $lang)
+        $ct = [System.Text.Encoding]::UTF8.GetString($cb)
+        $xd = New-Object System.Xml.XmlDocument; $xd.LoadXml($ct)
+        $builds = @($xd.Playbook.SupportedBuilds.string)
+        $reqs = @($xd.Playbook.Requirements.Requirement)
+        Assert-True (($builds -contains '26100') -and ($builds -contains '26200') -and ($builds -contains '26300')) ("{0} supports 26100/26200/26300" -f $lang)
+        Assert-True (($reqs -contains 'DefenderToggled') -and ($reqs -contains 'NoPendingUpdates')) ("{0} requires DefenderToggled & NoPendingUpdates" -f $lang)
+    }
+
+    # 7. Offline OPSEC audit JSON contract
+    Write-Host "`n[7/7] Offline OPSEC audit JSON contract"
+    $opJson = Join-Path $tmpRoot 'opsec.json'
+    & (Join-Path $repoRoot 'scripts\audit-opsec.ps1') -OutputPath $opJson -Quiet -NoPrompt
+    Assert-True ($LASTEXITCODE -eq 0) 'audit-opsec.ps1 exits 0'
+    $obj = Get-Content -LiteralPath $opJson -Raw | ConvertFrom-Json
+    foreach ($p in @('Timestamp', 'OS', 'Security', 'Opsec', 'Performance')) {
+        Assert-True (@($obj.PSObject.Properties.Name) -contains $p) ("opsec.json contains '{0}'" -f $p)
+    }
+    Assert-True ($null -eq $obj.Opsec.OnlineCheck) 'Offline audit performed zero online check'
+} finally {
+    if (Test-Path -LiteralPath $tmpRoot) { Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Host ''
+if ($failures.Count -gt 0) {
+    Write-Host ("TESTS FAILED: {0} failure(s)." -f $failures.Count) -ForegroundColor Red
+    exit 1
+}
+Write-Host 'ALL TESTS PASSED: 0 failures.' -ForegroundColor Green
+exit 0

@@ -1,0 +1,19 @@
+---
+title: Bloatware, OneDrive & Services
+description: Strict exact-match bloatware cleanup, optional OneDrive handling, telemetry services and optional peripheral services.
+actions:
+  - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode CoreBloatware',       exeDir: true, wait: true}
+  - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode OneDriveNoAutostart', exeDir: true, wait: true, option: 'onedrive-no-autostart'}
+  - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode OneDriveRemove',      exeDir: true, wait: true, option: 'onedrive-remove'}
+  - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode FastStartupOff',      exeDir: true, wait: true, option: 'fast-startup-off'}
+
+  - !service: {name: 'DiagTrack', operation: change, startup: 4}
+  - !service: {name: 'dmwappushservice', operation: change, startup: 4}
+  - !service: {name: 'MapsBroker', operation: change, startup: 4}
+  - !service: {name: 'RetailDemo', operation: change, startup: 4}
+  - !service: {name: 'RemoteRegistry', operation: change, startup: 4}
+  - !service: {name: 'WerSvc', operation: change, startup: 3}
+
+  - !service: {name: 'Spooler', operation: change, startup: 4, option: 'disable-printing'}
+  - !service: {name: 'bthserv', operation: change, startup: 4, option: 'disable-bluetooth'}
+  - !service: {name: 'WSearch', operation: change, startup: 4, option: 'disable-wsearch'}

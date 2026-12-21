@@ -1,0 +1,15 @@
+# Build artifacts
+dist/
+*.apbx
+*.tmp
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local logs / exports
+*.log
+before.json
+after.json
+opsec.json

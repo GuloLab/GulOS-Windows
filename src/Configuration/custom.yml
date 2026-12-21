@@ -1,0 +1,6 @@
+---
+title: GulOS OSINT (Legacy Entry Point)
+description: Delegates to main.yml for older AME Wizard builds.
+privilege: TrustedInstaller
+actions:
+  - !task: {path: 'main.yml'}

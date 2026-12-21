@@ -1,0 +1,6 @@
+---
+title: Browsers & Compartmentalization
+description: Installs selected OSINT browsers BEFORE Edge removal safeguard check.
+actions:
+  - !task: {path: 'tweaks\04-browsers-compartment\browsers.yml'}
+  - !task: {path: 'tweaks\04-browsers-compartment\edge.yml'}

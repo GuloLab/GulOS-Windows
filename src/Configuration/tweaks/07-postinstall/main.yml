@@ -1,0 +1,23 @@
+---
+title: Post-Install, OSINT Toolkit & Optional Branding
+description: Deploys assets and GulOS OSINT Toolkit, applies opt-in visual identity and writes install-report.txt.
+actions:
+  - !powerShell:
+      command: '& ".\scripts\07-postinstall.ps1"'
+      exeDir: true
+      wait: true
+  - !powerShell:
+      command: '& ".\scripts\07-apply-branding.ps1" -Mode Wallpaper'
+      exeDir: true
+      wait: true
+      option: 'brand-wallpaper'
+  - !powerShell:
+      command: '& ".\scripts\07-apply-branding.ps1" -Mode Lockscreen'
+      exeDir: true
+      wait: true
+      option: 'brand-lockscreen'
+  - !powerShell:
+      command: '& ".\scripts\07-apply-branding.ps1" -Mode Accent'
+      exeDir: true
+      wait: true
+      option: 'brand-accent'
