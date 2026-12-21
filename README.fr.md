@@ -47,7 +47,7 @@ Contrairement aux playbooks pensés uniquement pour une installation vierge, Gul
 4. Lorsque AME Wizard le demande, désactivez temporairement la protection temps réel de Windows Defender afin que TrustedUninstaller puisse s'exécuter.
 5. Passez en revue les pages d'options (les valeurs sûres sont présélectionnées) puis lancez l'application.
 6. **Redémarrez Windows** et **réactivez la protection temps réel de Windows Defender** dans *Sécurité Windows -> Protection contre les virus et menaces -> Gérer les paramètres*.
-7. Consultez `C:\ProgramData\GulOS\Logs\install-report.txt` et lancez **GulOS Toolkit** depuis le Menu Démarrer pour l'audit ou les bascules réversibles.
+7. Consultez `C:\ProgramData\GulOS\Logs\install-report.txt` et lancez **GulOS Toolkit** (interface graphique **Orange Dawn / Dusk** bilingue FR/EN, ou `--cli` pour le mode terminal) depuis le Menu Démarrer pour l'audit ou les bascules réversibles.
 
 ## Build local
 

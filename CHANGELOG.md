@@ -5,6 +5,15 @@ All notable changes to **GulOS FOR WINDOWS Playbook** are documented in this fil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Bilingual EN/FR **GulOS Toolkit** with automatic language detection (`Assets\lang.txt` injected per `.apbx` build) and live `EN / FR` switcher.
+- Native WinForms **GulOS Toolkit GUI** (`GulOS-Toolkit-GUI.ps1`) styled with the official **Orange Dawn / Dusk** palette (`#120E1D`, `#1F1830`, `#FF7A2F`, `#FFE2C4`) and headless `-SelfTest` validation (`Launch-Toolkit.cmd --cli` keeps CLI mode accessible).
+- Optional privacy browser installer via `winget` (`install-firefox`, `install-brave`, `install-librewolf`) executed **before** Edge removal safeguard checks.
+- Optional **`GulOS Laptop Balanced`** power profile (`power-laptop`) preserving battery efficiency on DC while keeping AC responsive.
+- Enhanced validator checks for `RadioPage` `DefaultOption` integrity, Toolkit EN/FR string parity, and `browsers.yml -> edge-debloat.yml` ordering.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

@@ -74,6 +74,13 @@ foreach ($lang in $Languages) {
         $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
         [System.IO.File]::WriteAllText((Join-Path $stageDir 'playbook.conf'), $rendered, $utf8NoBom)
 
+        # Inject active build language so GulOS Toolkit opens in the matching locale
+        $stageAssetsDir = Join-Path $stageDir 'Executables\GulOS-Assets'
+        if (-not (Test-Path -LiteralPath $stageAssetsDir)) {
+            New-Item -ItemType Directory -Path $stageAssetsDir -Force | Out-Null
+        }
+        [System.IO.File]::WriteAllText((Join-Path $stageAssetsDir 'lang.txt'), $langLower, $utf8NoBom)
+
         $outName = "GulOS-Playbook-{0}-{1}.apbx" -f $Version, $langUpper
         $outPath = Join-Path $distDir $outName
         if (Test-Path -LiteralPath $outPath) {

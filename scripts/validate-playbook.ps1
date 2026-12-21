@@ -102,6 +102,41 @@ try {
             Add-CheckError ("Invalid rendered XML for locale '{0}': {1}" -f $pair.Lang, $_.Exception.Message)
         }
     }
+    # Check every RadioPage DefaultOption exists inside that same RadioPage
+    $xmlTemplateCheck = New-Object System.Xml.XmlDocument
+    $xmlTemplateCheck.LoadXml($rendered)
+    $radioPages = $xmlTemplateCheck.SelectNodes('//RadioPage')
+    $radioErrors = 0
+    foreach ($rp in $radioPages) {
+        $defOpt = $rp.GetAttribute('DefaultOption')
+        $optNames = @($rp.SelectNodes('Options/RadioOption/Name') | ForEach-Object { $_.InnerText })
+        if ([string]::IsNullOrWhiteSpace($defOpt) -or ($optNames -notcontains $defOpt)) {
+            Add-CheckError ("RadioPage DefaultOption '{0}' not found in page options: {1}" -f $defOpt, ($optNames -join ', '))
+            $radioErrors++
+        }
+    }
+    if ($radioErrors -eq 0) {
+        Add-CheckPass ("All RadioPage DefaultOption attributes match valid options ({0} pages)" -f $radioPages.Count)
+    }
+
+    # Verify Toolkit bilingual string parity
+    $tkEnPath = Join-Path $execDir 'GulOS-Toolkit\strings-en.json'
+    $tkFrPath = Join-Path $execDir 'GulOS-Toolkit\strings-fr.json'
+    if ((Test-Path -LiteralPath $tkEnPath) -and (Test-Path -LiteralPath $tkFrPath)) {
+        $tkEn = Get-Content -LiteralPath $tkEnPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $tkFr = Get-Content -LiteralPath $tkFrPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $tkEnKeys = @($tkEn.PSObject.Properties.Name | Sort-Object)
+        $tkFrKeys = @($tkFr.PSObject.Properties.Name | Sort-Object)
+        $tkMissingFr = @($tkEnKeys | Where-Object { $tkFrKeys -notcontains $_ })
+        $tkMissingEn = @($tkFrKeys | Where-Object { $tkEnKeys -notcontains $_ })
+        if ($tkMissingFr.Count -gt 0 -or $tkMissingEn.Count -gt 0) {
+            Add-CheckError ("Toolkit locale parity mismatch (missing FR: {0}; missing EN: {1})" -f ($tkMissingFr -join ', '), ($tkMissingEn -join ', '))
+        } else {
+            Add-CheckPass ("Toolkit EN/FR string parity verified ({0} keys)" -f $tkEnKeys.Count)
+        }
+    } else {
+        Add-CheckError 'Missing Toolkit strings-en.json or strings-fr.json'
+    }
 } catch {
     Add-CheckError ("Failed to parse locale JSON: {0}" -f $_.Exception.Message)
 }
@@ -149,6 +184,19 @@ if (-not (Test-Path -LiteralPath $customYml)) {
         Add-CheckPass 'Legacy wrapper custom.yml delegates to main.yml'
     } else {
         Add-CheckError 'src\Configuration\custom.yml does not delegate to main.yml'
+    }
+}
+
+# Verify browsers.yml runs BEFORE edge-debloat.yml in 04-ai-bloatware\main.yml
+$aiMain = Join-Path $confDir 'tweaks\04-ai-bloatware\main.yml'
+if (Test-Path -LiteralPath $aiMain) {
+    $aiText = Get-Content -LiteralPath $aiMain -Raw -Encoding UTF8
+    $idxBrowsers = $aiText.IndexOf('browsers.yml')
+    $idxEdge = $aiText.IndexOf('edge-debloat.yml')
+    if ($idxBrowsers -ge 0 -and $idxEdge -ge 0 -and $idxBrowsers -lt $idxEdge) {
+        Add-CheckPass 'Order verified: browsers.yml runs before edge-debloat.yml'
+    } else {
+        Add-CheckError '04-ai-bloatware\main.yml must run browsers.yml before edge-debloat.yml'
     }
 }
 

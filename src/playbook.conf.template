@@ -93,6 +93,25 @@
             <BottomLine Text="{{page_edge_bottomline}}" />
         </RadioPage>
 
+        <CheckboxPage Description="{{page_browsers_description}}">
+            <TopLine Text="{{page_browsers_topline}}" />
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_install_firefox}}</Text>
+                    <Name>install-firefox</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_install_brave}}</Text>
+                    <Name>install-brave</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_install_librewolf}}</Text>
+                    <Name>install-librewolf</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_browsers_bottomline}}" />
+        </CheckboxPage>
+
         <RadioPage DefaultOption="xbox-keep" Description="{{page_xbox_description}}">
             <TopLine Text="{{page_xbox_topline}}" />
             <Options>
@@ -145,6 +164,10 @@
                 <RadioOption>
                     <Text>{{opt_power_gulos}}</Text>
                     <Name>power-gulos</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_power_laptop}}</Text>
+                    <Name>power-laptop</Name>
                 </RadioOption>
             </Options>
             <BottomLine Text="{{page_power_bottomline}}" />

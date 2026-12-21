@@ -3,5 +3,7 @@ title: AI & Bloatware Cleanup
 description: Blocks Copilot, Recall and Widgets, debloats or removes Edge safely, and removes strictly targeted Appx bloatware.
 actions:
   - !task: {path: 'tweaks\04-ai-bloatware\ai-widgets.yml'}
+  # Install optional privacy browsers BEFORE Edge removal guard check
+  - !task: {path: 'tweaks\04-ai-bloatware\browsers.yml'}
   - !task: {path: 'tweaks\04-ai-bloatware\edge-debloat.yml'}
   - !task: {path: 'tweaks\04-ai-bloatware\apps.yml'}

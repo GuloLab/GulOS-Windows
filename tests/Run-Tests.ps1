@@ -168,7 +168,12 @@ try {
             'Executables\GulOS-Assets\icon.ico',
             'Executables\GulOS-Assets\wallpaper.png',
             'Executables\GulOS-Assets\lockscreen.png',
+            'Executables\GulOS-Assets\lang.txt',
+            'Executables\scripts\04-install-browsers.ps1',
             'Executables\scripts\07-apply-branding.ps1',
+            'Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1',
+            'Executables\GulOS-Toolkit\strings-en.json',
+            'Executables\GulOS-Toolkit\strings-fr.json',
             'Executables\GulOS-Toolkit\Toggle-Branding.ps1'
         )) {
             Assert-True ($listing -match [regex]::Escape($mustHave)) ("{0} archive contains {1}" -f $lang, $mustHave)
@@ -177,10 +182,13 @@ try {
             Assert-True ($listing -notmatch [regex]::Escape($mustNotHave)) ("{0} archive excludes {1}" -f $lang, $mustNotHave)
         }
 
-        # Extract playbook.conf to temp dir to verify UTF-8 no-BOM, XML validity, Title & no placeholders
+        # Extract playbook.conf & lang.txt to temp dir
         $extractDir = Join-Path $tmpRoot ("conf-{0}" -f $lang)
         New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
-        & $sevenZip e -y -pmalte "-o$extractDir" $apbx 'playbook.conf' | Out-Null
+        & $sevenZip e -y -pmalte "-o$extractDir" $apbx 'playbook.conf' 'Executables\GulOS-Assets\lang.txt' | Out-Null
+        $langFileExt = Join-Path $extractDir 'lang.txt'
+        $langVal = if (Test-Path -LiteralPath $langFileExt) { (Get-Content -LiteralPath $langFileExt -Raw).Trim() } else { '' }
+        Assert-True ($langVal -eq $lang.ToLowerInvariant()) ("{0} archive lang.txt equals '{1}' (got '{2}')" -f $lang, $lang.ToLowerInvariant(), $langVal)
         $confFile = Join-Path $extractDir 'playbook.conf'
         $confBytes = [System.IO.File]::ReadAllBytes($confFile)
         $hasBom = ($confBytes.Length -ge 3 -and $confBytes[0] -eq 0xEF -and $confBytes[1] -eq 0xBB -and $confBytes[2] -eq 0xBF)
@@ -206,9 +214,11 @@ try {
     }
 
     # ------------------------------------------------------------
-    # Group 6: Read-only Audit-System JSON contract
+    # Group 6: Read-only Audit-System JSON contract & GUI SelfTest
     # ------------------------------------------------------------
-    Write-Host "`n[6/6] Read-only Audit-System JSON contract"
+    Write-Host "`n[6/6] Read-only Audit-System JSON contract & GUI SelfTest"
+    & (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1') -SelfTest
+    Assert-True ($LASTEXITCODE -eq 0) 'GulOS-Toolkit-GUI.ps1 -SelfTest exits with code 0'
     $auditJson = Join-Path $tmpRoot 'audit.json'
     & (Join-Path $repoRoot 'scripts\audit-system.ps1') -OutputPath $auditJson -Quiet -NoPrompt
     Assert-True ($LASTEXITCODE -eq 0) 'audit-system.ps1 exits with code 0'

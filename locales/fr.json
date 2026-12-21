@@ -30,6 +30,13 @@
   "opt_edge_debloat": "Conserver Edge et le débloater via policies officielles (recommandé)",
   "opt_edge_remove": "Désinstaller Edge (annulé proprement si aucun autre navigateur présent)",
 
+  "page_browsers_description": "Navigateurs vie privée via winget (décochés par défaut).",
+  "page_browsers_topline": "Installer des navigateurs alternatifs vie privée",
+  "page_browsers_bottomline": "Installés avant le contrôle de retrait d'Edge. Nécessite Internet et winget (ignoré si hors-ligne).",
+  "opt_install_firefox": "Installer Mozilla Firefox (via winget)",
+  "opt_install_brave": "Installer Brave Browser (via winget)",
+  "opt_install_librewolf": "Installer LibreWolf (fork Firefox durci via winget)",
+
   "page_xbox_description": "Écosystème Microsoft Store et Xbox / Game Pass.",
   "page_xbox_topline": "Choisissez comment gérer les apps Xbox",
   "page_xbox_bottomline": "Le Microsoft Store et Winget sont toujours conservés.",
@@ -50,6 +57,7 @@
   "page_power_bottomline": "Sur ordinateur portable ou configuration Ryzen OEM, conserver le plan actuel est généralement préférable.",
   "opt_power_keep": "Conserver le plan d'alimentation actuel (recommandé PC portable / réglé)",
   "opt_power_gulos": "Ajouter et activer le plan GulOS Performance (orienté bureau)",
+  "opt_power_laptop": "Ajouter et activer GulOS Laptop Balanced (réactif secteur, économe batterie)",
 
   "page_tuning_description": "Tuning et périphériques optionnels (réversibles dans GulOS Toolkit).",
   "page_tuning_topline": "Sélectionnez les options de tuning et périphériques",

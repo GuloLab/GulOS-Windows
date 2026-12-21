@@ -23,9 +23,9 @@ GulOS-Windows/
 │   │       ├── 07-ui-explorer/       # Asset deploy + 100% opt-in Explorer & visual identity tweaks
 │   │       └── 08-postinstall/       # GulOS Toolkit install, branded shortcut, install report
 │   └── Executables/
-│       ├── GulOS-Assets/             # Runtime brand assets bundled in .apbx (icon.ico, wallpaper.png, lockscreen.png)
-│       ├── scripts/                  # PowerShell 5.1 idempotent helpers (incl. 07-apply-branding.ps1)
-│       └── GulOS-Toolkit/            # Reversible CLI tools (incl. Toggle-Branding.ps1)
+│       ├── GulOS-Assets/             # Runtime brand assets bundled in .apbx (icon.ico, wallpaper.png, lockscreen.png, lang.txt)
+│       ├── scripts/                  # PowerShell 5.1 idempotent helpers (incl. 04-install-browsers.ps1, 07-apply-branding.ps1)
+│       └── GulOS-Toolkit/            # Bilingual EN/FR GUI & CLI tools (GulOS-Toolkit-GUI.ps1, strings-*.json, Toggle-*.ps1)
 ├── locales/
 │   ├── en.json                       # English UI strings for AME Wizard
 │   └── fr.json                       # French UI strings for AME Wizard

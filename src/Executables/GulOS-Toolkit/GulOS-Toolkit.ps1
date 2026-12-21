@@ -1,10 +1,12 @@
-# GulOS Toolkit - Interactive CLI menu for reversible toggles, audit & baseline restore
+# GulOS FOR WINDOWS - Bilingual CLI Toolkit Menu (PowerShell 5.1, pure ASCII)
+# Loads localized strings from strings-en.json / strings-fr.json (UTF-8).
 
 $ErrorActionPreference = 'Continue'
 $toolkitDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
 $gulosRoot = 'C:\ProgramData\GulOS'
 $logsDir = Join-Path $gulosRoot 'Logs'
-$backupsDir = Join-Path $gulosRoot 'Backups'
+$assetsDir = Join-Path $gulosRoot 'Assets'
+$langFile = Join-Path $assetsDir 'lang.txt'
 
 function Test-Admin {
     $id = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -12,73 +14,97 @@ function Test-Admin {
     return $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
+function Get-ToolkitLanguage {
+    if (Test-Path -LiteralPath $langFile) {
+        $raw = (Get-Content -LiteralPath $langFile -Raw -ErrorAction SilentlyContinue).Trim().ToLowerInvariant()
+        if ($raw -in @('en', 'fr')) { return $raw }
+    }
+    try {
+        $ui = (Get-UICulture).TwoLetterISOLanguageName.ToLowerInvariant()
+        if ($ui -eq 'fr') { return 'fr' }
+    } catch {
+        # Fallback to English
+    }
+    return 'en'
+}
+
+function Load-ToolkitStrings {
+    param([string]$Lang)
+    $path = Join-Path $toolkitDir ("strings-{0}.json" -f $Lang)
+    if (-not (Test-Path -LiteralPath $path)) {
+        $path = Join-Path $toolkitDir 'strings-en.json'
+    }
+    return (Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json)
+}
+
+$currentLang = Get-ToolkitLanguage
+$str = Load-ToolkitStrings -Lang $currentLang
+
 while ($true) {
     Clear-Host
-    Write-Host '============================================================' -ForegroundColor Cyan
-    Write-Host '  GulOS FOR WINDOWS - Toolkit v0.1.0' -ForegroundColor Cyan
-    Write-Host '  https://github.com/GuloLab/GulOS-Windows' -ForegroundColor Cyan
-    Write-Host '============================================================' -ForegroundColor Cyan
+    Write-Host '============================================================' -ForegroundColor DarkYellow
+    Write-Host ("  {0}" -f $str.app_title) -ForegroundColor White
+    Write-Host ("  {0}" -f $str.subtitle) -ForegroundColor Yellow
+    Write-Host '  https://github.com/GuloLab/GulOS-Windows' -ForegroundColor Gray
+    Write-Host '============================================================' -ForegroundColor DarkYellow
     if (-not (Test-Admin)) {
-        Write-Host '  [NOTE] Not running as Administrator. Toggle actions require elevation.' -ForegroundColor Yellow
+        Write-Host ("  {0}" -f $str.not_admin_note) -ForegroundColor Yellow
     }
     Write-Host ''
-    Write-Host '  1. Audit System (read-only snapshot)'
-    Write-Host '  2. Compare Before vs After audit'
-    Write-Host '  3. Toggle VBS / HVCI (Core Isolation)'
-    Write-Host '  4. Toggle Windows Update Driver Updates'
-    Write-Host '  5. Toggle MPO (Multi-Plane Overlay / GPU troubleshooting)'
-    Write-Host '  6. Toggle Peripherals (Printers / Bluetooth / Windows Search)'
-    Write-Host '  7. GulOS Visual Identity (Wallpaper / Lockscreen / Accent #FF7A2F)'
-    Write-Host '  8. Restore from Baseline Backup / System Restore'
-    Write-Host '  9. Open Logs & Backups folder'
-    Write-Host '  0. Exit'
+    Write-Host ("  1. {0}" -f $str.btn_audit)
+    Write-Host ("  2. {0}" -f $str.btn_compare)
+    Write-Host ("  3. {0}" -f $str.btn_vbs)
+    Write-Host ("  4. {0}" -f $str.btn_wudrivers)
+    Write-Host ("  5. {0}" -f $str.btn_mpo)
+    Write-Host ("  6. {0}" -f $str.btn_peripherals)
+    Write-Host ("  7. {0}" -f $str.btn_branding)
+    Write-Host ("  8. {0}" -f $str.btn_restore)
+    Write-Host ("  9. {0}" -f $str.btn_logs)
+    Write-Host ("  L. {0} [{1}]" -f $str.btn_lang, $currentLang.ToUpperInvariant())
+    Write-Host ("  0. {0}" -f $str.btn_exit)
     Write-Host ''
 
-    $choice = Read-Host 'Select an option'
-    switch ($choice) {
-        '1' {
-            & (Join-Path $toolkitDir 'Audit-System.ps1')
-        }
+    $choice = (Read-Host $str.prompt_select).Trim()
+    switch ($choice.ToUpperInvariant()) {
+        '1' { & (Join-Path $toolkitDir 'Audit-System.ps1') }
         '2' {
             $before = Join-Path $logsDir 'before.json'
             if (Test-Path -LiteralPath $before) {
                 & (Join-Path $toolkitDir 'Audit-System.ps1') -CompareWith $before
             } else {
-                Write-Host ("Before snapshot not found: {0}" -f $before) -ForegroundColor Yellow
-                Read-Host 'Press Enter to continue' | Out-Null
+                Write-Host ("{0} {1}" -f $str.msg_before_missing, $before) -ForegroundColor Yellow
+                Read-Host $str.msg_press_enter | Out-Null
             }
         }
-        '3' {
-            & (Join-Path $toolkitDir 'Toggle-VBS.ps1')
-        }
-        '4' {
-            & (Join-Path $toolkitDir 'Toggle-WUDrivers.ps1')
-        }
-        '5' {
-            & (Join-Path $toolkitDir 'Toggle-MPO.ps1')
-        }
-        '6' {
-            & (Join-Path $toolkitDir 'Toggle-Peripherals.ps1')
-        }
-        '7' {
-            & (Join-Path $toolkitDir 'Toggle-Branding.ps1')
-        }
-        '8' {
-            & (Join-Path $toolkitDir 'Restore-Baseline.ps1')
-        }
+        '3' { & (Join-Path $toolkitDir 'Toggle-VBS.ps1') }
+        '4' { & (Join-Path $toolkitDir 'Toggle-WUDrivers.ps1') }
+        '5' { & (Join-Path $toolkitDir 'Toggle-MPO.ps1') }
+        '6' { & (Join-Path $toolkitDir 'Toggle-Peripherals.ps1') }
+        '7' { & (Join-Path $toolkitDir 'Toggle-Branding.ps1') }
+        '8' { & (Join-Path $toolkitDir 'Restore-Baseline.ps1') }
         '9' {
             if (Test-Path -LiteralPath $gulosRoot) {
                 Start-Process explorer.exe -ArgumentList $gulosRoot
             } else {
-                Write-Host ("Folder does not exist yet: {0}" -f $gulosRoot) -ForegroundColor Yellow
-                Read-Host 'Press Enter to continue' | Out-Null
+                Write-Host ("{0} {1}" -f $str.msg_folder_missing, $gulosRoot) -ForegroundColor Yellow
+                Read-Host $str.msg_press_enter | Out-Null
             }
         }
-        '0' {
-            exit 0
+        'L' {
+            $currentLang = if ($currentLang -eq 'fr') { 'en' } else { 'fr' }
+            $str = Load-ToolkitStrings -Lang $currentLang
+            if (Test-Admin) {
+                if (-not (Test-Path -LiteralPath $assetsDir)) {
+                    New-Item -ItemType Directory -Path $assetsDir -Force | Out-Null
+                }
+                Set-Content -LiteralPath $langFile -Value $currentLang -Encoding ASCII -NoNewline -ErrorAction SilentlyContinue
+            }
+            Write-Host ("  {0}" -f $str.msg_lang_saved) -ForegroundColor Green
+            Start-Sleep -Milliseconds 600
         }
+        '0' { exit 0 }
         default {
-            Write-Host 'Invalid choice.' -ForegroundColor Yellow
+            Write-Host $str.msg_invalid_choice -ForegroundColor Yellow
             Start-Sleep -Seconds 1
         }
     }

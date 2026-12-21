@@ -2,12 +2,19 @@
 title: Power & Visual Options
 description: Optional GulOS Performance power plan, Fast Startup toggle and balanced visual effects tuning.
 actions:
-  # Optional GulOS Performance plan (never deletes existing plans)
+  # Optional GulOS Performance plan (desktop, never deletes existing plans)
   - !powerShell:
       command: '& ".\scripts\05-configure-power.ps1" -Action GulOSPlan'
       exeDir: true
       wait: true
       option: 'power-gulos'
+
+  # Optional GulOS Laptop Balanced plan (responsive AC, battery-saving DC)
+  - !powerShell:
+      command: '& ".\scripts\05-configure-power.ps1" -Action GulOSLaptopPlan'
+      exeDir: true
+      wait: true
+      option: 'power-laptop'
 
   # Disable Fast Startup for clean reboots (checked by default)
   - !powerShell:

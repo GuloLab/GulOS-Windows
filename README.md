@@ -47,7 +47,7 @@ Unlike playbooks that assume a freshly formatted drive, GulOS Playbook is safe t
 4. When prompted by AME Wizard, temporarily disable Windows Defender Real-Time Protection so TrustedUninstaller can run.
 5. Review the feature pages (safe defaults are preselected) and run the playbook.
 6. **Restart Windows** and **re-enable Windows Defender Real-Time Protection** in *Windows Security -> Virus & threat protection -> Manage settings*.
-7. Review `C:\ProgramData\GulOS\Logs\install-report.txt` and launch **GulOS Toolkit** from the Start Menu for audits or reversible toggles.
+7. Review `C:\ProgramData\GulOS\Logs\install-report.txt` and launch **GulOS Toolkit** (bilingual EN/FR **Orange Dawn / Dusk** GUI, or `--cli` for terminal menu) from the Start Menu for audits or reversible toggles.
 
 ## Building Locally
 

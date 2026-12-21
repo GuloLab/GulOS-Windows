@@ -30,6 +30,13 @@
   "opt_edge_debloat": "Keep Edge and debloat via official policies (recommended)",
   "opt_edge_remove": "Uninstall Edge (aborts safely if no other browser is installed)",
 
+  "page_browsers_description": "Optional privacy browsers installed via winget (unchecked by default).",
+  "page_browsers_topline": "Install alternative privacy browsers",
+  "page_browsers_bottomline": "Installed before Edge removal check. Requires internet & winget (skipped gracefully if offline).",
+  "opt_install_firefox": "Install Mozilla Firefox (via winget)",
+  "opt_install_brave": "Install Brave Browser (via winget)",
+  "opt_install_librewolf": "Install LibreWolf (hardened Firefox fork via winget)",
+
   "page_xbox_description": "Microsoft Store & Xbox / Game Pass ecosystem.",
   "page_xbox_topline": "Choose how to handle Xbox apps",
   "page_xbox_bottomline": "Microsoft Store and Winget are always preserved.",
@@ -50,6 +57,7 @@
   "page_power_bottomline": "Laptop and Ryzen OEM setups usually perform best with their current plan.",
   "opt_power_keep": "Keep current power plan (recommended for laptops / tuned PCs)",
   "opt_power_gulos": "Add and activate GulOS Performance plan (desktop oriented)",
+  "opt_power_laptop": "Add and activate GulOS Laptop Balanced plan (responsive AC, battery-saving DC)",
 
   "page_tuning_description": "Performance tuning & optional peripherals (reversible in GulOS Toolkit).",
   "page_tuning_topline": "Select tuning and peripheral options",
