@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2026-12-21
 
 ### Added
-- Initial **Safe In-Place** Windows 11 24H2 (`26100`) / 25H2 (`26200`) AME Wizard playbook (`EN` and `FR` builds from a single source).
+- Initial **Safe In-Place** Windows 11 24H2 (`26100`) / 25H2 (`26200`) / 26H2 (`26300`) AME Wizard playbook (`EN` and `FR` builds from a single source).
+- Modern AME Wizard entry point `Configuration\main.yml` plus legacy `custom.yml` delegating wrapper, `NoPendingUpdates` + `DefenderToggled` requirements, and UI descriptions constrained to <= 85 characters.
 - Immutable baseline backup (`services.json`, `tasks.json`, `power.json`, `dns.json`, `appearance.json`, `registry-manifest.json`, targeted `.reg` exports) and System Restore point creation.
 - Telemetry, CEIP, AppCompat, ads/suggestions, Copilot/Recall/Widgets and LLMNR/WPAD reduction while keeping Defender, Firewall, SmartScreen, UAC, VBS/HVCI and Windows Update security intact.
 - Opt-in encrypted DNS (DoH) for active physical DHCP adapters only (VPN/virtual/static DNS skipped) and optional Wi-Fi MAC randomization.

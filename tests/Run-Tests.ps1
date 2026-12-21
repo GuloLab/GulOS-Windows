@@ -163,6 +163,7 @@ try {
         foreach ($mustHave in @(
             'playbook.conf',
             'playbook.png',
+            'Configuration\main.yml',
             'Configuration\custom.yml',
             'Executables\GulOS-Assets\icon.ico',
             'Executables\GulOS-Assets\wallpaper.png',
@@ -191,6 +192,14 @@ try {
             $xml = New-Object System.Xml.XmlDocument
             $xml.LoadXml($confText)
             Assert-True ($xml.Playbook.Title -eq 'GulOS FOR WINDOWS') ("{0} playbook.conf Title is 'GulOS FOR WINDOWS'" -f $lang)
+            $builds = @($xml.Playbook.SupportedBuilds.string)
+            foreach ($b in @('26100', '26200', '26300')) {
+                Assert-True ($builds -contains $b) ("{0} playbook.conf supports build {1}" -f $lang, $b)
+            }
+            $reqs = @($xml.Playbook.Requirements.Requirement)
+            foreach ($r in @('DefenderToggled', 'NoPendingUpdates')) {
+                Assert-True ($reqs -contains $r) ("{0} playbook.conf requires {1}" -f $lang, $r)
+            }
         } catch {
             Assert-True $false ("{0} playbook.conf XML parse failed: {1}" -f $lang, $_.Exception.Message)
         }

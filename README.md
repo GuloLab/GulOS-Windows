@@ -9,7 +9,7 @@
 </p>
 
 **GulOS FOR WINDOWS** is a transparent, modular, **Safe In-Place** Windows 11 playbook built for **AME Wizard** (`.apbx`).  
-It targets **Windows 11 24H2 (build 26100) and 25H2 (build 26200), Home & Pro**, with a clear priority hierarchy:
+It targets **Windows 11 24H2 (build 26100), 25H2 (build 26200) and 26H2 (build 26300), Home & Pro**, with a clear priority hierarchy:
 
 1. **Stability & coherence** — no conflicting policies, healthy `SFC`/`DISM`, safe on existing Windows installations.
 2. **Intact security by default** — Defender, Firewall, SmartScreen, UAC, VBS/HVCI and security updates remain ON.

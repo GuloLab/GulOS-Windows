@@ -1,7 +1,7 @@
 # Protocole de validation en VM (Phase 4)
 
-Exécutez ce protocole sur **deux** snapshots Windows 11 24H2/25H2 avant toute release :
-1. **VM propre** : Windows 11 24H2 (26100) ou 25H2 (26200) Home/Pro fraîchement installé.
+Exécutez ce protocole sur **deux** snapshots Windows 11 24H2/25H2/26H2 avant toute release :
+1. **VM propre** : Windows 11 24H2 (`26100`), 25H2 (`26200`) ou 26H2 (`26300`) Home/Pro fraîchement installé.
 2. **VM « Windows vécu »** : même build avec Chrome/Firefox installé, fichiers témoins dans `OneDrive\`, interface DNS statique ou adaptateur VPN, barre des tâches personnalisée, plan d'alimentation personnalisé et mises à jour Windows en attente.
 
 ## Avant application

@@ -10,7 +10,8 @@ GulOS-Windows/
 │   ├── playbook.conf.template        # Modèle XML AME Wizard unique (placeholders {{key}})
 │   ├── playbook.png                  # Icône transparente 512x512 (Prisme d'Aube)
 │   ├── Configuration/
-│   │   ├── custom.yml                # Point d'entrée TrustedUninstaller
+│   │   ├── main.yml                  # Point d'entrée TrustedUninstaller (format AME moderne)
+│   │   ├── custom.yml                # Wrapper legacy déléguant à main.yml
 │   │   └── tweaks/
 │   │       ├── 00-preflight-backup/  # Vérif build, point de restauration, baseline + appearance.json, audit avant
 │   │       ├── 01-telemetry/         # DataCollection, CEIP, AppCompat, tâches, pubs/suggestions

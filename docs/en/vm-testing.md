@@ -1,7 +1,7 @@
 # VM Validation Protocol (Phase 4)
 
-Run this protocol against **two** Windows 11 24H2/25H2 snapshots before tagging any release:
-1. **Clean VM**: fresh Windows 11 24H2 (26100) or 25H2 (26200) Home/Pro.
+Run this protocol against **two** Windows 11 24H2/25H2/26H2 snapshots before tagging any release:
+1. **Clean VM**: fresh Windows 11 24H2 (`26100`), 25H2 (`26200`) or 26H2 (`26300`) Home/Pro.
 2. **Lived-In VM**: same build populated with Chrome/Firefox, sample files in `OneDrive\`, a static DNS interface or VPN adapter, a pinned taskbar layout, a custom power plan, and pending Windows Updates.
 
 ## Pre-Run Baseline

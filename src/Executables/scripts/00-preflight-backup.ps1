@@ -13,8 +13,8 @@ try {
     $os = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop
     $build = [int]$os.BuildNumber
     Write-GulOSLog -Component 'preflight' -Message ("Detected OS: {0} (Build {1})" -f $os.Caption, $build)
-    if ($build -notin @(26100, 26200)) {
-        Write-GulOSLog -Level WARN -Component 'preflight' -Message ("Build {0} is outside tested 24H2/25H2 (26100/26200). Proceeding carefully." -f $build)
+    if ($build -notin @(26100, 26200, 26300)) {
+        Write-GulOSLog -Level WARN -Component 'preflight' -Message ("Build {0} is outside tested 24H2/25H2/26H2 (26100/26200/26300). Proceeding carefully." -f $build)
     }
 } catch {
     Write-GulOSLog -Level WARN -Component 'preflight' -Message ("Could not query OS build: {0}" -f $_.Exception.Message)

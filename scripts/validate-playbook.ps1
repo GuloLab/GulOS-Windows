@@ -72,6 +72,21 @@ try {
     if ($unresolvedEn.Count -gt 0) { Add-CheckError ("Unresolved placeholders in en.json: {0}" -f ($unresolvedEn -join ', ')) }
     if ($unresolvedFr.Count -gt 0) { Add-CheckError ("Unresolved placeholders in fr.json: {0}" -f ($unresolvedFr -join ', ')) }
 
+    # AME Labs recommends FeaturePage Description <= 85 characters to avoid UI truncation
+    foreach ($pair in @(@{ Lang = 'en'; Obj = $enObj }, @{ Lang = 'fr'; Obj = $frObj })) {
+        $tooLong = @()
+        foreach ($prop in $pair.Obj.PSObject.Properties) {
+            if ($prop.Name -like 'page_*_description' -and ([string]$prop.Value).Length -gt 85) {
+                $tooLong += ("{0} ({1} chars)" -f $prop.Name, ([string]$prop.Value).Length)
+            }
+        }
+        if ($tooLong.Count -gt 0) {
+            Add-CheckError ("FeaturePage description exceeds 85 chars in {0}.json: {1}" -f $pair.Lang, ($tooLong -join ', '))
+        } else {
+            Add-CheckPass ("FeaturePage descriptions <= 85 chars in '{0}'" -f $pair.Lang)
+        }
+    }
+
     # Render both languages and parse XML
     foreach ($pair in @(@{ Lang = 'en'; Obj = $enObj }, @{ Lang = 'fr'; Obj = $frObj })) {
         $rendered = $templateText
@@ -91,17 +106,18 @@ try {
     Add-CheckError ("Failed to parse locale JSON: {0}" -f $_.Exception.Message)
 }
 
-# 2. YAML task graph traversal
+# 2. YAML task graph traversal (modern main.yml + legacy custom.yml wrapper)
 Write-Host "`n[2/7] YAML task references"
+$mainYml = Join-Path $confDir 'main.yml'
 $customYml = Join-Path $confDir 'custom.yml'
 $visitedYaml = New-Object System.Collections.Generic.HashSet[string]
 $taskQueue = New-Object System.Collections.Generic.Queue[string]
 $missingTasks = 0
 
-if (-not (Test-Path -LiteralPath $customYml)) {
-    Add-CheckError 'Missing src\Configuration\custom.yml'
+if (-not (Test-Path -LiteralPath $mainYml)) {
+    Add-CheckError 'Missing src\Configuration\main.yml'
 } else {
-    $taskQueue.Enqueue($customYml)
+    $taskQueue.Enqueue($mainYml)
     while ($taskQueue.Count -gt 0) {
         $current = $taskQueue.Dequeue()
         if ($visitedYaml.Contains($current)) { continue }
@@ -121,7 +137,18 @@ if (-not (Test-Path -LiteralPath $customYml)) {
         }
     }
     if ($missingTasks -eq 0) {
-        Add-CheckPass ("All YAML task references resolved ({0} files traversed)" -f $visitedYaml.Count)
+        Add-CheckPass ("All YAML task references resolved from main.yml ({0} files traversed)" -f $visitedYaml.Count)
+    }
+}
+
+if (-not (Test-Path -LiteralPath $customYml)) {
+    Add-CheckError 'Missing legacy wrapper src\Configuration\custom.yml'
+} else {
+    $customText = Get-Content -LiteralPath $customYml -Raw -Encoding UTF8
+    if ($customText -match "!task:\s*\{[^}]*path:\s*'main\.yml'") {
+        Add-CheckPass 'Legacy wrapper custom.yml delegates to main.yml'
+    } else {
+        Add-CheckError 'src\Configuration\custom.yml does not delegate to main.yml'
     }
 }
 

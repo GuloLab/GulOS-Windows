@@ -12,9 +12,11 @@
     <SupportedBuilds>
         <string>26100</string>
         <string>26200</string>
+        <string>26300</string>
     </SupportedBuilds>
     <Requirements>
         <Requirement>DefenderToggled</Requirement>
+        <Requirement>NoPendingUpdates</Requirement>
     </Requirements>
     <Website>https://github.com/GuloLab/GulOS-Windows</Website>
     <Git>https://github.com/GuloLab/GulOS-Windows</Git>
