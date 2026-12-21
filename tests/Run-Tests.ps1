@@ -1,0 +1,227 @@
+# GulOS FOR WINDOWS - Automated Non-Destructive Test Suite (PowerShell 5.1)
+# Makes zero persistent changes to the host OS. Temporary files live in %TEMP% and are cleaned up.
+
+$ErrorActionPreference = 'Stop'
+$testsDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
+$repoRoot = Split-Path -Path $testsDir -Parent
+$failures = New-Object System.Collections.Generic.List[string]
+
+function Assert-True {
+    param(
+        [bool]$Condition,
+        [string]$Message
+    )
+    if ($Condition) {
+        Write-Host ("  [PASS] {0}" -f $Message) -ForegroundColor Green
+    } else {
+        Write-Host ("  [FAIL] {0}" -f $Message) -ForegroundColor Red
+        $failures.Add($Message) | Out-Null
+    }
+}
+
+Write-Host '============================================================' -ForegroundColor Cyan
+Write-Host '  GulOS FOR WINDOWS - Automated Test Suite' -ForegroundColor Cyan
+Write-Host '============================================================' -ForegroundColor Cyan
+
+$tmpRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("GulOS-Tests-{0}" -f [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $tmpRoot -Force | Out-Null
+
+try {
+    # ------------------------------------------------------------
+    # Group 1: Repository validation
+    # ------------------------------------------------------------
+    Write-Host "`n[1/6] Repository validation (validate-playbook.ps1)"
+    & (Join-Path $repoRoot 'scripts\validate-playbook.ps1') -RepoRoot $repoRoot
+    Assert-True ($LASTEXITCODE -eq 0) 'validate-playbook.ps1 exits with code 0'
+
+    # ------------------------------------------------------------
+    # Group 2: Color & DWord conversion math
+    # ------------------------------------------------------------
+    Write-Host "`n[2/6] Color & REG_DWORD conversion math"
+    $abgrInt = [BitConverter]::ToInt32([byte[]](0xFF, 0x7A, 0x2F, 0xFF), 0)
+    $abgrHex = ('0x{0:X8}' -f [BitConverter]::ToUInt32([BitConverter]::GetBytes($abgrInt), 0))
+    Assert-True ($abgrHex -eq '0xFF2F7AFF') ("Horizon Orange ABGR conversion equals 0xFF2F7AFF (got {0})" -f $abgrHex)
+
+    $argbInt = [BitConverter]::ToInt32([byte[]](0x2F, 0x7A, 0xFF, 0xC4), 0)
+    $argbHex = ('0x{0:X8}' -f [BitConverter]::ToUInt32([BitConverter]::GetBytes($argbInt), 0))
+    Assert-True ($argbHex -eq '0xC4FF7A2F') ("Colorization ARGB conversion equals 0xC4FF7A2F (got {0})" -f $argbHex)
+
+    foreach ($brandFile in @(
+        (Join-Path $repoRoot 'src\Executables\scripts\07-apply-branding.ps1'),
+        (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Toggle-Branding.ps1')
+    )) {
+        $text = Get-Content -LiteralPath $brandFile -Raw -Encoding ASCII
+        $m = [regex]::Match($text, '\[byte\[\]\]\$paletteBytes\s*=\s*@\(([^)]+)\)')
+        $hexBytes = @()
+        if ($m.Success) {
+            $hexBytes = @([regex]::Matches($m.Groups[1].Value, '0x[0-9A-Fa-f]{2}'))
+        }
+        Assert-True ($hexBytes.Count -eq 32) ("{0} defines 32-byte AccentPalette (got {1})" -f (Split-Path $brandFile -Leaf), $hexBytes.Count)
+    }
+
+    # Test ConvertTo-RegDWordInt32 extracted cleanly via AST from Restore-Baseline.ps1
+    $restorePath = Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Restore-Baseline.ps1'
+    $tokens = $null
+    $parseErrs = $null
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile($restorePath, [ref]$tokens, [ref]$parseErrs)
+    $funcAst = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'ConvertTo-RegDWordInt32' }, $true)
+    Assert-True ($null -ne $funcAst) 'ConvertTo-RegDWordInt32 function found in Restore-Baseline.ps1'
+    if ($null -ne $funcAst) {
+        Invoke-Expression $funcAst.Extent.Text
+        $cases = @(
+            @{ In = 0;           ExpectedU32 = [uint32]0 },
+            @{ In = 1;           ExpectedU32 = [uint32]1 },
+            @{ In = 2147483647;  ExpectedU32 = [uint32]2147483647 },
+            @{ In = 2147483648L; ExpectedU32 = [uint32]2147483648 },
+            @{ In = 4281301759L; ExpectedU32 = [uint32]4281301759 },
+            @{ In = -13665537;   ExpectedU32 = [uint32]4281301759 }
+        )
+        foreach ($tc in $cases) {
+            $res = ConvertTo-RegDWordInt32 -Value $tc.In
+            $u32 = [BitConverter]::ToUInt32([BitConverter]::GetBytes($res), 0)
+            Assert-True ($res -is [int] -and $u32 -eq $tc.ExpectedU32) ("ConvertTo-RegDWordInt32({0}) -> u32={1}" -f $tc.In, $u32)
+        }
+    }
+
+    # ------------------------------------------------------------
+    # Group 3: Bloatware safety invariants
+    # ------------------------------------------------------------
+    Write-Host "`n[3/6] Bloatware removal safety invariants"
+    $bloatText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\04-remove-bloatware.ps1') -Raw -Encoding ASCII
+    Assert-True ($bloatText -notmatch 'Remove-Appx(?:Provisioned)?Package[^\r\n]*\*') 'No wildcard used in Remove-AppxPackage / Remove-AppxProvisionedPackage'
+    $listMatch = [regex]::Match($bloatText, '(?s)\$packageLists\s*=\s*@\{(.*?)\n\}')
+    Assert-True $listMatch.Success 'Located $packageLists dictionary in 04-remove-bloatware.ps1'
+    $listBlock = if ($listMatch.Success) { $listMatch.Groups[1].Value } else { '' }
+    $protected = @(
+        'Microsoft.WindowsStore',
+        'Microsoft.DesktopAppInstaller',
+        'Microsoft.WindowsTerminal',
+        'Microsoft.WindowsCalculator',
+        'Microsoft.Windows.Photos',
+        'Microsoft.Paint',
+        'Microsoft.ScreenSketch',
+        'WebView',
+        'NVIDIA',
+        'Realtek',
+        'Intel'
+    )
+    foreach ($pName in $protected) {
+        Assert-True ($listBlock -notmatch [regex]::Escape($pName)) ("Protected package '{0}' absent from removal list" -f $pName)
+    }
+
+    # ------------------------------------------------------------
+    # Group 4: VPN / Virtual adapter exclusion regex
+    # ------------------------------------------------------------
+    Write-Host "`n[4/6] VPN / Virtual adapter exclusion regex"
+    $commonText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\common.ps1') -Raw -Encoding ASCII
+    $rxMatch = [regex]::Match($commonText, "\`$excludePattern\s*=\s*'([^']+)'")
+    Assert-True $rxMatch.Success 'Loaded $excludePattern from common.ps1'
+    if ($rxMatch.Success) {
+        $pat = $rxMatch.Groups[1].Value
+        $shouldExclude = @(
+            'WireGuard Tunnel',
+            'Tailscale',
+            'vEthernet (WSL)',
+            'OpenVPN TAP-Windows6',
+            'NordLynx',
+            'ProtonVPN',
+            'Hyper-V Virtual Ethernet Adapter',
+            'VMware Network Adapter VMnet8',
+            'Bluetooth Network Connection'
+        )
+        $shouldKeep = @(
+            'Ethernet',
+            'Ethernet 2',
+            'Wi-Fi',
+            'Intel(R) Ethernet Controller I225-V',
+            'Realtek Gaming 2.5GbE Family Controller'
+        )
+        foreach ($name in $shouldExclude) {
+            Assert-True ($name -match $pat) ("Excluded virtual/VPN adapter: '{0}'" -f $name)
+        }
+        foreach ($name in $shouldKeep) {
+            Assert-True ($name -notmatch $pat) ("Kept physical adapter: '{0}'" -f $name)
+        }
+    }
+
+    # ------------------------------------------------------------
+    # Group 5: End-to-end APBX build & archive integrity
+    # ------------------------------------------------------------
+    Write-Host "`n[5/6] End-to-end APBX build & archive integrity"
+    & (Join-Path $repoRoot 'scripts\build-apbx.ps1') -SkipValidation
+    Assert-True ($LASTEXITCODE -eq 0) 'build-apbx.ps1 exits with code 0'
+
+    $sevenZip = (Get-Command -Name '7z.exe' -ErrorAction Stop).Source
+    foreach ($lang in @('EN', 'FR')) {
+        $apbx = Join-Path $repoRoot ("dist\GulOS-Playbook-0.1.0-{0}.apbx" -f $lang)
+        Assert-True (Test-Path -LiteralPath $apbx) ("Archive exists: {0}" -f (Split-Path $apbx -Leaf))
+
+        & $sevenZip t -pmalte $apbx | Out-Null
+        Assert-True ($LASTEXITCODE -eq 0) ("7z integrity test passed for {0}" -f $lang)
+
+        $listing = (& $sevenZip l -pmalte $apbx) -join "`n"
+        foreach ($mustHave in @(
+            'playbook.conf',
+            'playbook.png',
+            'Configuration\custom.yml',
+            'Executables\GulOS-Assets\icon.ico',
+            'Executables\GulOS-Assets\wallpaper.png',
+            'Executables\GulOS-Assets\lockscreen.png',
+            'Executables\scripts\07-apply-branding.ps1',
+            'Executables\GulOS-Toolkit\Toggle-Branding.ps1'
+        )) {
+            Assert-True ($listing -match [regex]::Escape($mustHave)) ("{0} archive contains {1}" -f $lang, $mustHave)
+        }
+        foreach ($mustNotHave in @('playbook.conf.template', '\raw\', '\proposals\')) {
+            Assert-True ($listing -notmatch [regex]::Escape($mustNotHave)) ("{0} archive excludes {1}" -f $lang, $mustNotHave)
+        }
+
+        # Extract playbook.conf to temp dir to verify UTF-8 no-BOM, XML validity, Title & no placeholders
+        $extractDir = Join-Path $tmpRoot ("conf-{0}" -f $lang)
+        New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
+        & $sevenZip e -y -pmalte "-o$extractDir" $apbx 'playbook.conf' | Out-Null
+        $confFile = Join-Path $extractDir 'playbook.conf'
+        $confBytes = [System.IO.File]::ReadAllBytes($confFile)
+        $hasBom = ($confBytes.Length -ge 3 -and $confBytes[0] -eq 0xEF -and $confBytes[1] -eq 0xBB -and $confBytes[2] -eq 0xBF)
+        Assert-True (-not $hasBom) ("{0} playbook.conf is UTF-8 without BOM" -f $lang)
+
+        $confText = [System.Text.Encoding]::UTF8.GetString($confBytes)
+        Assert-True ($confText -notmatch '\{\{[a-zA-Z0-9_]+\}\}') ("{0} playbook.conf has zero unresolved placeholders" -f $lang)
+        try {
+            $xml = New-Object System.Xml.XmlDocument
+            $xml.LoadXml($confText)
+            Assert-True ($xml.Playbook.Title -eq 'GulOS FOR WINDOWS') ("{0} playbook.conf Title is 'GulOS FOR WINDOWS'" -f $lang)
+        } catch {
+            Assert-True $false ("{0} playbook.conf XML parse failed: {1}" -f $lang, $_.Exception.Message)
+        }
+    }
+
+    # ------------------------------------------------------------
+    # Group 6: Read-only Audit-System JSON contract
+    # ------------------------------------------------------------
+    Write-Host "`n[6/6] Read-only Audit-System JSON contract"
+    $auditJson = Join-Path $tmpRoot 'audit.json'
+    & (Join-Path $repoRoot 'scripts\audit-system.ps1') -OutputPath $auditJson -Quiet -NoPrompt
+    Assert-True ($LASTEXITCODE -eq 0) 'audit-system.ps1 exits with code 0'
+    Assert-True (Test-Path -LiteralPath $auditJson) 'audit.json created in temp directory'
+
+    $auditObj = Get-Content -LiteralPath $auditJson -Raw | ConvertFrom-Json
+    $topProps = @($auditObj.PSObject.Properties.Name)
+    foreach ($reqProp in @('Timestamp', 'OS', 'Security', 'Privacy', 'WindowsUpdate', 'Performance', 'Services', 'Tasks')) {
+        Assert-True ($topProps -contains $reqProp) ("audit.json contains property '{0}'" -f $reqProp)
+    }
+} finally {
+    if (Test-Path -LiteralPath $tmpRoot) {
+        Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+Write-Host ''
+Write-Host '============================================================' -ForegroundColor Cyan
+if ($failures.Count -gt 0) {
+    Write-Host ("TESTS FAILED: {0} failure(s)." -f $failures.Count) -ForegroundColor Red
+    exit 1
+} else {
+    Write-Host 'ALL TESTS PASSED: 0 failures.' -ForegroundColor Green
+    exit 0
+}

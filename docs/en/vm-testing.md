@@ -1,0 +1,40 @@
+# VM Validation Protocol (Phase 4)
+
+Run this protocol against **two** Windows 11 24H2/25H2 snapshots before tagging any release:
+1. **Clean VM**: fresh Windows 11 24H2 (26100) or 25H2 (26200) Home/Pro.
+2. **Lived-In VM**: same build populated with Chrome/Firefox, sample files in `OneDrive\`, a static DNS interface or VPN adapter, a pinned taskbar layout, a custom power plan, and pending Windows Updates.
+
+## Pre-Run Baseline
+
+1. Take a VM snapshot (`pre-gulos`).
+2. Run `scripts\audit-system.ps1 -OutputPath C:\Temp\pre.json -NoPrompt`.
+3. Note idle process count, RAM usage, active power plan and DNS settings.
+
+## Apply Playbook
+
+1. Copy `dist\GulOS-Playbook-0.1.0-EN.apbx` (and test `-FR.apbx` on a second snapshot).
+2. Verify SHA-256 against `dist\SHA256SUMS.txt`.
+3. Run via AME Wizard with **default options** first; test non-default options in a separate run:
+   - `dns-quad9` + verify static DNS / VPN adapter is skipped in `install.log`.
+   - `edge-remove` with **no** other browser -> confirm `edge-removal-skipped.flag` is created and Edge stays usable.
+   - `edge-remove` **with** Firefox/Chrome -> confirm Edge is removed and WebView2 still works.
+   - `onedrive-remove` -> confirm test files inside `OneDrive\` remain intact.
+4. Reboot Windows once.
+5. Re-enable **Windows Defender Real-Time Protection**.
+
+## Post-Run Verification Checklist
+
+- [ ] `C:\ProgramData\GulOS\Backups\baseline\` contains `services.json`, `tasks.json`, `power.json`, `dns.json` and `registry\*.reg`.
+- [ ] Re-running the playbook creates a new folder under `Backups\snapshots\` and does **not** overwrite `baseline\`.
+- [ ] `C:\ProgramData\GulOS\Logs\install-report.txt` exists and shows accurate security state.
+- [ ] `sfc /scannow` reports zero integrity violations.
+- [ ] `DISM /Online /Cleanup-Image /CheckHealth` reports healthy component store.
+- [ ] Windows Update checks, downloads and installs a cumulative update cleanly.
+- [ ] `Audit-System.ps1 -CompareWith C:\ProgramData\GulOS\Logs\before.json` confirms:
+  - Defender Real-Time = `True`, Firewall = `True/True/True`, UAC = `1`, VBS/HVCI preserved.
+  - `AllowTelemetry = 0`, `ExcludeWUDriversInQualityUpdate = 1`, `DODownloadMode = 0`.
+  - Targeted telemetry tasks disabled (`14 / 14` where present).
+  - Lower or equal idle process count and RAM footprint.
+- [ ] Microsoft Store opens, Winget updates work, Calculator/Photos/Terminal open.
+- [ ] Launch `GulOS Toolkit` from Start Menu and test `Toggle-WUDrivers`, `Toggle-MPO`, `Toggle-Peripherals` and `Restore-Baseline` (restore test on a disposable snapshot).
+- [ ] Measure idle CPU, RAM, and optional DPC latency (LatencyMon) before vs after reboot.

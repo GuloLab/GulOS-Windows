@@ -1,0 +1,6 @@
+---
+title: Privacy & Network Hardening
+description: Reduces local tracking, disables verbose legacy protocols (LLMNR/WPAD) and applies optional encrypted DNS (DoH) and Wi-Fi MAC randomization.
+actions:
+  - !task: {path: 'tweaks\02-privacy-network\privacy.yml'}
+  - !task: {path: 'tweaks\02-privacy-network\network.yml'}

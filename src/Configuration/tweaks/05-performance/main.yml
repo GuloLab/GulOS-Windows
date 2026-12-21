@@ -1,0 +1,6 @@
+---
+title: Performance & Gaming
+description: Enables Game Mode, disables background GameDVR capture, applies conservative MMCSS gaming priority and handles optional power/visual tuning.
+actions:
+  - !task: {path: 'tweaks\05-performance\gaming.yml'}
+  - !task: {path: 'tweaks\05-performance\power-visuals.yml'}

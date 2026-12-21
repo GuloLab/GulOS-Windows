@@ -1,0 +1,8 @@
+---
+title: Post-Install & GulOS Toolkit
+description: Installs GulOS Toolkit to C:\ProgramData\GulOS\Toolkit, adds Start Menu shortcut, runs after-audit and creates install-report.txt.
+actions:
+  - !powerShell:
+      command: '& ".\scripts\08-postinstall.ps1"'
+      exeDir: true
+      wait: true

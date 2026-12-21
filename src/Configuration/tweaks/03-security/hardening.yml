@@ -1,0 +1,9 @@
+---
+title: Security Hardening (Non-Destructive)
+description: Disables legacy SMBv1 and AutoRun on removable media while preserving Defender, Firewall, SmartScreen and UAC.
+actions:
+  # Disable legacy SMBv1 server protocol
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters', value: 'SMB1', type: REG_DWORD, data: '0'}
+
+  # Disable AutoRun for all drive types (255 = 0xFF)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'NoDriveTypeAutoRun', type: REG_DWORD, data: '255'}

@@ -1,0 +1,40 @@
+---
+title: Network Hardening & DoH
+description: Disables LLMNR, WPAD auto-discovery, Wi-Fi Sense and Remote Assistance. Configures optional DoH and Wi-Fi MAC randomization.
+actions:
+  # Disable LLMNR multicast name resolution (spoofing surface reduction)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient', value: 'EnableMulticast', type: REG_DWORD, data: '0'}
+
+  # Disable WPAD auto-proxy discovery (does not alter manual proxy settings)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad', value: 'WpadOverride', type: REG_DWORD, data: '1'}
+
+  # Disable Wi-Fi Sense / hotspot reporting
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WcmSvc\wifinetworkmanager\config', value: 'AutoConnectAllowedOEM', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\default\WiFi\AllowWiFiHotSpotReporting', value: 'value', type: REG_DWORD, data: '0'}
+
+  # Disable Remote Assistance (unrelated to RDP if user enabled RDP manually)
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Remote Assistance', value: 'fAllowToGetHelp', type: REG_DWORD, data: '0'}
+
+  # Optional encrypted DNS (DoH) - applied only to active physical DHCP adapters without static DNS
+  - !powerShell:
+      command: '& ".\scripts\02-configure-doh.ps1" -Provider Quad9'
+      exeDir: true
+      wait: true
+      option: 'dns-quad9'
+  - !powerShell:
+      command: '& ".\scripts\02-configure-doh.ps1" -Provider Cloudflare'
+      exeDir: true
+      wait: true
+      option: 'dns-cloudflare'
+  - !powerShell:
+      command: '& ".\scripts\02-configure-doh.ps1" -Provider Mullvad'
+      exeDir: true
+      wait: true
+      option: 'dns-mullvad'
+
+  # Optional Wi-Fi MAC address randomization
+  - !powerShell:
+      command: '& ".\scripts\02-wifi-mac-randomization.ps1"'
+      exeDir: true
+      wait: true
+      option: 'wifi-mac-random'

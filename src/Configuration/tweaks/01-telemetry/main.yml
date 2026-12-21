@@ -1,0 +1,7 @@
+---
+title: Telemetry & Diagnostics
+description: Removes non-essential telemetry, CEIP, feedback prompts, ads and system suggestions.
+actions:
+  - !task: {path: 'tweaks\01-telemetry\policies.yml'}
+  - !task: {path: 'tweaks\01-telemetry\tasks.yml'}
+  - !task: {path: 'tweaks\01-telemetry\ads-suggestions.yml'}

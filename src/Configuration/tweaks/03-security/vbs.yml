@@ -1,0 +1,6 @@
+---
+title: Optional VBS / HVCI Toggle
+description: Disabled only when explicitly requested by the user. Left untouched (enabled) by default.
+actions:
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard', value: 'EnableVirtualizationBasedSecurity', type: REG_DWORD, data: '0', option: 'disable-vbs'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity', value: 'Enabled', type: REG_DWORD, data: '0', option: 'disable-vbs'}

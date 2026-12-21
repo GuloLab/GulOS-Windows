@@ -1,0 +1,8 @@
+---
+title: Preflight & Baseline Backup
+description: Checks Windows build, creates a System Restore point, saves an immutable baseline backup and captures before-install audit.
+actions:
+  - !powerShell:
+      command: '& ".\scripts\00-preflight-backup.ps1"'
+      exeDir: true
+      wait: true

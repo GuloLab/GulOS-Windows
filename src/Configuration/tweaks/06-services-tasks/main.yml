@@ -1,0 +1,16 @@
+---
+title: Services Configuration
+description: Adjusts strictly targeted telemetry and unused services. Never touches Defender, Firewall, Windows Update, EventLog, Audio, DHCP or SysMain.
+actions:
+  # Core telemetry / legacy services (4 = Disabled, 3 = Manual)
+  - !service: {name: 'DiagTrack', operation: change, startup: 4}
+  - !service: {name: 'dmwappushservice', operation: change, startup: 4}
+  - !service: {name: 'MapsBroker', operation: change, startup: 4}
+  - !service: {name: 'RetailDemo', operation: change, startup: 4}
+  - !service: {name: 'RemoteRegistry', operation: change, startup: 4}
+  - !service: {name: 'WerSvc', operation: change, startup: 3}
+
+  # Optional peripheral services (kept intact unless user explicitly disables them)
+  - !service: {name: 'Spooler', operation: change, startup: 4, option: 'disable-printing'}
+  - !service: {name: 'bthserv', operation: change, startup: 4, option: 'disable-bluetooth'}
+  - !service: {name: 'WSearch', operation: change, startup: 4, option: 'disable-wsearch'}

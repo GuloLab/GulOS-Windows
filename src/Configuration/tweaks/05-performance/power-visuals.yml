@@ -1,0 +1,25 @@
+---
+title: Power & Visual Options
+description: Optional GulOS Performance power plan, Fast Startup toggle and balanced visual effects tuning.
+actions:
+  # Optional GulOS Performance plan (never deletes existing plans)
+  - !powerShell:
+      command: '& ".\scripts\05-configure-power.ps1" -Action GulOSPlan'
+      exeDir: true
+      wait: true
+      option: 'power-gulos'
+
+  # Disable Fast Startup for clean reboots (checked by default)
+  - !powerShell:
+      command: '& ".\scripts\05-configure-power.ps1" -Action FastStartupOff'
+      exeDir: true
+      wait: true
+      option: 'fast-startup-off'
+
+  # Optional visual effects optimization (keeps font smoothing and thumbnails)
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects', value: 'VisualFXSetting', type: REG_DWORD, data: '3', option: 'visuals-optimize'}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'FontSmoothing', type: REG_SZ, data: '2', option: 'visuals-optimize'}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'MenuShowDelay', type: REG_SZ, data: '100', option: 'visuals-optimize'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'IconsOnly', type: REG_DWORD, data: '0', option: 'visuals-optimize'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'TaskbarAnimations', type: REG_DWORD, data: '0', option: 'visuals-optimize'}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop\WindowMetrics', value: 'MinAnimate', type: REG_SZ, data: '0', option: 'visuals-optimize'}

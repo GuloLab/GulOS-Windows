@@ -1,0 +1,70 @@
+# GulOS Playbook - 05 Power Plan & Fast Startup Configuration
+# Safe In-Place: never deletes existing OEM or custom power plans.
+
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateSet('GulOSPlan', 'FastStartupOff')]
+    [string]$Action
+)
+
+$ErrorActionPreference = 'Continue'
+$scriptDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
+. (Join-Path $scriptDir 'common.ps1')
+
+Initialize-GulOSDirs
+
+if ($Action -eq 'FastStartupOff') {
+    $powerKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'
+    if (-not (Test-Path -LiteralPath $powerKey)) {
+        New-Item -Path $powerKey -Force | Out-Null
+    }
+    New-ItemProperty -LiteralPath $powerKey -Name 'HiberbootEnabled' -PropertyType DWord -Value 0 -Force | Out-Null
+    Write-GulOSLog -Level OK -Component 'power' -Message 'Fast Startup disabled (HiberbootEnabled=0).'
+    exit 0
+}
+
+if ($Action -eq 'GulOSPlan') {
+    $planName = 'GulOS Performance'
+    $listOutput = (& powercfg.exe /list) -join "`n"
+    $existingGuid = $null
+
+    foreach ($line in ($listOutput -split "`n")) {
+        if ($line -match $planName) {
+            $m = [regex]::Match($line, '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
+            if ($m.Success) {
+                $existingGuid = $m.Value
+                break
+            }
+        }
+    }
+
+    if ([string]::IsNullOrWhiteSpace($existingGuid)) {
+        # Duplicate High Performance if present, otherwise Balanced
+        $sourceGuid = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
+        if ($listOutput -notmatch $sourceGuid) {
+            $sourceGuid = '381b4222-f694-41f0-9685-ff5bb260df2e'
+        }
+        $dupOut = (& powercfg.exe /duplicatescheme $sourceGuid) -join ' '
+        $m = [regex]::Match($dupOut, '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
+        if (-not $m.Success) {
+            Write-GulOSLog -Level WARN -Component 'power' -Message ("Could not duplicate base power plan: {0}" -f $dupOut)
+            exit 0
+        }
+        $existingGuid = $m.Value
+        & powercfg.exe /changename $existingGuid $planName 'Balanced gaming responsiveness plan added by GulOS Playbook.' | Out-Null
+        Write-GulOSLog -Level OK -Component 'power' -Message ("Created power plan '{0}' ({1})." -f $planName, $existingGuid)
+    } else {
+        Write-GulOSLog -Level INFO -Component 'power' -Message ("Power plan '{0}' already exists ({1}). Re-applying settings." -f $planName, $existingGuid)
+    }
+
+    # Conservative AC settings (USB selective suspend OFF, PCIe ASPM OFF on AC)
+    # USB subgroup: 2a737441-1930-4402-8d77-b2bebba308a3 / Selective suspend: 48e6b7a6-50f5-4782-a5d4-53bb8f07e226
+    & powercfg.exe /setacvalueindex $existingGuid 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0 | Out-Null
+    # PCIe subgroup: 501a4d13-42af-4429-9fd1-a8218c268e20 / ASPM: ee12f906-d277-404b-b6da-e5fa1a576df5
+    & powercfg.exe /setacvalueindex $existingGuid 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0 | Out-Null
+
+    & powercfg.exe /setactive $existingGuid | Out-Null
+    Write-GulOSLog -Level OK -Component 'power' -Message ("Activated power plan '{0}' ({1}). Existing plans untouched." -f $planName, $existingGuid)
+}
+
+exit 0

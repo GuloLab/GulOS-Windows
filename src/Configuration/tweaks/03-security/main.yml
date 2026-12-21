@@ -1,0 +1,7 @@
+---
+title: Security & Windows Update
+description: Keeps Defender, Firewall, SmartScreen, UAC and security updates intact; hardens SMBv1/AutoRun and stops WU from overwriting GPU/chipset drivers.
+actions:
+  - !task: {path: 'tweaks\03-security\hardening.yml'}
+  - !task: {path: 'tweaks\03-security\windows-update.yml'}
+  - !task: {path: 'tweaks\03-security\vbs.yml'}

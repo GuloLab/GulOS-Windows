@@ -1,0 +1,38 @@
+# GulOS Toolkit - Toggle Multi-Plane Overlay (MPO)
+# Default Windows state is MPO ON (OverlayTestMode absent). Value 5 disables MPO.
+
+$ErrorActionPreference = 'Continue'
+$id = [Security.Principal.WindowsIdentity]::GetCurrent()
+$p = New-Object Security.Principal.WindowsPrincipal($id)
+if (-not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Host 'Administrator privileges required.' -ForegroundColor Red
+    Read-Host 'Press Enter to continue' | Out-Null
+    exit 1
+}
+
+$dwmKey = 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm'
+$cur = (Get-ItemProperty -LiteralPath $dwmKey -Name 'OverlayTestMode' -ErrorAction SilentlyContinue).OverlayTestMode
+$state = if ($cur -eq 5) { 'DISABLED (OverlayTestMode=5)' } else { 'ENABLED (Windows default)' }
+
+Write-Host ''
+Write-Host '--- Multi-Plane Overlay (MPO) ---' -ForegroundColor Cyan
+Write-Host ("Current state: {0}" -f $state)
+Write-Host 'Note: Disable MPO only if troubleshooting multi-monitor flickering/stuttering.'
+Write-Host ''
+Write-Host '  1. Enable MPO (default / recommended)'
+Write-Host '  2. Disable MPO (OverlayTestMode=5)'
+Write-Host '  0. Cancel'
+$c = Read-Host 'Select'
+
+if ($c -eq '1') {
+    if (Test-Path -LiteralPath $dwmKey) {
+        Remove-ItemProperty -LiteralPath $dwmKey -Name 'OverlayTestMode' -ErrorAction SilentlyContinue
+    }
+    Write-Host 'MPO restored to default (enabled). Reboot to apply.' -ForegroundColor Green
+} elseif ($c -eq '2') {
+    if (-not (Test-Path -LiteralPath $dwmKey)) { New-Item -Path $dwmKey -Force | Out-Null }
+    New-ItemProperty -LiteralPath $dwmKey -Name 'OverlayTestMode' -PropertyType DWord -Value 5 -Force | Out-Null
+    Write-Host 'MPO disabled (OverlayTestMode=5). Reboot to apply.' -ForegroundColor Yellow
+}
+
+Read-Host 'Press Enter to continue' | Out-Null

@@ -1,0 +1,55 @@
+---
+title: Targeted Appx & OneDrive
+description: Removes strictly targeted consumer bloatware and optional apps selected by the user. Never removes Store, Winget, WebView2 or OEM drivers.
+actions:
+  # Core indisputable bloatware
+  - !powerShell:
+      command: '& ".\scripts\04-remove-bloatware.ps1" -Mode Core'
+      exeDir: true
+      wait: true
+
+  # Optional apps (all unchecked by default)
+  - !powerShell:
+      command: '& ".\scripts\04-remove-bloatware.ps1" -Mode Clipchamp'
+      exeDir: true
+      wait: true
+      option: 'remove-clipchamp'
+  - !powerShell:
+      command: '& ".\scripts\04-remove-bloatware.ps1" -Mode Teams'
+      exeDir: true
+      wait: true
+      option: 'remove-teams'
+  - !powerShell:
+      command: '& ".\scripts\04-remove-bloatware.ps1" -Mode Outlook'
+      exeDir: true
+      wait: true
+      option: 'remove-outlook'
+  - !powerShell:
+      command: '& ".\scripts\04-remove-bloatware.ps1" -Mode PhoneLink'
+      exeDir: true
+      wait: true
+      option: 'remove-phonelink'
+  - !powerShell:
+      command: '& ".\scripts\04-remove-bloatware.ps1" -Mode Todos'
+      exeDir: true
+      wait: true
+      option: 'remove-todos'
+
+  # Optional Xbox apps removal (Store and Xbox Identity Provider remain intact)
+  - !powerShell:
+      command: '& ".\scripts\04-remove-bloatware.ps1" -Mode XboxApps'
+      exeDir: true
+      wait: true
+      option: 'xbox-remove-apps'
+
+  # Optional OneDrive handling (personal files are never deleted)
+  - !powerShell:
+      command: '& ".\scripts\04-manage-onedrive.ps1" -Action DisableAutostart'
+      exeDir: true
+      wait: true
+      option: 'onedrive-no-autostart'
+  - !powerShell:
+      command: '& ".\scripts\04-manage-onedrive.ps1" -Action Uninstall'
+      exeDir: true
+      wait: true
+      option: 'onedrive-remove'

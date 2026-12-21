@@ -1,0 +1,37 @@
+---
+title: Optional Explorer, UI & GulOS FOR WINDOWS Branding
+description: Deploys brand assets passively and applies 100% opt-in Explorer and visual identity tweaks to preserve lived-in Windows layouts.
+actions:
+  # Always copy brand assets (icon.ico, wallpaper.png, lockscreen.png) without changing appearance
+  - !powerShell:
+      command: '& ".\scripts\07-apply-branding.ps1" -Mode CopyAssets'
+      exeDir: true
+      wait: true
+
+  # Classic Windows 10 right-click context menu
+  - !registryValue: {path: 'HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32', value: '', type: REG_SZ, data: '', option: 'ui-classic-context'}
+
+  # Show file extensions and hidden files
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'HideFileExt', type: REG_DWORD, data: '0', option: 'ui-show-extensions'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'Hidden', type: REG_DWORD, data: '1', option: 'ui-show-extensions'}
+
+  # Hide Task View and Widgets buttons on taskbar
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'ShowTaskViewButton', type: REG_DWORD, data: '0', option: 'ui-clean-taskbar'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'TaskbarDa', type: REG_DWORD, data: '0', option: 'ui-clean-taskbar'}
+
+  # Optional GulOS FOR WINDOWS visual identity (Orange Dawn / Dusk)
+  - !powerShell:
+      command: '& ".\scripts\07-apply-branding.ps1" -Mode Wallpaper'
+      exeDir: true
+      wait: true
+      option: 'brand-wallpaper'
+  - !powerShell:
+      command: '& ".\scripts\07-apply-branding.ps1" -Mode Lockscreen'
+      exeDir: true
+      wait: true
+      option: 'brand-lockscreen'
+  - !powerShell:
+      command: '& ".\scripts\07-apply-branding.ps1" -Mode Accent'
+      exeDir: true
+      wait: true
+      option: 'brand-accent'

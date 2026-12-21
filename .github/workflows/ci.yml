@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  validate-test-build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify 7-Zip availability
+        shell: powershell
+        run: |
+          $sz = Get-Command 7z.exe -ErrorAction SilentlyContinue
+          if (-not $sz) {
+            throw "7z.exe is not available on runner PATH."
+          }
+          Write-Host "Using 7-Zip: $($sz.Source)"
+
+      - name: Run automated test suite (includes validation & APBX build)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
+
+      - name: Upload built APBX packages and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: gulos-playbook-apbx
+          path: |
+            dist/*.apbx
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
