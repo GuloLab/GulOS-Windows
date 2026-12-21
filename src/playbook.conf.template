@@ -7,7 +7,7 @@
     <Description>{{description}}</Description>
     <Details>{{details}}</Details>
     <ProgressText>Applying GulOS OSINT Playbook...</ProgressText>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <UniqueId>9e4f2c18-7b3a-4d92-8e15-3c6a9f0d42b1</UniqueId>
     <SupportedBuilds>
         <string>26100</string>
@@ -148,6 +148,18 @@
                     <Name>tool-mullvadvpn</Name>
                 </CheckboxOption>
                 <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_protonvpn}}</Text>
+                    <Name>tool-protonvpn</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_veracrypt}}</Text>
+                    <Name>tool-veracrypt</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_gpg4win}}</Text>
+                    <Name>tool-gpg4win</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
                     <Text>{{opt_tool_wireshark}}</Text>
                     <Name>tool-wireshark</Name>
                 </CheckboxOption>
@@ -190,8 +202,43 @@
                     <Text>{{opt_tool_ytdlp_ffmpeg}}</Text>
                     <Name>tool-ytdlp-ffmpeg</Name>
                 </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_jq_ripgrep}}</Text>
+                    <Name>tool-jq-ripgrep</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_hxd}}</Text>
+                    <Name>tool-hxd</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_winmerge}}</Text>
+                    <Name>tool-winmerge</Name>
+                </CheckboxOption>
             </Options>
             <BottomLine Text="{{page_invtools_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_optapps_description}}">
+            <TopLine Text="{{page_optapps_topline}}" />
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_clipchamp}}</Text>
+                    <Name>remove-clipchamp</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_teams}}</Text>
+                    <Name>remove-teams</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_outlook}}</Text>
+                    <Name>remove-outlook</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_phonelink}}</Text>
+                    <Name>remove-phonelink</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_optapps_bottomline}}" />
         </CheckboxPage>
 
         <CheckboxPage Description="{{page_services_description}}">

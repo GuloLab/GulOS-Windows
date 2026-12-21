@@ -1,5 +1,5 @@
 {
-  "app_title": "GulOS OSINT — Toolkit v0.1.0",
+  "app_title": "GulOS OSINT — Toolkit v0.2.0",
   "subtitle": "OPSEC · MAC Spoofing · Kill-Switch VPN · Métadonnées · Dossiers d'enquête",
   "admin_ok": "Administrateur",
   "admin_no": "Utilisateur standard",
@@ -31,6 +31,7 @@
   "btn_restore": "Restaurer baseline / Point Windows",
   "btn_cases_dir": "Ouvrir C:\\OSINT-Cases",
   "btn_logs_dir": "Ouvrir Logs & Backups",
+  "btn_apps": "Packages OSINT & MAJ (winget)",
   "btn_cli": "Ouvrir le menu CLI",
   "btn_lang": "Langue (EN / FR)",
   "btn_exit": "Quitter",

@@ -4,6 +4,9 @@ description: Installs lawful, open-source/official OSINT, VPN, metadata and evid
 actions:
   - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package WireGuard',   exeDir: true, wait: true, option: 'tool-wireguard'}
   - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package MullvadVPN',  exeDir: true, wait: true, option: 'tool-mullvadvpn'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package ProtonVPN',   exeDir: true, wait: true, option: 'tool-protonvpn'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package VeraCrypt',   exeDir: true, wait: true, option: 'tool-veracrypt'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Gpg4win',     exeDir: true, wait: true, option: 'tool-gpg4win'}
   - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Wireshark',   exeDir: true, wait: true, option: 'tool-wireshark'}
   - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Nmap',        exeDir: true, wait: true, option: 'tool-nmap'}
   - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package KeePassXC',   exeDir: true, wait: true, option: 'tool-keepassxc'}
@@ -13,3 +16,6 @@ actions:
   - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Greenshot',   exeDir: true, wait: true, option: 'tool-greenshot'}
   - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package PythonGit',   exeDir: true, wait: true, option: 'tool-python-git'}
   - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package YtDlpFfmpeg', exeDir: true, wait: true, option: 'tool-ytdlp-ffmpeg'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package JqRipgrep',   exeDir: true, wait: true, option: 'tool-jq-ripgrep'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package HxD',         exeDir: true, wait: true, option: 'tool-hxd'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package WinMerge',    exeDir: true, wait: true, option: 'tool-winmerge'}

@@ -6,7 +6,7 @@ $scriptDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
 . (Join-Path $scriptDir 'common.ps1')
 
 Initialize-OsintDirs
-Write-OsintLog -Component 'preflight' -Message '=== GulOS OSINT v0.1.0 preflight started ==='
+Write-OsintLog -Component 'preflight' -Message '=== GulOS OSINT v0.2.0 preflight started ==='
 
 # 1. OS build check
 try {

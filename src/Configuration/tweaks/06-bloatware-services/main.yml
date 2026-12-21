@@ -3,6 +3,10 @@ title: Bloatware, OneDrive & Services
 description: Strict exact-match bloatware cleanup, optional OneDrive handling, telemetry services and optional peripheral services.
 actions:
   - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode CoreBloatware',       exeDir: true, wait: true}
+  - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode Clipchamp',           exeDir: true, wait: true, option: 'remove-clipchamp'}
+  - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode Teams',               exeDir: true, wait: true, option: 'remove-teams'}
+  - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode Outlook',             exeDir: true, wait: true, option: 'remove-outlook'}
+  - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode PhoneLink',           exeDir: true, wait: true, option: 'remove-phonelink'}
   - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode OneDriveNoAutostart', exeDir: true, wait: true, option: 'onedrive-no-autostart'}
   - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode OneDriveRemove',      exeDir: true, wait: true, option: 'onedrive-remove'}
   - !powerShell: {command: '& ".\scripts\06-cleanup-bloatware.ps1" -Mode FastStartupOff',      exeDir: true, wait: true, option: 'fast-startup-off'}

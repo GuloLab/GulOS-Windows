@@ -3,7 +3,7 @@
 
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('CoreBloatware', 'OneDriveNoAutostart', 'OneDriveRemove', 'FastStartupOff')]
+    [ValidateSet('CoreBloatware', 'OneDriveNoAutostart', 'OneDriveRemove', 'FastStartupOff', 'Clipchamp', 'Teams', 'Outlook', 'PhoneLink')]
     [string]$Mode
 )
 
@@ -21,6 +21,23 @@ if ($Mode -eq 'FastStartupOff') {
     exit 0
 }
 
+function Remove-ExactAppxList {
+    param([string[]]$Names)
+    $allProv = Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue
+    $allAppx = Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue
+    foreach ($name in $Names) {
+        # Remove provisioned package FIRST to avoid staging-path warnings
+        foreach ($prov in @($allProv | Where-Object { $_.DisplayName -eq $name })) {
+            Remove-AppxProvisionedPackage -Online -PackageName $prov.PackageName -ErrorAction SilentlyContinue | Out-Null
+            Write-OsintLog -Level OK -Component 'bloatware' -Message ("Removed provisioned: {0}" -f $prov.PackageName)
+        }
+        foreach ($pkg in @($allAppx | Where-Object { $_.Name -eq $name })) {
+            Remove-AppxPackage -Package $pkg.PackageFullName -AllUsers -ErrorAction SilentlyContinue
+            Write-OsintLog -Level OK -Component 'bloatware' -Message ("Removed Appx: {0}" -f $pkg.PackageFullName)
+        }
+    }
+}
+
 if ($Mode -eq 'CoreBloatware') {
     $targets = @(
         'Microsoft.BingNews',
@@ -35,22 +52,20 @@ if ($Mode -eq 'CoreBloatware') {
         'Microsoft.MicrosoftOfficeHub',
         'Microsoft.Copilot',
         'Microsoft.ZuneMusic',
-        'Microsoft.ZuneVideo'
+        'Microsoft.ZuneVideo',
+        'MicrosoftCorporationII.QuickAssist',
+        'Microsoft.PowerAutomateDesktop',
+        'Microsoft.Windows.DevHome',
+        'MicrosoftWindows.CrossDevice'
     )
-    $allAppx = Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue
-    $allProv = Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue
-    foreach ($name in $targets) {
-        foreach ($pkg in @($allAppx | Where-Object { $_.Name -eq $name })) {
-            Remove-AppxPackage -Package $pkg.PackageFullName -AllUsers -ErrorAction SilentlyContinue
-            Write-OsintLog -Level OK -Component 'bloatware' -Message ("Removed Appx: {0}" -f $pkg.PackageFullName)
-        }
-        foreach ($prov in @($allProv | Where-Object { $_.DisplayName -eq $name })) {
-            Remove-AppxProvisionedPackage -Online -PackageName $prov.PackageName -ErrorAction SilentlyContinue | Out-Null
-            Write-OsintLog -Level OK -Component 'bloatware' -Message ("Removed provisioned: {0}" -f $prov.PackageName)
-        }
-    }
+    Remove-ExactAppxList -Names $targets
     exit 0
 }
+
+if ($Mode -eq 'Clipchamp') { Remove-ExactAppxList -Names @('Clipchamp.Clipchamp'); exit 0 }
+if ($Mode -eq 'Teams')     { Remove-ExactAppxList -Names @('MSTeams'); exit 0 }
+if ($Mode -eq 'Outlook')   { Remove-ExactAppxList -Names @('Microsoft.OutlookForWindows'); exit 0 }
+if ($Mode -eq 'PhoneLink') { Remove-ExactAppxList -Names @('Microsoft.YourPhone', 'MicrosoftWindows.CrossDevice'); exit 0 }
 
 if ($Mode -eq 'OneDriveNoAutostart') {
     $sid = Get-InteractiveUserSid

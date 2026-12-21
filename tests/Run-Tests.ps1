@@ -96,11 +96,11 @@ try {
     Assert-True ($LASTEXITCODE -eq 0) 'build-apbx.ps1 exits 0'
     $sz = (Get-Command -Name '7z.exe' -ErrorAction Stop).Source
     foreach ($lang in @('EN', 'FR')) {
-        $apbx = Join-Path $repoRoot ("dist\GulOS-OSINT-0.1.0-{0}.apbx" -f $lang)
+        $apbx = Join-Path $repoRoot ("dist\GulOS-OSINT-0.2.0-{0}.apbx" -f $lang)
         & $sz t -pmalte $apbx | Out-Null
         Assert-True ($LASTEXITCODE -eq 0) ("7z integrity OK for {0}" -f $lang)
         $list = (& $sz l -pmalte $apbx) -join "`n"
-        foreach ($mh in @('playbook.conf', 'playbook.png', 'Configuration\main.yml', 'Configuration\custom.yml', 'Executables\GulOS-OSINT-Assets\icon.ico', 'Executables\GulOS-OSINT-Assets\wallpaper.png', 'Executables\GulOS-OSINT-Assets\wallpaper-2560x1440.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-3840x2160.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-3440x1440.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-5120x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen.png', 'Executables\GulOS-OSINT-Assets\lockscreen-2560x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-3840x2160.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-3440x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-5120x1440.jpg', 'Executables\GulOS-OSINT-Assets\theme.json', 'Executables\GulOS-OSINT-Assets\lang.txt', 'Executables\scripts\07-apply-branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Check-Drift.ps1', 'Executables\GulOS-OSINT-Toolkit\GulOS-OSINT-GUI.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-MacSpoof.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-KillSwitch.ps1')) {
+        foreach ($mh in @('playbook.conf', 'playbook.png', 'Configuration\main.yml', 'Configuration\custom.yml', 'Executables\GulOS-OSINT-Assets\icon.ico', 'Executables\GulOS-OSINT-Assets\wallpaper.png', 'Executables\GulOS-OSINT-Assets\wallpaper-2560x1440.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-3840x2160.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-3440x1440.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-5120x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen.png', 'Executables\GulOS-OSINT-Assets\lockscreen-2560x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-3840x2160.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-3440x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-5120x1440.jpg', 'Executables\GulOS-OSINT-Assets\theme.json', 'Executables\GulOS-OSINT-Assets\lang.txt', 'Executables\scripts\07-apply-branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Check-Drift.ps1', 'Executables\GulOS-OSINT-Toolkit\Manage-Apps.ps1', 'Executables\GulOS-OSINT-Toolkit\GulOS-OSINT-GUI.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-MacSpoof.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-KillSwitch.ps1')) {
             Assert-True ($list -match [regex]::Escape($mh)) ("{0} contains {1}" -f $lang, $mh)
         }
         Assert-True ($list -notmatch 'playbook\.conf\.template') ("{0} excludes template" -f $lang)
@@ -181,6 +181,15 @@ try {
             Assert-True ($got.Preset -eq $rc.Exp) ("Auto resolution {0}x{1} -> {2} (got {3})" -f $rc.W, $rc.H, $rc.Exp, $got.Preset)
         }
     }
+
+    # v0.2.0 OSINT suite, bloatware order & Manage-Apps checks
+    Assert-True ($bloatTxt.IndexOf('Remove-AppxProvisionedPackage') -lt $bloatTxt.IndexOf('Remove-AppxPackage -Package')) '06-cleanup-bloatware removes provisioned packages before user packages'
+    $toolsTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\04-install-tools.ps1') -Raw -Encoding ASCII
+    foreach ($tid in @('IDRIX.VeraCrypt', 'GnuPG.Gpg4win', 'jqlang.jq', 'BurntSushi.ripgrep.MSVC', 'MHNexus.HxD', 'WinMerge.WinMerge', 'Proton.ProtonVPN')) {
+        Assert-True ($toolsTxt -match [regex]::Escape($tid)) ("04-install-tools.ps1 includes '{0}'" -f $tid)
+    }
+    & (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Manage-Apps.ps1') -ListOnly | Out-Null
+    Assert-True ($LASTEXITCODE -eq 0) 'Manage-Apps.ps1 -ListOnly exits 0'
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) { Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

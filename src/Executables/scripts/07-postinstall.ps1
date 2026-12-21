@@ -60,7 +60,7 @@ if (Test-Path -LiteralPath $leakScript) {
 $reportPath = Join-Path $script:OsintLogsDir 'install-report.txt'
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('============================================================')
-$lines.Add('  GulOS OSINT Playbook v0.1.0 - Installation Report')
+$lines.Add('  GulOS OSINT Playbook v0.2.0 - Installation Report')
 $lines.Add('  GitHub: https://github.com/GuloLab/GulOS-OSINT')
 $lines.Add('============================================================')
 $lines.Add(("Generated : {0}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')))
@@ -91,5 +91,5 @@ if (Test-Path -LiteralPath $edgeFlag) {
 
 $lines.Add('REMINDER: For high-risk OSINT, use a disposable VM, Whonix, or Tails.')
 [System.IO.File]::WriteAllText($reportPath, ($lines -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
-Write-OsintLog -Level OK -Component 'postinstall' -Message '=== GulOS OSINT v0.1.0 complete ==='
+Write-OsintLog -Level OK -Component 'postinstall' -Message '=== GulOS OSINT v0.2.0 complete ==='
 exit 0

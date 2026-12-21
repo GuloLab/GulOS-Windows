@@ -5,8 +5,8 @@ param(
     [Parameter(Mandatory = $true)]
     [ValidateSet(
         'MullvadBrowser', 'TorBrowser', 'LibreWolf', 'Firefox',
-        'WireGuard', 'MullvadVPN', 'Wireshark', 'Nmap', 'KeePassXC',
-        'ExifTool', 'Obsidian', 'SevenZip', 'Greenshot', 'PythonGit', 'YtDlpFfmpeg'
+        'WireGuard', 'MullvadVPN', 'ProtonVPN', 'VeraCrypt', 'Gpg4win', 'Wireshark', 'Nmap', 'KeePassXC',
+        'ExifTool', 'Obsidian', 'SevenZip', 'Greenshot', 'PythonGit', 'YtDlpFfmpeg', 'JqRipgrep', 'HxD', 'WinMerge'
     )]
     [string]$Package
 )
@@ -24,6 +24,9 @@ $map = @{
     'Firefox'        = @(@{ Id = 'Mozilla.Firefox';           Name = 'Mozilla Firefox'; Scope = 'machine' })
     'WireGuard'      = @(@{ Id = 'WireGuard.WireGuard';       Name = 'WireGuard';       Scope = 'machine' })
     'MullvadVPN'     = @(@{ Id = 'MullvadVPN.MullvadVPN';     Name = 'Mullvad VPN';     Scope = 'machine' })
+    'ProtonVPN'      = @(@{ Id = 'Proton.ProtonVPN';          Name = 'Proton VPN';      Scope = 'machine' })
+    'VeraCrypt'      = @(@{ Id = 'IDRIX.VeraCrypt';           Name = 'VeraCrypt';       Scope = 'machine' })
+    'Gpg4win'        = @(@{ Id = 'GnuPG.Gpg4win';             Name = 'Gpg4win (PGP)';   Scope = 'machine' })
     'Wireshark'      = @(@{ Id = 'WiresharkFoundation.Wireshark'; Name = 'Wireshark';   Scope = 'machine' })
     'Nmap'           = @(@{ Id = 'Insecure.Nmap';             Name = 'Nmap';            Scope = 'machine' })
     'KeePassXC'      = @(@{ Id = 'KeePassXCTeam.KeePassXC';   Name = 'KeePassXC';       Scope = 'machine' })
@@ -31,6 +34,12 @@ $map = @{
     'Obsidian'       = @(@{ Id = 'Obsidian.Obsidian';         Name = 'Obsidian';        Scope = 'user' })
     'SevenZip'       = @(@{ Id = '7zip.7zip';                 Name = '7-Zip';           Scope = 'machine' })
     'Greenshot'      = @(@{ Id = 'Greenshot.Greenshot';       Name = 'Greenshot';       Scope = 'machine' })
+    'HxD'            = @(@{ Id = 'MHNexus.HxD';               Name = 'HxD Hex Editor';  Scope = 'machine' })
+    'WinMerge'       = @(@{ Id = 'WinMerge.WinMerge';         Name = 'WinMerge';        Scope = 'machine' })
+    'JqRipgrep'      = @(
+        @{ Id = 'jqlang.jq';                Name = 'jq';      Scope = 'auto' },
+        @{ Id = 'BurntSushi.ripgrep.MSVC';  Name = 'ripgrep'; Scope = 'auto' }
+    )
     'PythonGit'      = @(
         @{ Id = 'Python.Python.3.12'; Name = 'Python 3.12'; Scope = 'machine' },
         @{ Id = 'Git.Git';            Name = 'Git';         Scope = 'machine' }

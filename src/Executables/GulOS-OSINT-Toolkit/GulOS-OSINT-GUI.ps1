@@ -223,6 +223,7 @@ $bMeta    = New-OsintBtn 330 234 286 42
 $bBrowser = New-OsintBtn 330 284 286 42
 $bTraces  = New-OsintBtn 330 334 286 42
 $bPyEnv   = New-OsintBtn 330 384 286 42
+$bApps    = New-OsintBtn 330 434 286 42
 
 # Column 3: System & Recovery
 $bTz      = New-OsintBtn 638 184 286 42
@@ -239,7 +240,7 @@ $bExit = New-OsintBtn 638 496 286 40
 
 $form.Controls.AddRange(@(
     $bAudit, $bOnline, $bMac, $bKs, $bNetH,
-    $bCase, $bMeta, $bBrowser, $bTraces, $bPyEnv,
+    $bCase, $bMeta, $bBrowser, $bTraces, $bPyEnv, $bApps,
     $bTz, $bBrand, $bRestore, $bCasesD, $bLogsD, $bDrift,
     $bCli, $bLang, $bExit
 ))
@@ -266,6 +267,7 @@ function Update-Text {
     $bBrowser.Text = $s.btn_browser
     $bTraces.Text = $s.btn_traces
     $bPyEnv.Text = $s.btn_pyenv
+    $bApps.Text = $s.btn_apps
     $bTz.Text = $s.btn_tz
     $bBrand.Text = $s.btn_branding
     $bRestore.Text = $s.btn_restore
@@ -288,6 +290,7 @@ $bMeta.Add_Click({ Start-Tool 'Inspect-Metadata.ps1' })
 $bBrowser.Add_Click({ Start-Tool 'New-OsintBrowserProfile.ps1' })
 $bTraces.Add_Click({ Start-Tool 'Clean-OpsecTraces.ps1' })
 $bPyEnv.Add_Click({ Start-Tool 'Manage-OsintPythonEnv.ps1' })
+$bApps.Add_Click({ Start-Tool 'Manage-Apps.ps1' })
 $bTz.Add_Click({ Start-Tool 'Toggle-TimezoneLocale.ps1' })
 $bBrand.Add_Click({ Start-Tool 'Toggle-Branding.ps1' })
 $bRestore.Add_Click({ Start-Tool 'Restore-Baseline.ps1' })
