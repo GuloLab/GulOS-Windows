@@ -74,7 +74,7 @@
   "page_brand_description": "Optional GulOS OSINT visual identity (Cobalt-Petrol & Cyan-Glacier).",
   "page_brand_topline": "Select optional GulOS OSINT branding",
   "page_brand_bottomline": "All choices are reversible anytime in the Toolkit or Restore Baseline.",
-  "opt_brand_wallpaper": "Apply GulOS OSINT desktop wallpaper (1920x1080 3D CGI)",
-  "opt_brand_lockscreen": "Apply GulOS OSINT lockscreen (1920x1080 Cobalt/Cyan)",
+  "opt_brand_wallpaper": "Apply GulOS OSINT desktop wallpaper (Auto: FHD/2K/4K/Wide/Ultra-Wide)",
+  "opt_brand_lockscreen": "Apply GulOS OSINT lockscreen (Auto: FHD/2K/4K/Wide/Ultra-Wide)",
   "opt_brand_accent": "Enable dark mode and Cyan-Glacier (#18E8F5) accent color"
 }

@@ -74,7 +74,7 @@
   "page_brand_description": "Identité visuelle optionnelle GulOS OSINT (Cobalt & Cyan-Glacier).",
   "page_brand_topline": "Sélectionnez les éléments visuels GulOS OSINT",
   "page_brand_bottomline": "Tous ces choix sont réversibles via le Toolkit ou la restauration baseline.",
-  "opt_brand_wallpaper": "Appliquer le fond d'écran GulOS OSINT (1920x1080 3D CGI)",
-  "opt_brand_lockscreen": "Appliquer l'écran de verrouillage GulOS OSINT (1920x1080)",
+  "opt_brand_wallpaper": "Appliquer le fond d'écran GulOS OSINT (Auto : FHD/2K/4K/Wide/Ultra-Wide)",
+  "opt_brand_lockscreen": "Appliquer l'écran de verrouillage GulOS OSINT (Auto : FHD/2K/4K/Wide/Ultra-Wide)",
   "opt_brand_accent": "Activer le mode sombre et l'accent Cyan-glacier (#18E8F5)"
 }

@@ -100,7 +100,7 @@ try {
         & $sz t -pmalte $apbx | Out-Null
         Assert-True ($LASTEXITCODE -eq 0) ("7z integrity OK for {0}" -f $lang)
         $list = (& $sz l -pmalte $apbx) -join "`n"
-        foreach ($mh in @('playbook.conf', 'playbook.png', 'Configuration\main.yml', 'Configuration\custom.yml', 'Executables\GulOS-OSINT-Assets\icon.ico', 'Executables\GulOS-OSINT-Assets\wallpaper.png', 'Executables\GulOS-OSINT-Assets\lockscreen.png', 'Executables\GulOS-OSINT-Assets\theme.json', 'Executables\GulOS-OSINT-Assets\lang.txt', 'Executables\scripts\07-apply-branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Check-Drift.ps1', 'Executables\GulOS-OSINT-Toolkit\GulOS-OSINT-GUI.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-MacSpoof.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-KillSwitch.ps1')) {
+        foreach ($mh in @('playbook.conf', 'playbook.png', 'Configuration\main.yml', 'Configuration\custom.yml', 'Executables\GulOS-OSINT-Assets\icon.ico', 'Executables\GulOS-OSINT-Assets\wallpaper.png', 'Executables\GulOS-OSINT-Assets\wallpaper-2560x1440.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-3840x2160.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-3440x1440.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-5120x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen.png', 'Executables\GulOS-OSINT-Assets\lockscreen-2560x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-3840x2160.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-3440x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-5120x1440.jpg', 'Executables\GulOS-OSINT-Assets\theme.json', 'Executables\GulOS-OSINT-Assets\lang.txt', 'Executables\scripts\07-apply-branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Check-Drift.ps1', 'Executables\GulOS-OSINT-Toolkit\GulOS-OSINT-GUI.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-MacSpoof.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-KillSwitch.ps1')) {
             Assert-True ($list -match [regex]::Escape($mh)) ("{0} contains {1}" -f $lang, $mh)
         }
         Assert-True ($list -notmatch 'playbook\.conf\.template') ("{0} excludes template" -f $lang)
@@ -145,6 +145,42 @@ try {
     Assert-True ($pfTxt -match 'ConvertTo-Json -InputObject @\(\$np\)') '00-preflight-backup.ps1 uses ConvertTo-Json -InputObject for netprofiles.json'
     $piTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\07-postinstall.ps1') -Raw -Encoding ASCII
     Assert-True ($piTxt -match 'UTF8Encoding') '07-postinstall.ps1 writes install-report.txt as UTF-8'
+
+    # Multi-resolution wallpapers & auto-selection checks
+    Add-Type -AssemblyName System.Drawing
+    $wpDir = Join-Path $repoRoot 'assets\brand\wallpapers'
+    foreach ($sz in @('1920x1080', '2560x1440', '3840x2160', '3440x1440', '5120x1440')) {
+        $ew, $eh = $sz -split 'x'
+        foreach ($kd in @('wallpaper', 'lockscreen')) {
+            $fp = Join-Path $wpDir ("{0}-{1}.png" -f $kd, $sz)
+            $okDim = $false
+            if (Test-Path -LiteralPath $fp) {
+                $im = [System.Drawing.Image]::FromFile($fp)
+                $okDim = ($im.Width -eq [int]$ew -and $im.Height -eq [int]$eh)
+                $im.Dispose()
+            }
+            Assert-True $okDim ("{0}-{1}.png exists with exact dimensions" -f $kd, $sz)
+        }
+    }
+    $brandPath = Join-Path $repoRoot 'src\Executables\scripts\07-apply-branding.ps1'
+    $bt = $null; $bp = $null
+    $bAst = [System.Management.Automation.Language.Parser]::ParseFile($brandPath, [ref]$bt, [ref]$bp)
+    $resFn = $bAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Resolve-OsintVisualAsset' }, $true)
+    Assert-True ($null -ne $resFn) 'Resolve-OsintVisualAsset found in 07-apply-branding.ps1'
+    if ($null -ne $resFn) {
+        Invoke-Expression $resFn.Extent.Text
+        $assetsReal = Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Assets'
+        foreach ($rc in @(
+            @{ W = 1920; H = 1080; Exp = 'FHD' },
+            @{ W = 2560; H = 1440; Exp = '2K' },
+            @{ W = 3840; H = 2160; Exp = '4K' },
+            @{ W = 3440; H = 1440; Exp = 'Wide' },
+            @{ W = 5120; H = 1440; Exp = 'UltraWide' }
+        )) {
+            $got = Resolve-OsintVisualAsset -AssetsDir $assetsReal -Kind 'wallpaper' -Preset 'Auto' -ScreenWidth $rc.W -ScreenHeight $rc.H
+            Assert-True ($got.Preset -eq $rc.Exp) ("Auto resolution {0}x{1} -> {2} (got {3})" -f $rc.W, $rc.H, $rc.Exp, $got.Preset)
+        }
+    }
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) { Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

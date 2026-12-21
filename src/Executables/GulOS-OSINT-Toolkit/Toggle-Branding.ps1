@@ -11,11 +11,85 @@ if (-not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
 }
 
 $assetsDir = 'C:\ProgramData\GulOS-OSINT\Assets'
-$wpPath = Join-Path $assetsDir 'wallpaper.png'
-$lsPath = Join-Path $assetsDir 'lockscreen.png'
 $cspKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\PersonalizationCSP'
 
+function Get-PrimaryScreenResolution {
+    try {
+        Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+        $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+        if ($bounds.Width -ge 640 -and $bounds.Height -ge 480) {
+            return [PSCustomObject]@{ Width = [int]$bounds.Width; Height = [int]$bounds.Height; Source = 'WinForms' }
+        }
+    } catch { }
+    try {
+        $vc = Get-CimInstance -ClassName Win32_VideoController -ErrorAction Stop |
+            Where-Object { $null -ne $_.CurrentHorizontalResolution -and $_.CurrentHorizontalResolution -ge 640 } |
+            Select-Object -First 1
+        if ($null -ne $vc) {
+            return [PSCustomObject]@{ Width = [int]$vc.CurrentHorizontalResolution; Height = [int]$vc.CurrentVerticalResolution; Source = 'CIM' }
+        }
+    } catch { }
+    return [PSCustomObject]@{ Width = 1920; Height = 1080; Source = 'Default' }
+}
+
+function Resolve-OsintVisualAsset {
+    param(
+        [Parameter(Mandatory = $true)][string]$AssetsDir,
+        [Parameter(Mandatory = $true)][ValidateSet('wallpaper', 'lockscreen')][string]$Kind,
+        [ValidateSet('Auto', 'FHD', '2K', '4K', 'Wide', 'UltraWide')][string]$Preset = 'Auto',
+        [int]$ScreenWidth = 1920,
+        [int]$ScreenHeight = 1080
+    )
+    $selected = $Preset
+    if ($selected -eq 'Auto') {
+        $ratio = if ($ScreenHeight -gt 0) { [double]$ScreenWidth / [double]$ScreenHeight } else { 1.7778 }
+        if ($ratio -ge 3.0) { $selected = 'UltraWide' }
+        elseif ($ratio -ge 2.1) { $selected = 'Wide' }
+        elseif ($ScreenWidth -ge 3200 -or $ScreenHeight -ge 1800) { $selected = '4K' }
+        elseif ($ScreenWidth -ge 2200 -or $ScreenHeight -ge 1200) { $selected = '2K' }
+        else { $selected = 'FHD' }
+    }
+    $fileName = switch ($selected) {
+        'UltraWide' { "{0}-5120x1440.jpg" -f $Kind }
+        'Wide'      { "{0}-3440x1440.jpg" -f $Kind }
+        '4K'        { "{0}-3840x2160.jpg" -f $Kind }
+        '2K'        { "{0}-2560x1440.jpg" -f $Kind }
+        default     { "{0}.png" -f $Kind }
+    }
+    $candidate = Join-Path $AssetsDir $fileName
+    if (Test-Path -LiteralPath $candidate) {
+        return [PSCustomObject]@{ Path = $candidate; Preset = $selected; FileName = $fileName }
+    }
+    $fallbackName = "{0}.png" -f $Kind
+    return [PSCustomObject]@{ Path = (Join-Path $AssetsDir $fallbackName); Preset = 'FHD'; FileName = $fallbackName }
+}
+
+function Select-ResolutionPreset {
+    $scr = Get-PrimaryScreenResolution
+    Write-Host ''
+    Write-Host ("Resolution (detected primary display: {0}x{1}):" -f $scr.Width, $scr.Height) -ForegroundColor Cyan
+    Write-Host '  A. Auto (recommended)'
+    Write-Host '  1. FHD        1920x1080 (16:9)'
+    Write-Host '  2. 2K / QHD   2560x1440 (16:9)'
+    Write-Host '  3. 4K / UHD   3840x2160 (16:9)'
+    Write-Host '  4. Wide       3440x1440 (21:9)'
+    Write-Host '  5. Ultra-Wide 5120x1440 (32:9)'
+    $rc = (Read-Host 'Choice [A]').Trim().ToUpperInvariant()
+    switch ($rc) {
+        '1' { return 'FHD' }
+        '2' { return '2K' }
+        '3' { return '4K' }
+        '4' { return 'Wide' }
+        '5' { return 'UltraWide' }
+        default { return 'Auto' }
+    }
+}
+
 function Set-OsintWallpaper {
+    param([string]$Preset = 'Auto')
+    $scr = Get-PrimaryScreenResolution
+    $res = Resolve-OsintVisualAsset -AssetsDir $assetsDir -Kind 'wallpaper' -Preset $Preset -ScreenWidth $scr.Width -ScreenHeight $scr.Height
+    $wpPath = $res.Path
     if (-not (Test-Path -LiteralPath $wpPath)) {
         Write-Host ("Wallpaper asset not found: {0}" -f $wpPath) -ForegroundColor Yellow
         return
@@ -32,10 +106,14 @@ public static extern int SystemParametersInfo(int uAction, int uParam, string lp
         }
         [GulOSOsintNative.ToolkitWallpaper]::SystemParametersInfo(0x0014, 0, $wpPath, 0x01 -bor 0x02) | Out-Null
     } catch { }
-    Write-Host 'Applied GulOS OSINT wallpaper.' -ForegroundColor Cyan
+    Write-Host ("Applied GulOS OSINT wallpaper ({0}: {1})." -f $res.Preset, $res.FileName) -ForegroundColor Cyan
 }
 
 function Set-OsintLockscreen {
+    param([string]$Preset = 'Auto')
+    $scr = Get-PrimaryScreenResolution
+    $res = Resolve-OsintVisualAsset -AssetsDir $assetsDir -Kind 'lockscreen' -Preset $Preset -ScreenWidth $scr.Width -ScreenHeight $scr.Height
+    $lsPath = $res.Path
     if (-not (Test-Path -LiteralPath $lsPath)) {
         Write-Host ("Lockscreen asset not found: {0}" -f $lsPath) -ForegroundColor Yellow
         return
@@ -49,7 +127,7 @@ function Set-OsintLockscreen {
     New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImagePath' -PropertyType String -Value $lsPath -Force | Out-Null
     New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageUrl' -PropertyType String -Value $lsPath -Force | Out-Null
     New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageStatus' -PropertyType DWord -Value 1 -Force | Out-Null
-    Write-Host 'Applied GulOS OSINT lockscreen.' -ForegroundColor Cyan
+    Write-Host ("Applied GulOS OSINT lockscreen ({0}: {1})." -f $res.Preset, $res.FileName) -ForegroundColor Cyan
 }
 
 function Clear-OsintLockscreen {
@@ -99,17 +177,28 @@ while ($true) {
     Write-Host ''
     Write-Host '--- GulOS OSINT Visual Identity (Cobalt-Petrol & Cyan-Glacier) ---' -ForegroundColor Cyan
     Write-Host '  1. Apply ALL (Wallpaper + Lockscreen + Dark Mode & #18E8F5 Accent)'
-    Write-Host '  2. Apply Desktop Wallpaper only (1920x1080 3D CGI)'
-    Write-Host '  3. Apply Lockscreen only (1920x1080 Cobalt/Cyan)'
+    Write-Host '  2. Apply Desktop Wallpaper only (FHD / 2K / 4K / Wide / Ultra-Wide)'
+    Write-Host '  3. Apply Lockscreen only (FHD / 2K / 4K / Wide / Ultra-Wide)'
     Write-Host '  4. Clear Lockscreen override (return control to Windows Settings)'
     Write-Host '  5. Apply Dark Mode + Cyan-Glacier (#18E8F5) Accent'
     Write-Host '  0. Back'
     $c = Read-Host 'Select'
 
     switch ($c) {
-        '1' { Set-OsintWallpaper; Set-OsintLockscreen; Set-OsintAccent }
-        '2' { Set-OsintWallpaper }
-        '3' { Set-OsintLockscreen }
+        '1' {
+            $preset = Select-ResolutionPreset
+            Set-OsintWallpaper -Preset $preset
+            Set-OsintLockscreen -Preset $preset
+            Set-OsintAccent
+        }
+        '2' {
+            $preset = Select-ResolutionPreset
+            Set-OsintWallpaper -Preset $preset
+        }
+        '3' {
+            $preset = Select-ResolutionPreset
+            Set-OsintLockscreen -Preset $preset
+        }
         '4' { Clear-OsintLockscreen }
         '5' { Set-OsintAccent }
         '0' { return }

@@ -4,7 +4,9 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('Wallpaper', 'Lockscreen', 'Accent')]
-    [string]$Mode
+    [string]$Mode,
+    [ValidateSet('Auto', 'FHD', '2K', '4K', 'Wide', 'UltraWide')]
+    [string]$Resolution = 'Auto'
 )
 
 $ErrorActionPreference = 'Continue'
@@ -14,10 +16,63 @@ $scriptDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
 Initialize-OsintDirs
 $assetsDest = $script:OsintAssetsDir
 
+function Get-PrimaryScreenResolution {
+    try {
+        Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+        $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+        if ($bounds.Width -ge 640 -and $bounds.Height -ge 480) {
+            return [PSCustomObject]@{ Width = [int]$bounds.Width; Height = [int]$bounds.Height; Source = 'WinForms' }
+        }
+    } catch { }
+    try {
+        $vc = Get-CimInstance -ClassName Win32_VideoController -ErrorAction Stop |
+            Where-Object { $null -ne $_.CurrentHorizontalResolution -and $_.CurrentHorizontalResolution -ge 640 } |
+            Select-Object -First 1
+        if ($null -ne $vc) {
+            return [PSCustomObject]@{ Width = [int]$vc.CurrentHorizontalResolution; Height = [int]$vc.CurrentVerticalResolution; Source = 'CIM' }
+        }
+    } catch { }
+    return [PSCustomObject]@{ Width = 1920; Height = 1080; Source = 'Default' }
+}
+
+function Resolve-OsintVisualAsset {
+    param(
+        [Parameter(Mandatory = $true)][string]$AssetsDir,
+        [Parameter(Mandatory = $true)][ValidateSet('wallpaper', 'lockscreen')][string]$Kind,
+        [ValidateSet('Auto', 'FHD', '2K', '4K', 'Wide', 'UltraWide')][string]$Preset = 'Auto',
+        [int]$ScreenWidth = 1920,
+        [int]$ScreenHeight = 1080
+    )
+    $selected = $Preset
+    if ($selected -eq 'Auto') {
+        $ratio = if ($ScreenHeight -gt 0) { [double]$ScreenWidth / [double]$ScreenHeight } else { 1.7778 }
+        if ($ratio -ge 3.0) { $selected = 'UltraWide' }
+        elseif ($ratio -ge 2.1) { $selected = 'Wide' }
+        elseif ($ScreenWidth -ge 3200 -or $ScreenHeight -ge 1800) { $selected = '4K' }
+        elseif ($ScreenWidth -ge 2200 -or $ScreenHeight -ge 1200) { $selected = '2K' }
+        else { $selected = 'FHD' }
+    }
+    $fileName = switch ($selected) {
+        'UltraWide' { "{0}-5120x1440.jpg" -f $Kind }
+        'Wide'      { "{0}-3440x1440.jpg" -f $Kind }
+        '4K'        { "{0}-3840x2160.jpg" -f $Kind }
+        '2K'        { "{0}-2560x1440.jpg" -f $Kind }
+        default     { "{0}.png" -f $Kind }
+    }
+    $candidate = Join-Path $AssetsDir $fileName
+    if (Test-Path -LiteralPath $candidate) {
+        return [PSCustomObject]@{ Path = $candidate; Preset = $selected; FileName = $fileName }
+    }
+    $fallbackName = "{0}.png" -f $Kind
+    return [PSCustomObject]@{ Path = (Join-Path $AssetsDir $fallbackName); Preset = 'FHD'; FileName = $fallbackName }
+}
+
 if ($Mode -eq 'Wallpaper') {
-    $wpPath = Join-Path $assetsDest 'wallpaper.png'
+    $scr = Get-PrimaryScreenResolution
+    $resolved = Resolve-OsintVisualAsset -AssetsDir $assetsDest -Kind 'wallpaper' -Preset $Resolution -ScreenWidth $scr.Width -ScreenHeight $scr.Height
+    $wpPath = $resolved.Path
     if (-not (Test-Path -LiteralPath $wpPath)) {
-        Write-OsintLog -Level WARN -Component 'branding' -Message 'wallpaper.png missing; skipping.'
+        Write-OsintLog -Level WARN -Component 'branding' -Message 'wallpaper asset missing; skipping.'
         exit 0
     }
     $sid = Get-InteractiveUserSid
@@ -40,14 +95,16 @@ public static extern int SystemParametersInfo(int uAction, int uParam, string lp
         }
         [GulOSOsintNative.Wallpaper]::SystemParametersInfo(0x0014, 0, $wpPath, 0x01 -bor 0x02) | Out-Null
     } catch { }
-    Write-OsintLog -Level OK -Component 'branding' -Message ("Applied GulOS OSINT wallpaper: {0}" -f $wpPath)
+    Write-OsintLog -Level OK -Component 'branding' -Message ("Applied GulOS OSINT wallpaper ({0}, detected {1}x{2} via {3}): {4}" -f $resolved.Preset, $scr.Width, $scr.Height, $scr.Source, $wpPath)
     exit 0
 }
 
 if ($Mode -eq 'Lockscreen') {
-    $lsPath = Join-Path $assetsDest 'lockscreen.png'
+    $scr = Get-PrimaryScreenResolution
+    $resolved = Resolve-OsintVisualAsset -AssetsDir $assetsDest -Kind 'lockscreen' -Preset $Resolution -ScreenWidth $scr.Width -ScreenHeight $scr.Height
+    $lsPath = $resolved.Path
     if (-not (Test-Path -LiteralPath $lsPath)) {
-        Write-OsintLog -Level WARN -Component 'branding' -Message 'lockscreen.png missing; skipping.'
+        Write-OsintLog -Level WARN -Component 'branding' -Message 'lockscreen asset missing; skipping.'
         exit 0
     }
     $edId = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'EditionID' -ErrorAction SilentlyContinue).EditionID
@@ -59,7 +116,7 @@ if ($Mode -eq 'Lockscreen') {
     New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImagePath' -PropertyType String -Value $lsPath -Force | Out-Null
     New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageUrl' -PropertyType String -Value $lsPath -Force | Out-Null
     New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageStatus' -PropertyType DWord -Value 1 -Force | Out-Null
-    Write-OsintLog -Level OK -Component 'branding' -Message ("Applied GulOS OSINT lockscreen: {0}" -f $lsPath)
+    Write-OsintLog -Level OK -Component 'branding' -Message ("Applied GulOS OSINT lockscreen ({0}, detected {1}x{2} via {3}): {4}" -f $resolved.Preset, $scr.Width, $scr.Height, $scr.Source, $lsPath)
     exit 0
 }
 

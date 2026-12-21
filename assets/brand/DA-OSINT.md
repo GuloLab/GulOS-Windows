@@ -56,3 +56,17 @@ Déclinaison **Playbook OSINT** (filiation Hunter / OSINT, propre, froide, analy
 - `raw/gulos-osint-logo-raw.jpg` — Source logo 2D sur chromakey vert `#00FF00`.
 - `raw/gulos-osint-icon-raw.jpg` — Source icône 2D sur chromakey vert `#00FF00`.
 - `proposals/gulos-osint-proposals.png` — Planche originale des 5 propositions OSINT (Prop 5 retenue).
+
+---
+
+## 4. Déclinaisons multi-résolutions (`assets/brand/wallpapers/`)
+
+Sélection automatique selon la résolution de l'écran principal dans `07-apply-branding.ps1` et `Toggle-Branding.ps1` (choix manuel disponible dans le Toolkit). Les `.apbx` embarquent `wallpaper.png` / `lockscreen.png` (`1920×1080`) plus les variantes haute qualité JPEG (`quality=90`, `subsampling=0`). Zéro rouge/orange sur toutes les déclinaisons.
+
+| Format | Ratio | Résolution | Wallpaper | Lockscreen |
+|---|---|---|---|---|
+| **FHD** | `16:9` | `1920×1080` | `wallpaper-1920x1080.png` | `lockscreen-1920x1080.png` |
+| **2K / QHD** | `16:9` | `2560×1440` | `wallpaper-2560x1440.png` | `lockscreen-2560x1440.png` |
+| **4K / UHD** | `16:9` | `3840×2160` | `wallpaper-3840x2160.png` | `lockscreen-3840x2160.png` |
+| **Wide** | `21:9` | `3440×1440` | `wallpaper-3440x1440.png` | `lockscreen-3440x1440.png` |
+| **Ultra-Wide** | `32:9` | `5120×1440` | `wallpaper-5120x1440.png` | `lockscreen-5120x1440.png` |
