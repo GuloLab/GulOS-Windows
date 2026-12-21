@@ -213,6 +213,10 @@
                     <Text>{{opt_disable_wsearch}}</Text>
                     <Name>disable-wsearch</Name>
                 </CheckboxOption>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_ui_taskbar_end_task}}</Text>
+                    <Name>ui-taskbar-end-task</Name>
+                </CheckboxOption>
             </Options>
             <BottomLine Text="{{page_services_bottomline}}" />
         </CheckboxPage>

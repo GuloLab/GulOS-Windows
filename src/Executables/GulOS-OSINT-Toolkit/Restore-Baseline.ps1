@@ -196,6 +196,18 @@ function Restore-Appearance {
         New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageUrl' -PropertyType String -Value $ap.LockScreenImagePath -Force -ErrorAction SilentlyContinue | Out-Null
         New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageStatus' -PropertyType DWord -Value 1 -Force -ErrorAction SilentlyContinue | Out-Null
     }
+    if (@($ap.PSObject.Properties.Name) -contains 'TaskbarEndTask') {
+        $tbDevKey = Join-Path $rootUser 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings'
+        if ($null -eq $ap.TaskbarEndTask) {
+            if (Test-Path -LiteralPath $tbDevKey) {
+                Remove-ItemProperty -LiteralPath $tbDevKey -Name 'TaskbarEndTask' -ErrorAction SilentlyContinue
+            }
+        } else {
+            if (-not (Test-Path -LiteralPath $tbDevKey)) { New-Item -Path $tbDevKey -Force | Out-Null }
+            $endTaskInt = ConvertTo-RegDWordInt32 -Value $ap.TaskbarEndTask
+            New-ItemProperty -LiteralPath $tbDevKey -Name 'TaskbarEndTask' -PropertyType DWord -Value $endTaskInt -Force -ErrorAction SilentlyContinue | Out-Null
+        }
+    }
     Write-Host '  Restored appearance baseline.' -ForegroundColor Green
 }
 

@@ -34,6 +34,8 @@
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
 ```
 
+Pour lancer **AME Wizard / AME Beta** en local sans commiter le binaire propriétaire : téléchargez-le depuis https://ameliorated.io/, extrayez-le dans `tools\AME-Wizard\` (ignoré par Git), puis lancez `Launch-AME-Wizard.cmd` (ou `.\scripts\launch-ame-wizard.ps1`).
+
 ## Identité visuelle (Cobalt-Pétrole & Cyan-Glacier)
 
 <p align="center">

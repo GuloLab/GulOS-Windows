@@ -17,3 +17,5 @@ actions:
   - !service: {name: 'Spooler', operation: change, startup: 4, option: 'disable-printing'}
   - !service: {name: 'bthserv', operation: change, startup: 4, option: 'disable-bluetooth'}
   - !service: {name: 'WSearch', operation: change, startup: 4, option: 'disable-wsearch'}
+
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings', value: 'TaskbarEndTask', type: REG_DWORD, data: '1', option: 'ui-taskbar-end-task'}

@@ -62,13 +62,14 @@
   "opt_tool_python_git": "Install Python 3.12 + Git (for isolated OSINT venv)",
   "opt_tool_ytdlp_ffmpeg": "Install yt-dlp + FFmpeg (archiving public media)",
 
-  "page_services_description": "Optional services & Fast Startup tuning (reversible in Toolkit).",
+  "page_services_description": "Optional services, Fast Startup & taskbar (reversible in Toolkit).",
   "page_services_topline": "Select optional peripheral services to disable",
   "page_services_bottomline": "Leave printers, Bluetooth and Search enabled if you need them.",
   "opt_fast_startup_off": "Disable Fast Startup (clean reboots & RAM flush)",
   "opt_disable_printing": "Disable Print Spooler (Spooler)",
   "opt_disable_bluetooth": "Disable Bluetooth Support (bthserv)",
   "opt_disable_wsearch": "Disable Windows Search indexing (WSearch)",
+  "opt_ui_taskbar_end_task": "Add 'End task' to taskbar right-click menu (native Win11 setting)",
 
   "page_brand_description": "Optional GulOS OSINT visual identity (Cobalt-Petrol & Cyan-Glacier).",
   "page_brand_topline": "Select optional GulOS OSINT branding",

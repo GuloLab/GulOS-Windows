@@ -13,3 +13,9 @@ desktop.ini
 before.json
 after.json
 opsec.json
+
+# Local third-party tools (AME Beta / AME Wizard - never commit binaries)
+tools/*
+!tools/AME-Wizard/
+tools/AME-Wizard/*
+!tools/AME-Wizard/README.txt

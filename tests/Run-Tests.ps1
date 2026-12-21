@@ -133,6 +133,13 @@ try {
     Assert-True ($null -eq $obj.Opsec.OnlineCheck) 'Offline audit performed zero online check'
     & (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Check-Drift.ps1') -CheckOnly -Quiet
     Assert-True ($LASTEXITCODE -eq 0) 'Check-Drift.ps1 -CheckOnly exits 0'
+
+    # Taskbar "End task" invariants
+    $svcYml = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Configuration\tweaks\06-bloatware-services\main.yml') -Raw -Encoding UTF8
+    Assert-True ($svcYml -match "TaskbarEndTask.*option:\s*'ui-taskbar-end-task'") '06-bloatware-services defines TaskbarEndTask under ui-taskbar-end-task'
+    $pfTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\00-preflight-backup.ps1') -Raw -Encoding ASCII
+    Assert-True ($pfTxt -match 'TaskbarEndTask') '00-preflight-backup.ps1 backs up TaskbarEndTask'
+    Assert-True ($rbTxt -match 'TaskbarEndTask') 'Restore-Baseline.ps1 restores TaskbarEndTask'
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) { Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

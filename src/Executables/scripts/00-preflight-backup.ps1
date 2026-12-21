@@ -227,12 +227,13 @@ try {
         (Get-ItemProperty -LiteralPath $lockCspPath -Name 'LockScreenImagePath' -ErrorAction SilentlyContinue).LockScreenImagePath
     } else { $null }
 
-    $wp = $null; $wpStyle = $null; $tileWp = $null; $appsLight = $null; $sysLight = $null; $accColor = $null; $colColor = $null
+    $wp = $null; $wpStyle = $null; $tileWp = $null; $appsLight = $null; $sysLight = $null; $accColor = $null; $colColor = $null; $taskbarEndTask = $null
     if (-not [string]::IsNullOrWhiteSpace($userSid)) {
         $deskP = "Registry::HKEY_USERS\$userSid\Control Panel\Desktop"
         $persP = "Registry::HKEY_USERS\$userSid\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
         $accP  = "Registry::HKEY_USERS\$userSid\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent"
         $dwmP  = "Registry::HKEY_USERS\$userSid\Software\Microsoft\Windows\DWM"
+        $tbDevP = "Registry::HKEY_USERS\$userSid\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings"
 
         if (Test-Path -LiteralPath $deskP) {
             $d = Get-ItemProperty -LiteralPath $deskP -ErrorAction SilentlyContinue
@@ -251,6 +252,9 @@ try {
             if ($null -eq $accColor) { $accColor = $dw.AccentColor }
             $colColor = $dw.ColorizationColor
         }
+        if (Test-Path -LiteralPath $tbDevP) {
+            $taskbarEndTask = (Get-ItemProperty -LiteralPath $tbDevP -Name 'TaskbarEndTask' -ErrorAction SilentlyContinue).TaskbarEndTask
+        }
     }
 
     [PSCustomObject]@{
@@ -263,6 +267,7 @@ try {
         AccentColor          = $accColor
         ColorizationColor    = $colColor
         LockScreenImagePath  = $lockImg
+        TaskbarEndTask       = $taskbarEndTask
     } | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $backupDir 'appearance.json') -Encoding ASCII
     Write-OsintLog -Level OK -Component 'preflight' -Message 'Appearance baseline saved (appearance.json).'
 } catch {
