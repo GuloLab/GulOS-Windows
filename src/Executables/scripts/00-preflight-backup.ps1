@@ -56,7 +56,7 @@ foreach ($svc in @(Get-CimInstance -ClassName Win32_Service -Filter $svcFilter -
         State     = $svc.State
     }
 }
-$svcBackup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'services.json') -Encoding ASCII
+ConvertTo-Json -InputObject @($svcBackup) -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'services.json') -Encoding UTF8
 
 # 5. Scheduled tasks backup (single query indexed by full path)
 $tasksBackup = @()
@@ -77,7 +77,7 @@ foreach ($fullTask in $script:OsintTargetTasks) {
         }
     }
 }
-$tasksBackup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'tasks.json') -Encoding ASCII
+ConvertTo-Json -InputObject @($tasksBackup) -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'tasks.json') -Encoding UTF8
 
 # 6. DNS backup (with static NameServer flags)
 try {
@@ -110,7 +110,7 @@ try {
             StaticNameServerV6 = $staticV6
         }
     }
-    $dnsBackup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'dns.json') -Encoding ASCII
+    ConvertTo-Json -InputObject @($dnsBackup) -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'dns.json') -Encoding UTF8
 } catch {
     Write-OsintLog -Level WARN -Component 'preflight' -Message ("DNS backup failed: {0}" -f $_.Exception.Message)
 }
@@ -143,7 +143,7 @@ try {
             OriginalNetworkAddress = $existingNetAddr
         }
     }
-    $macBackup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'mac.json') -Encoding ASCII
+    ConvertTo-Json -InputObject @($macBackup) -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'mac.json') -Encoding UTF8
 } catch {
     Write-OsintLog -Level WARN -Component 'preflight' -Message ("MAC backup failed: {0}" -f $_.Exception.Message)
 }
@@ -152,7 +152,7 @@ try {
 try {
     $tz = Get-TimeZone -ErrorAction Stop
     [PSCustomObject]@{ Id = $tz.Id; DisplayName = $tz.DisplayName } |
-        ConvertTo-Json -Depth 2 | Set-Content -LiteralPath (Join-Path $backupDir 'timezone.json') -Encoding ASCII
+        ConvertTo-Json -Depth 2 | Set-Content -LiteralPath (Join-Path $backupDir 'timezone.json') -Encoding UTF8
 } catch {
     Write-OsintLog -Level WARN -Component 'preflight' -Message ("Timezone backup failed: {0}" -f $_.Exception.Message)
 }
@@ -165,7 +165,7 @@ try {
             NetworkCategory = [string]$_.NetworkCategory
         }
     })
-    $np | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $backupDir 'netprofiles.json') -Encoding ASCII
+    ConvertTo-Json -InputObject @($np) -Depth 3 | Set-Content -LiteralPath (Join-Path $backupDir 'netprofiles.json') -Encoding UTF8
 } catch {
     Write-OsintLog -Level WARN -Component 'preflight' -Message ("Network profiles backup failed: {0}" -f $_.Exception.Message)
 }
@@ -205,7 +205,7 @@ foreach ($item in $hklmKeys) {
         IsPolicyKey = $isPolicy
     }
 }
-$regManifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'registry-manifest.json') -Encoding ASCII
+ConvertTo-Json -InputObject @($regManifest) -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'registry-manifest.json') -Encoding UTF8
 
 $userSid = Get-InteractiveUserSid
 if (-not [string]::IsNullOrWhiteSpace($userSid)) {
@@ -268,7 +268,7 @@ try {
         ColorizationColor    = $colColor
         LockScreenImagePath  = $lockImg
         TaskbarEndTask       = $taskbarEndTask
-    } | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $backupDir 'appearance.json') -Encoding ASCII
+    } | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $backupDir 'appearance.json') -Encoding UTF8
     Write-OsintLog -Level OK -Component 'preflight' -Message 'Appearance baseline saved (appearance.json).'
 } catch {
     Write-OsintLog -Level WARN -Component 'preflight' -Message ("Appearance backup failed: {0}" -f $_.Exception.Message)

@@ -90,6 +90,6 @@ if (Test-Path -LiteralPath $edgeFlag) {
 }
 
 $lines.Add('REMINDER: For high-risk OSINT, use a disposable VM, Whonix, or Tails.')
-$lines -join "`r`n" | Set-Content -LiteralPath $reportPath -Encoding ASCII
+[System.IO.File]::WriteAllText($reportPath, ($lines -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
 Write-OsintLog -Level OK -Component 'postinstall' -Message '=== GulOS OSINT v0.1.0 complete ==='
 exit 0

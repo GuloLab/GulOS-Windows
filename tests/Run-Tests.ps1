@@ -140,6 +140,11 @@ try {
     $pfTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\00-preflight-backup.ps1') -Raw -Encoding ASCII
     Assert-True ($pfTxt -match 'TaskbarEndTask') '00-preflight-backup.ps1 backs up TaskbarEndTask'
     Assert-True ($rbTxt -match 'TaskbarEndTask') 'Restore-Baseline.ps1 restores TaskbarEndTask'
+    Assert-True ($pfTxt -match 'ConvertTo-Json -InputObject @\(\$dnsBackup\)') '00-preflight-backup.ps1 uses ConvertTo-Json -InputObject for dns.json'
+    Assert-True ($pfTxt -match 'ConvertTo-Json -InputObject @\(\$macBackup\)') '00-preflight-backup.ps1 uses ConvertTo-Json -InputObject for mac.json'
+    Assert-True ($pfTxt -match 'ConvertTo-Json -InputObject @\(\$np\)') '00-preflight-backup.ps1 uses ConvertTo-Json -InputObject for netprofiles.json'
+    $piTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\07-postinstall.ps1') -Raw -Encoding ASCII
+    Assert-True ($piTxt -match 'UTF8Encoding') '07-postinstall.ps1 writes install-report.txt as UTF-8'
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) { Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }
