@@ -46,28 +46,31 @@ $regBackupDir = Join-Path $backupDir 'registry'
 New-Item -ItemType Directory -Path $regBackupDir -Force | Out-Null
 Write-GulOSLog -Component 'preflight' -Message ("Backup destination ({0}): {1}" -f $backupKind, $backupDir)
 
-# 4. Save targeted services state
+# 4. Save targeted services state (single CIM query)
 $servicesBackup = @()
-foreach ($svcName in $script:GulOSTargetServices) {
-    $svc = Get-CimInstance -ClassName Win32_Service -Filter "Name='$svcName'" -ErrorAction SilentlyContinue
-    if ($null -ne $svc) {
-        $servicesBackup += [PSCustomObject]@{
-            Name      = $svc.Name
-            StartMode = $svc.StartMode
-            State     = $svc.State
-        }
+$svcFilter = ($script:GulOSTargetServices | ForEach-Object { "Name='$_'" }) -join ' OR '
+$svcRows = @(Get-CimInstance -ClassName Win32_Service -Filter $svcFilter -ErrorAction SilentlyContinue)
+foreach ($svc in $svcRows) {
+    $servicesBackup += [PSCustomObject]@{
+        Name      = $svc.Name
+        StartMode = $svc.StartMode
+        State     = $svc.State
     }
 }
 $servicesBackup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'services.json') -Encoding ASCII
 
-# 5. Save targeted scheduled tasks state
+# 5. Save targeted scheduled tasks state (single query indexed by full path)
 $tasksBackup = @()
+$taskIndex = @{}
+try {
+    foreach ($st in (Get-ScheduledTask -ErrorAction SilentlyContinue)) {
+        $taskIndex[($st.TaskPath + $st.TaskName).ToLowerInvariant()] = $st
+    }
+} catch { }
 foreach ($fullTask in $script:GulOSTargetTasks) {
-    $lastSlash = $fullTask.LastIndexOf('\')
-    $taskPath = $fullTask.Substring(0, $lastSlash + 1)
-    $taskName = $fullTask.Substring($lastSlash + 1)
-    $task = Get-ScheduledTask -TaskPath $taskPath -TaskName $taskName -ErrorAction SilentlyContinue
-    if ($null -ne $task) {
+    $key = $fullTask.ToLowerInvariant()
+    if ($taskIndex.ContainsKey($key)) {
+        $task = $taskIndex[$key]
         $tasksBackup += [PSCustomObject]@{
             TaskPath = $task.TaskPath
             TaskName = $task.TaskName

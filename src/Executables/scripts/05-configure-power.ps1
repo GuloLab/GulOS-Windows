@@ -65,6 +65,17 @@ if ($Action -eq 'GulOSPlan') {
 
     & powercfg.exe /setactive $existingGuid | Out-Null
     Write-GulOSLog -Level OK -Component 'power' -Message ("Activated power plan '{0}' ({1}). Existing plans untouched." -f $planName, $existingGuid)
+
+    # Modern Standby (S0ix) Power Mode Overlay support
+    $sleepStates = (& powercfg.exe /a) -join ' '
+    if ($sleepStates -match 'S0') {
+        $pmKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes'
+        if (Test-Path -LiteralPath $pmKey) {
+            # Best Performance overlay on AC
+            New-ItemProperty -LiteralPath $pmKey -Name 'ActiveOverlayAcPowerScheme' -PropertyType String -Value 'ded574b5-45a0-4f42-8737-46345c09c238' -Force -ErrorAction SilentlyContinue | Out-Null
+            Write-GulOSLog -Level INFO -Component 'power' -Message 'Modern Standby (S0ix) detected: set AC overlay to Best Performance.'
+        }
+    }
 }
 
 if ($Action -eq 'GulOSLaptopPlan') {
@@ -107,6 +118,17 @@ if ($Action -eq 'GulOSLaptopPlan') {
 
     & powercfg.exe /setactive $existingGuid | Out-Null
     Write-GulOSLog -Level OK -Component 'power' -Message ("Activated power plan '{0}' ({1}). Existing plans untouched." -f $planName, $existingGuid)
+
+    # Modern Standby (S0ix) Power Mode Overlay support (AC responsive, DC Better Battery)
+    $sleepStates = (& powercfg.exe /a) -join ' '
+    if ($sleepStates -match 'S0') {
+        $pmKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes'
+        if (Test-Path -LiteralPath $pmKey) {
+            New-ItemProperty -LiteralPath $pmKey -Name 'ActiveOverlayAcPowerScheme' -PropertyType String -Value 'ded574b5-45a0-4f42-8737-46345c09c238' -Force -ErrorAction SilentlyContinue | Out-Null
+            New-ItemProperty -LiteralPath $pmKey -Name 'ActiveOverlayDcPowerScheme' -PropertyType String -Value '961cc777-2547-4f9d-8174-7d86181b8a7a' -Force -ErrorAction SilentlyContinue | Out-Null
+            Write-GulOSLog -Level INFO -Component 'power' -Message 'Modern Standby (S0ix) detected: set AC Best Performance / DC Better Battery overlays.'
+        }
+    }
 }
 
 exit 0

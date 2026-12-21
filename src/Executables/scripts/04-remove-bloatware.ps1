@@ -46,14 +46,19 @@ $packageLists = @{
 $targets = $packageLists[$Mode]
 Write-GulOSLog -Component 'bloatware' -Message ("Removing Appx targets for mode: {0} ({1} exact entries)" -f $Mode, $targets.Count)
 
-$allAppx = Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue
+$useBulk = ($targets.Count -gt 3)
+$allAppx = if ($useBulk) { Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue } else { $null }
 $allProvisioned = Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue
 
 $removedUserCount = 0
 $removedProvCount = 0
 
 foreach ($pkgName in $targets) {
-    $matchedUser = @($allAppx | Where-Object { $_.Name -eq $pkgName })
+    $matchedUser = if ($useBulk) {
+        @($allAppx | Where-Object { $_.Name -eq $pkgName })
+    } else {
+        @(Get-AppxPackage -AllUsers -Name $pkgName -ErrorAction SilentlyContinue)
+    }
     if ($matchedUser.Count -gt 0) {
         foreach ($pkg in $matchedUser) {
             try {

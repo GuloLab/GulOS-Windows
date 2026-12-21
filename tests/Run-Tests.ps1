@@ -171,6 +171,7 @@ try {
             'Executables\GulOS-Assets\lang.txt',
             'Executables\scripts\04-install-browsers.ps1',
             'Executables\scripts\07-apply-branding.ps1',
+            'Executables\GulOS-Toolkit\Check-Drift.ps1',
             'Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1',
             'Executables\GulOS-Toolkit\strings-en.json',
             'Executables\GulOS-Toolkit\strings-fr.json',
@@ -226,9 +227,11 @@ try {
 
     $auditObj = Get-Content -LiteralPath $auditJson -Raw | ConvertFrom-Json
     $topProps = @($auditObj.PSObject.Properties.Name)
-    foreach ($reqProp in @('Timestamp', 'OS', 'Security', 'Privacy', 'WindowsUpdate', 'Performance', 'Services', 'Tasks')) {
+    foreach ($reqProp in @('Timestamp', 'OS', 'Security', 'Privacy', 'WindowsUpdate', 'GamingHealth', 'Performance', 'Services', 'Tasks')) {
         Assert-True ($topProps -contains $reqProp) ("audit.json contains property '{0}'" -f $reqProp)
     }
+    & (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Check-Drift.ps1') -CheckOnly -Quiet
+    Assert-True ($LASTEXITCODE -eq 0) 'Check-Drift.ps1 -CheckOnly exits with code 0'
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) {
         Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue

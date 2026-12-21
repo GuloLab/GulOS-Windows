@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional privacy browser installer via `winget` (`install-firefox`, `install-brave`, `install-librewolf`) executed **before** Edge removal safeguard checks.
 - Optional **`GulOS Laptop Balanced`** power profile (`power-laptop`) preserving battery efficiency on DC while keeping AC responsive.
 - Enhanced validator checks for `RadioPage` `DefaultOption` integrity, Toolkit EN/FR string parity, and `browsers.yml -> edge-debloat.yml` ordering.
+- Windows 11 **Home** parity for driver update exclusion (`DriverSearching\SearchOrderConfig=0` & `PreventDeviceMetadataFromNetwork=1`) plus explicit Home edition notice on `PersonalizationCSP` lockscreen.
+- Windowed gaming Flip Model optimization (`DirectXUserGlobalSettings = SwapEffectUpgradeEnable=1;`) and `GamingHealth` + `-MarkdownOut` export in `Audit-System.ps1`.
+- Modern Standby (`S0ix`) Power Mode Overlay support (`ActiveOverlayAcPowerScheme` / `ActiveOverlayDcPowerScheme`) in `05-configure-power.ps1`.
+- Post-Windows Update **`Check-Drift.ps1`** (read-only `-CheckOnly` + interactive re-apply) integrated into Toolkit GUI and CLI.
+
+### Changed
+- Batched `Get-CimInstance Win32_Service` and `Get-ScheduledTask` queries in `Audit-System.ps1` and `00-preflight-backup.ps1` for substantially faster execution.
+- Deferred `Get-QuickStatus` to `Add_Shown` in `GulOS-Toolkit-GUI.ps1` with a dedicated **Refresh** button for instant window startup.
+- Targeted `Get-AppxPackage -Name` for small removal lists and explicit `winget` install scopes (`machine` / `user`) in `04-install-browsers.ps1`.
 
 ## [0.1.0] - 2026-12-21
 

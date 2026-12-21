@@ -82,6 +82,10 @@ if ($Mode -eq 'Lockscreen') {
         Write-GulOSLog -Level WARN -Component 'branding' -Message 'lockscreen.png not found. Skipping lockscreen change.'
         exit 0
     }
+    $edId = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'EditionID' -ErrorAction SilentlyContinue).EditionID
+    if ($edId -match '^(?i)Core') {
+        Write-GulOSLog -Level WARN -Component 'branding' -Message ("Windows 11 Home detected (EditionID={0}): PersonalizationCSP lockscreen policy is ignored by Windows on Home edition. You can set {1} manually in Settings -> Personalization -> Lock screen." -f $edId, $lsPath)
+    }
     $cspKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\PersonalizationCSP'
     if (-not (Test-Path -LiteralPath $cspKey)) {
         New-Item -Path $cspKey -Force | Out-Null

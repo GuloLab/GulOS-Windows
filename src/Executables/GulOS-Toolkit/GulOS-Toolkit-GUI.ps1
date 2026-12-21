@@ -109,7 +109,7 @@ function Get-QuickStatus {
 
 $script:currentLang = Get-ToolkitLanguage
 $script:str = Load-ToolkitStrings -Lang $script:currentLang
-$quick = Get-QuickStatus
+$script:quick = @{ Build = '...'; Defender = '...'; VBS = '...' }
 $isAdmin = Test-Admin
 
 [System.Windows.Forms.Application]::EnableVisualStyles()
@@ -165,9 +165,20 @@ $form.Controls.Add($statusStrip)
 
 $lblStatus = New-Object System.Windows.Forms.Label
 $lblStatus.Location = New-Object System.Drawing.Point(12, 8)
-$lblStatus.Size = New-Object System.Drawing.Size(596, 22)
+$lblStatus.Size = New-Object System.Drawing.Size(510, 22)
 $lblStatus.ForeColor = $palette.TextMuted
 $statusStrip.Controls.Add($lblStatus)
+
+$btnRefresh = New-Object System.Windows.Forms.Button
+$btnRefresh.Location = New-Object System.Drawing.Point(528, 5)
+$btnRefresh.Size = New-Object System.Drawing.Size(84, 26)
+$btnRefresh.FlatStyle = 'Flat'
+$btnRefresh.FlatAppearance.BorderColor = $palette.BtnHover
+$btnRefresh.BackColor = $palette.BtnSlate
+$btnRefresh.ForeColor = $palette.TextWhite
+$btnRefresh.Font = New-Object System.Drawing.Font('Segoe UI', 8.5)
+$btnRefresh.Cursor = [System.Windows.Forms.Cursors]::Hand
+$statusStrip.Controls.Add($btnRefresh)
 
 function New-GulOSButton {
     param(
@@ -208,8 +219,9 @@ $form.Controls.Add($lblSecTog)
 # Left column: Diagnostics & Backups
 $btnAudit   = New-GulOSButton -X 22 -Y 190 -W 300 -H 42 -Primary $true
 $btnCompare = New-GulOSButton -X 22 -Y 242 -W 300 -H 42
-$btnRestore = New-GulOSButton -X 22 -Y 294 -W 300 -H 42
-$btnLogs    = New-GulOSButton -X 22 -Y 346 -W 300 -H 42
+$btnDrift   = New-GulOSButton -X 22 -Y 294 -W 300 -H 42
+$btnRestore = New-GulOSButton -X 22 -Y 346 -W 300 -H 42
+$btnLogs    = New-GulOSButton -X 22 -Y 398 -W 300 -H 42
 
 # Right column: System & Visual Toggles
 $btnVbs      = New-GulOSButton -X 342 -Y 190 -W 300 -H 42
@@ -224,7 +236,7 @@ $btnLang = New-GulOSButton -X 235 -Y 460 -W 195 -H 38
 $btnExit = New-GulOSButton -X 447 -Y 460 -W 195 -H 38
 
 $form.Controls.AddRange(@(
-    $btnAudit, $btnCompare, $btnRestore, $btnLogs,
+    $btnAudit, $btnCompare, $btnDrift, $btnRestore, $btnLogs,
     $btnVbs, $btnWuDrv, $btnMpo, $btnPeriph, $btnBranding,
     $btnCli, $btnLang, $btnExit
 ))
@@ -236,14 +248,16 @@ function Update-UIText {
     $lblSubtitle.Text = $s.subtitle
     $roleLabel = if ($isAdmin) { $s.admin_ok } else { $s.admin_no }
     $lblStatus.Text = ("{0}: {1}   |   {2}: {3}   |   {4}: {5}   |   {6}: {7}   |   {8}" -f `
-        $s.status_build, $quick.Build, $s.status_defender, $quick.Defender, `
-        $s.status_vbs, $quick.VBS, $s.status_lang, $script:currentLang.ToUpperInvariant(), $roleLabel)
+        $s.status_build, $script:quick.Build, $s.status_defender, $script:quick.Defender, `
+        $s.status_vbs, $script:quick.VBS, $s.status_lang, $script:currentLang.ToUpperInvariant(), $roleLabel)
     $lblSecDiag.Text = $s.section_diagnostics
     $lblSecTog.Text = $s.section_toggles
 
     $btnAudit.Text = $s.btn_audit
     $btnCompare.Text = $s.btn_compare
+    $btnDrift.Text = $s.btn_drift
     $btnRestore.Text = $s.btn_restore
+    $btnRefresh.Text = $s.btn_refresh
     $btnLogs.Text = $s.btn_logs
     $btnVbs.Text = $s.btn_vbs
     $btnWuDrv.Text = $s.btn_wudrivers
@@ -263,6 +277,13 @@ $btnCompare.Add_Click({
     } else {
         [System.Windows.Forms.MessageBox]::Show(("{0} {1}" -f $script:str.msg_before_missing, $before), 'GulOS Toolkit', 'OK', 'Information') | Out-Null
     }
+})
+$btnDrift.Add_Click({ Start-ToolkitScript -ScriptName 'Check-Drift.ps1' })
+$btnRefresh.Add_Click({
+    $lblStatus.Text = $script:str.status_loading
+    $form.Refresh()
+    $script:quick = Get-QuickStatus
+    Update-UIText
 })
 $btnRestore.Add_Click({ Start-ToolkitScript -ScriptName 'Restore-Baseline.ps1' })
 $btnLogs.Add_Click({
@@ -291,5 +312,11 @@ $btnLang.Add_Click({
 })
 $btnExit.Add_Click({ $form.Close() })
 
+$form.Add_Shown({
+    $lblStatus.Text = $script:str.status_loading
+    $form.Refresh()
+    $script:quick = Get-QuickStatus
+    Update-UIText
+})
 Update-UIText
 [void]$form.ShowDialog()

@@ -13,12 +13,13 @@ $scriptDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
 
 Initialize-GulOSDirs
 
-$wingetIds = @{
-    'Firefox'   = 'Mozilla.Firefox'
-    'Brave'     = 'Brave.Brave'
-    'LibreWolf' = 'LibreWolf.LibreWolf'
+$wingetSpecs = @{
+    'Firefox'   = @{ Id = 'Mozilla.Firefox';     Scope = 'machine' }
+    'Brave'     = @{ Id = 'Brave.Brave';         Scope = 'machine' }
+    'LibreWolf' = @{ Id = 'LibreWolf.LibreWolf'; Scope = 'user' }
 }
-$packageId = $wingetIds[$Browser]
+$packageId = $wingetSpecs[$Browser].Id
+$preferredScope = $wingetSpecs[$Browser].Scope
 
 function Find-WingetExe {
     $cmd = Get-Command -Name 'winget.exe' -ErrorAction SilentlyContinue
@@ -42,7 +43,7 @@ if ([string]::IsNullOrWhiteSpace($wingetExe)) {
     exit 0
 }
 
-Write-GulOSLog -Component 'browsers' -Message ("Installing {0} ({1}) via winget..." -f $Browser, $packageId)
+Write-GulOSLog -Component 'browsers' -Message ("Installing {0} ({1}, scope={2}) via winget..." -f $Browser, $packageId, $preferredScope)
 
 # Idempotency check: skip if already installed
 $listOut = (& $wingetExe list --id $packageId --exact --accept-source-agreements 2>&1) -join "`n"
@@ -52,13 +53,14 @@ if ($LASTEXITCODE -eq 0 -and $listOut -match [regex]::Escape($packageId)) {
 }
 
 try {
-    & $wingetExe install --id $packageId --exact --silent --accept-package-agreements --accept-source-agreements --scope machine 2>&1 | Out-Null
+    $installArgs = @('install', '--id', $packageId, '--exact', '--silent', '--accept-package-agreements', '--accept-source-agreements', '--scope', $preferredScope)
+    & $wingetExe @installArgs 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
-        Write-GulOSLog -Level OK -Component 'browsers' -Message ("Installed {0} ({1}) [machine scope]." -f $Browser, $packageId)
+        Write-GulOSLog -Level OK -Component 'browsers' -Message ("Installed {0} ({1}) [{2} scope]." -f $Browser, $packageId, $preferredScope)
         exit 0
     }
 
-    # Fallback without --scope machine (some packages only support user scope)
+    # Single fallback without explicit --scope
     & $wingetExe install --id $packageId --exact --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
         Write-GulOSLog -Level OK -Component 'browsers' -Message ("Installed {0} ({1}) [default scope]." -f $Browser, $packageId)

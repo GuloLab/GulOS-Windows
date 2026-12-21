@@ -42,6 +42,11 @@ function Set-GulOSLockscreen {
         Write-Host ("Lockscreen asset not found: {0}" -f $lsPath) -ForegroundColor Yellow
         return
     }
+    $edId = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'EditionID' -ErrorAction SilentlyContinue).EditionID
+    if ($edId -match '^(?i)Core') {
+        Write-Host ("[NOTE] Windows 11 Home ({0}) ignores PersonalizationCSP lockscreen policy." -f $edId) -ForegroundColor Yellow
+        Write-Host ("       Select manually in Settings -> Personalization -> Lock screen: {0}" -f $lsPath) -ForegroundColor Yellow
+    }
     if (-not (Test-Path -LiteralPath $cspKey)) {
         New-Item -Path $cspKey -Force | Out-Null
     }
