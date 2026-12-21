@@ -151,7 +151,7 @@ $lines.Add('  1. Restart Windows once after AME Wizard finishes.')
 $lines.Add('  2. Verify Windows Defender Real-Time Protection is ON.')
 $lines.Add('  3. Launch "GulOS Toolkit" from the Start Menu for audit or reversible toggles.')
 
-$lines -join "`r`n" | Set-Content -LiteralPath $reportPath -Encoding ASCII
+[System.IO.File]::WriteAllText($reportPath, ($lines -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
 Write-GulOSLog -Level OK -Component 'postinstall' -Message ("Install report written: {0}" -f $reportPath)
 Write-GulOSLog -Level OK -Component 'postinstall' -Message '=== GulOS Playbook v0.1.0 complete ==='
 exit 0

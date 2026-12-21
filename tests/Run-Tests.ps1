@@ -250,6 +250,9 @@ try {
     $rbText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Restore-Baseline.ps1') -Raw -Encoding ASCII
     Assert-True (($pfText -match 'TaskbarEndTask') -and ($pfText -match 'SearchboxTaskbarMode')) '00-preflight-backup.ps1 backs up TaskbarEndTask & SearchboxTaskbarMode'
     Assert-True (($rbText -match 'TaskbarEndTask') -and ($rbText -match 'SearchboxTaskbarMode')) 'Restore-Baseline.ps1 restores TaskbarEndTask & SearchboxTaskbarMode'
+    Assert-True ($pfText -match 'ConvertTo-Json -InputObject @\(\$dnsBackup\)') '00-preflight-backup.ps1 uses ConvertTo-Json -InputObject for empty-safe dns.json'
+    $piText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\08-postinstall.ps1') -Raw -Encoding ASCII
+    Assert-True ($piText -match 'UTF8Encoding') '08-postinstall.ps1 writes install-report.txt as UTF-8'
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) {
         Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue

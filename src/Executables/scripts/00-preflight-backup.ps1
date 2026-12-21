@@ -57,7 +57,7 @@ foreach ($svc in $svcRows) {
         State     = $svc.State
     }
 }
-$servicesBackup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'services.json') -Encoding ASCII
+ConvertTo-Json -InputObject @($servicesBackup) -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'services.json') -Encoding UTF8
 
 # 5. Save targeted scheduled tasks state (single query indexed by full path)
 $tasksBackup = @()
@@ -78,7 +78,7 @@ foreach ($fullTask in $script:GulOSTargetTasks) {
         }
     }
 }
-$tasksBackup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'tasks.json') -Encoding ASCII
+ConvertTo-Json -InputObject @($tasksBackup) -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'tasks.json') -Encoding UTF8
 
 # 6. Save active power plan GUID
 try {
@@ -88,7 +88,7 @@ try {
         Raw  = $activePower
         Guid = if ($guidMatch.Success) { $guidMatch.Value } else { '' }
     }
-    $powerObj | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $backupDir 'power.json') -Encoding ASCII
+    $powerObj | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $backupDir 'power.json') -Encoding UTF8
 } catch {
     Write-GulOSLog -Level WARN -Component 'preflight' -Message ("Power scheme backup failed: {0}" -f $_.Exception.Message)
 }
@@ -124,7 +124,7 @@ try {
             StaticNameServerV6 = $staticV6
         }
     }
-    $dnsBackup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'dns.json') -Encoding ASCII
+    ConvertTo-Json -InputObject @($dnsBackup) -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'dns.json') -Encoding UTF8
 } catch {
     Write-GulOSLog -Level WARN -Component 'preflight' -Message ("DNS backup failed: {0}" -f $_.Exception.Message)
 }
@@ -165,7 +165,7 @@ foreach ($item in $hklmKeys) {
         IsPolicyKey = $isPolicy
     }
 }
-$regManifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'registry-manifest.json') -Encoding ASCII
+ConvertTo-Json -InputObject @($regManifest) -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'registry-manifest.json') -Encoding UTF8
 
 $userSid = Get-InteractiveUserSid
 if (-not [string]::IsNullOrWhiteSpace($userSid)) {
@@ -254,7 +254,7 @@ try {
         TaskbarEndTask       = $taskbarEndTask
         SearchboxTaskbarMode = $searchboxTaskbarMode
     }
-    $appearanceObj | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $backupDir 'appearance.json') -Encoding ASCII
+    $appearanceObj | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $backupDir 'appearance.json') -Encoding UTF8
     Write-GulOSLog -Level OK -Component 'preflight' -Message 'Appearance baseline saved (appearance.json).'
 } catch {
     Write-GulOSLog -Level WARN -Component 'preflight' -Message ("Appearance backup failed: {0}" -f $_.Exception.Message)
