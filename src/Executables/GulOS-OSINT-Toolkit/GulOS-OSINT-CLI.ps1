@@ -57,6 +57,7 @@ while ($true) {
     Write-Host ("  13. {0}" -f $str.btn_restore)
     Write-Host ("  14. {0}" -f $str.btn_cases_dir)
     Write-Host ("  15. {0}" -f $str.btn_logs_dir)
+    Write-Host ("  D.  {0}" -f $str.btn_drift)
     Write-Host ("  L.  {0} [{1}]" -f $str.btn_lang, $lang.ToUpperInvariant())
     Write-Host ("  0.  {0}" -f $str.btn_exit)
     Write-Host ''
@@ -87,6 +88,7 @@ while ($true) {
                 Read-Host $str.msg_press_enter | Out-Null
             }
         }
+        'D' { & (Join-Path $toolkitDir 'Check-Drift.ps1') }
         'L' {
             $lang = if ($lang -eq 'fr') { 'en' } else { 'fr' }
             $str = Load-ToolkitStrings $lang

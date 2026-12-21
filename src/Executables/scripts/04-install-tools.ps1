@@ -18,31 +18,31 @@ $scriptDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
 Initialize-OsintDirs
 
 $map = @{
-    'MullvadBrowser' = @(@{ Id = 'MullvadVPN.MullvadBrowser'; Name = 'Mullvad Browser' })
-    'TorBrowser'     = @(@{ Id = 'TorProject.TorBrowser';     Name = 'Tor Browser' })
-    'LibreWolf'      = @(@{ Id = 'LibreWolf.LibreWolf';       Name = 'LibreWolf' })
-    'Firefox'        = @(@{ Id = 'Mozilla.Firefox';           Name = 'Mozilla Firefox' })
-    'WireGuard'      = @(@{ Id = 'WireGuard.WireGuard';       Name = 'WireGuard' })
-    'MullvadVPN'     = @(@{ Id = 'MullvadVPN.MullvadVPN';     Name = 'Mullvad VPN' })
-    'Wireshark'      = @(@{ Id = 'WiresharkFoundation.Wireshark'; Name = 'Wireshark' })
-    'Nmap'           = @(@{ Id = 'Insecure.Nmap';             Name = 'Nmap' })
-    'KeePassXC'      = @(@{ Id = 'KeePassXCTeam.KeePassXC';   Name = 'KeePassXC' })
-    'ExifTool'       = @(@{ Id = 'OliverBetz.ExifTool';       Name = 'ExifTool' })
-    'Obsidian'       = @(@{ Id = 'Obsidian.Obsidian';         Name = 'Obsidian' })
-    'SevenZip'       = @(@{ Id = '7zip.7zip';                 Name = '7-Zip' })
-    'Greenshot'      = @(@{ Id = 'Greenshot.Greenshot';       Name = 'Greenshot' })
+    'MullvadBrowser' = @(@{ Id = 'MullvadVPN.MullvadBrowser'; Name = 'Mullvad Browser'; Scope = 'user' })
+    'TorBrowser'     = @(@{ Id = 'TorProject.TorBrowser';     Name = 'Tor Browser';     Scope = 'user' })
+    'LibreWolf'      = @(@{ Id = 'LibreWolf.LibreWolf';       Name = 'LibreWolf';       Scope = 'user' })
+    'Firefox'        = @(@{ Id = 'Mozilla.Firefox';           Name = 'Mozilla Firefox'; Scope = 'machine' })
+    'WireGuard'      = @(@{ Id = 'WireGuard.WireGuard';       Name = 'WireGuard';       Scope = 'machine' })
+    'MullvadVPN'     = @(@{ Id = 'MullvadVPN.MullvadVPN';     Name = 'Mullvad VPN';     Scope = 'machine' })
+    'Wireshark'      = @(@{ Id = 'WiresharkFoundation.Wireshark'; Name = 'Wireshark';   Scope = 'machine' })
+    'Nmap'           = @(@{ Id = 'Insecure.Nmap';             Name = 'Nmap';            Scope = 'machine' })
+    'KeePassXC'      = @(@{ Id = 'KeePassXCTeam.KeePassXC';   Name = 'KeePassXC';       Scope = 'machine' })
+    'ExifTool'       = @(@{ Id = 'OliverBetz.ExifTool';       Name = 'ExifTool';        Scope = 'auto' })
+    'Obsidian'       = @(@{ Id = 'Obsidian.Obsidian';         Name = 'Obsidian';        Scope = 'user' })
+    'SevenZip'       = @(@{ Id = '7zip.7zip';                 Name = '7-Zip';           Scope = 'machine' })
+    'Greenshot'      = @(@{ Id = 'Greenshot.Greenshot';       Name = 'Greenshot';       Scope = 'machine' })
     'PythonGit'      = @(
-        @{ Id = 'Python.Python.3.12'; Name = 'Python 3.12' },
-        @{ Id = 'Git.Git';            Name = 'Git' }
+        @{ Id = 'Python.Python.3.12'; Name = 'Python 3.12'; Scope = 'machine' },
+        @{ Id = 'Git.Git';            Name = 'Git';         Scope = 'machine' }
     )
     'YtDlpFfmpeg'    = @(
-        @{ Id = 'yt-dlp.yt-dlp'; Name = 'yt-dlp' },
-        @{ Id = 'Gyan.FFmpeg';   Name = 'FFmpeg' }
+        @{ Id = 'yt-dlp.yt-dlp'; Name = 'yt-dlp'; Scope = 'auto' },
+        @{ Id = 'Gyan.FFmpeg';   Name = 'FFmpeg'; Scope = 'auto' }
     )
 }
 
 foreach ($entry in $map[$Package]) {
-    Install-WingetPackageSafe -PackageId $entry.Id -DisplayName $entry.Name | Out-Null
+    Install-WingetPackageSafe -PackageId $entry.Id -DisplayName $entry.Name -Scope $entry.Scope | Out-Null
 }
 
 exit 0

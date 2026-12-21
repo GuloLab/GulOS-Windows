@@ -23,7 +23,23 @@ function ConvertTo-RegDWordInt32 {
 function Restore-KillSwitch {
     $rules = @(Get-NetFirewallRule -DisplayName 'GulOS-OSINT-KS-*' -ErrorAction SilentlyContinue)
     foreach ($r in $rules) { Remove-NetFirewallRule -Name $r.Name -ErrorAction SilentlyContinue }
-    Write-Host ("  Removed {0} Kill-Switch rule(s)." -f $rules.Count) -ForegroundColor Green
+    $ksState = 'C:\ProgramData\GulOS-OSINT\Backups\killswitch-state.json'
+    if (Test-Path -LiteralPath $ksState) {
+        try {
+            $saved = Get-Content -LiteralPath $ksState -Raw | ConvertFrom-Json
+            foreach ($row in $saved) {
+                if ($row.DefaultOutboundAction -in @('Allow', 'Block', 'NotConfigured')) {
+                    Set-NetFirewallProfile -Name $row.Name -DefaultOutboundAction $row.DefaultOutboundAction -ErrorAction SilentlyContinue
+                }
+            }
+        } catch {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -DefaultOutboundAction Allow -ErrorAction SilentlyContinue
+        }
+        Remove-Item -LiteralPath $ksState -Force -ErrorAction SilentlyContinue
+    } else {
+        Set-NetFirewallProfile -Profile Domain, Private, Public -DefaultOutboundAction Allow -ErrorAction SilentlyContinue
+    }
+    Write-Host ("  Removed {0} Kill-Switch rule(s) and restored DefaultOutboundAction." -f $rules.Count) -ForegroundColor Green
 }
 
 function Restore-Mac {

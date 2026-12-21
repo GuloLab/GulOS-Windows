@@ -108,8 +108,9 @@ while ($true) {
     Write-Host '  1. Create new UTC-timestamped case workspace'
     Write-Host '  2. Generate / update SHA-256 hashes for a case (01-evidence)'
     Write-Host '  3. Verify SHA-256 integrity of a case'
-    Write-Host '  4. Archive a case workspace to ZIP'
-    Write-Host '  5. Open C:\OSINT-Cases in Explorer'
+    Write-Host '  4. Archive a case workspace to ZIP (unencrypted)'
+    Write-Host '  5. Archive a case workspace to ENCRYPTED .7z (AES-256 + encrypted filenames)'
+    Write-Host '  6. Open C:\OSINT-Cases in Explorer'
     Write-Host '  0. Back'
     $c = Read-Host 'Select'
 
@@ -156,7 +157,39 @@ while ($true) {
                 Write-Host ("Archive created: {0}" -f $zipOut) -ForegroundColor Green
             }
         }
-        '5' { Start-Process explorer.exe -ArgumentList $casesRoot }
+        '5' {
+            $sz = Get-Command -Name '7z.exe' -ErrorAction SilentlyContinue
+            if ($null -eq $sz) {
+                Write-Host '7z.exe not found. Install 7-Zip via winget (7zip.7zip) for AES-256 encrypted archives.' -ForegroundColor Yellow
+                continue
+            }
+            $dirs = @(Get-ChildItem -LiteralPath $casesRoot -Directory | Sort-Object Name -Descending)
+            if ($dirs.Count -eq 0) { Write-Host 'No cases found.' -ForegroundColor Yellow; continue }
+            for ($i = 0; $i -lt $dirs.Count; $i++) { Write-Host ("  [{0}] {1}" -f ($i + 1), $dirs[$i].Name) }
+            $sel = Read-Host 'Select case to encrypt'
+            if ($sel -match '^\d+$' -and [int]$sel -ge 1 -and [int]$sel -le $dirs.Count) {
+                $sec = Read-Host 'Enter archive passphrase' -AsSecureString
+                $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
+                try {
+                    $plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
+                    if ([string]::IsNullOrWhiteSpace($plain)) {
+                        Write-Host 'Empty passphrase rejected.' -ForegroundColor Yellow
+                    } else {
+                        $target = $dirs[[int]$sel - 1]
+                        $out7z = Join-Path $casesRoot ("{0}.7z" -f $target.Name)
+                        & $sz.Source a -t7z -mhe=on "-p$plain" -mx=7 $out7z $target.FullName | Out-Null
+                        if ($LASTEXITCODE -eq 0) {
+                            Write-Host ("Encrypted AES-256 archive created: {0}" -f $out7z) -ForegroundColor Green
+                        } else {
+                            Write-Host ("7z failed with exit code {0}" -f $LASTEXITCODE) -ForegroundColor Red
+                        }
+                    }
+                } finally {
+                    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+                }
+            }
+        }
+        '6' { Start-Process explorer.exe -ArgumentList $casesRoot }
         '0' { return }
         default { Write-Host 'Invalid choice.' -ForegroundColor Yellow }
     }

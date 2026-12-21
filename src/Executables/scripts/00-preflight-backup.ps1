@@ -46,28 +46,30 @@ $regBackupDir = Join-Path $backupDir 'registry'
 New-Item -ItemType Directory -Path $regBackupDir -Force | Out-Null
 Write-OsintLog -Component 'preflight' -Message ("Backup destination ({0}): {1}" -f $backupKind, $backupDir)
 
-# 4. Services backup
+# 4. Services backup (single CIM query)
 $svcBackup = @()
-foreach ($svcName in $script:OsintTargetServices) {
-    $svc = Get-CimInstance -ClassName Win32_Service -Filter "Name='$svcName'" -ErrorAction SilentlyContinue
-    if ($null -ne $svc) {
-        $svcBackup += [PSCustomObject]@{
-            Name      = $svc.Name
-            StartMode = $svc.StartMode
-            State     = $svc.State
-        }
+$svcFilter = ($script:OsintTargetServices | ForEach-Object { "Name='$_'" }) -join ' OR '
+foreach ($svc in @(Get-CimInstance -ClassName Win32_Service -Filter $svcFilter -ErrorAction SilentlyContinue)) {
+    $svcBackup += [PSCustomObject]@{
+        Name      = $svc.Name
+        StartMode = $svc.StartMode
+        State     = $svc.State
     }
 }
 $svcBackup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $backupDir 'services.json') -Encoding ASCII
 
-# 5. Scheduled tasks backup
+# 5. Scheduled tasks backup (single query indexed by full path)
 $tasksBackup = @()
+$taskIndex = @{}
+try {
+    foreach ($st in (Get-ScheduledTask -ErrorAction SilentlyContinue)) {
+        $taskIndex[($st.TaskPath + $st.TaskName).ToLowerInvariant()] = $st
+    }
+} catch { }
 foreach ($fullTask in $script:OsintTargetTasks) {
-    $lastSlash = $fullTask.LastIndexOf('\')
-    $tPath = $fullTask.Substring(0, $lastSlash + 1)
-    $tName = $fullTask.Substring($lastSlash + 1)
-    $task = Get-ScheduledTask -TaskPath $tPath -TaskName $tName -ErrorAction SilentlyContinue
-    if ($null -ne $task) {
+    $key = $fullTask.ToLowerInvariant()
+    if ($taskIndex.ContainsKey($key)) {
+        $task = $taskIndex[$key]
         $tasksBackup += [PSCustomObject]@{
             TaskPath = $task.TaskPath
             TaskName = $task.TaskName

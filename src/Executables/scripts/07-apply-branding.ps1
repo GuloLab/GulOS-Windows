@@ -50,6 +50,10 @@ if ($Mode -eq 'Lockscreen') {
         Write-OsintLog -Level WARN -Component 'branding' -Message 'lockscreen.png missing; skipping.'
         exit 0
     }
+    $edId = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'EditionID' -ErrorAction SilentlyContinue).EditionID
+    if ($edId -match '^(?i)Core') {
+        Write-OsintLog -Level WARN -Component 'branding' -Message ("Windows 11 Home ({0}) ignores PersonalizationCSP lockscreen policy. Set {1} manually in Settings." -f $edId, $lsPath)
+    }
     $cspKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\PersonalizationCSP'
     if (-not (Test-Path -LiteralPath $cspKey)) { New-Item -Path $cspKey -Force | Out-Null }
     New-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImagePath' -PropertyType String -Value $lsPath -Force | Out-Null

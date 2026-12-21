@@ -85,6 +85,10 @@ try {
     }
     $rbTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Restore-Baseline.ps1') -Raw -Encoding ASCII
     Assert-True ($rbTxt -match 'function ConvertTo-RegDWordInt32') 'Restore-Baseline.ps1 defines ConvertTo-RegDWordInt32'
+    $ksTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Toggle-KillSwitch.ps1') -Raw -Encoding ASCII
+    Assert-True ($ksTxt -match 'DefaultOutboundAction\s+Block') 'Toggle-KillSwitch uses WFP-correct DefaultOutboundAction Block'
+    Assert-True ($ksTxt -match 'killswitch-state\.json') 'Toggle-KillSwitch saves/restores killswitch-state.json'
+    Assert-True ($ksTxt -notmatch '-Action\s+Block') 'Toggle-KillSwitch contains no catch-all -Action Block rule'
 
     # 6. Build EN & FR .apbx archives & verify integrity
     Write-Host "`n[6/7] End-to-end APBX build & archive checks"
@@ -96,7 +100,7 @@ try {
         & $sz t -pmalte $apbx | Out-Null
         Assert-True ($LASTEXITCODE -eq 0) ("7z integrity OK for {0}" -f $lang)
         $list = (& $sz l -pmalte $apbx) -join "`n"
-        foreach ($mh in @('playbook.conf', 'playbook.png', 'Configuration\main.yml', 'Configuration\custom.yml', 'Executables\GulOS-OSINT-Assets\icon.ico', 'Executables\GulOS-OSINT-Assets\wallpaper.png', 'Executables\GulOS-OSINT-Assets\lockscreen.png', 'Executables\GulOS-OSINT-Assets\theme.json', 'Executables\GulOS-OSINT-Assets\lang.txt', 'Executables\scripts\07-apply-branding.ps1', 'Executables\GulOS-OSINT-Toolkit\GulOS-OSINT-GUI.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-MacSpoof.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-KillSwitch.ps1')) {
+        foreach ($mh in @('playbook.conf', 'playbook.png', 'Configuration\main.yml', 'Configuration\custom.yml', 'Executables\GulOS-OSINT-Assets\icon.ico', 'Executables\GulOS-OSINT-Assets\wallpaper.png', 'Executables\GulOS-OSINT-Assets\lockscreen.png', 'Executables\GulOS-OSINT-Assets\theme.json', 'Executables\GulOS-OSINT-Assets\lang.txt', 'Executables\scripts\07-apply-branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Check-Drift.ps1', 'Executables\GulOS-OSINT-Toolkit\GulOS-OSINT-GUI.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-MacSpoof.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-KillSwitch.ps1')) {
             Assert-True ($list -match [regex]::Escape($mh)) ("{0} contains {1}" -f $lang, $mh)
         }
         Assert-True ($list -notmatch 'playbook\.conf\.template') ("{0} excludes template" -f $lang)
@@ -123,10 +127,12 @@ try {
     & (Join-Path $repoRoot 'scripts\audit-opsec.ps1') -OutputPath $opJson -Quiet -NoPrompt
     Assert-True ($LASTEXITCODE -eq 0) 'audit-opsec.ps1 exits 0'
     $obj = Get-Content -LiteralPath $opJson -Raw | ConvertFrom-Json
-    foreach ($p in @('Timestamp', 'OS', 'Security', 'Opsec', 'Performance')) {
+    foreach ($p in @('Timestamp', 'OS', 'VirtualMachine', 'BitLocker', 'Security', 'Opsec', 'ListeningPorts', 'Performance')) {
         Assert-True (@($obj.PSObject.Properties.Name) -contains $p) ("opsec.json contains '{0}'" -f $p)
     }
     Assert-True ($null -eq $obj.Opsec.OnlineCheck) 'Offline audit performed zero online check'
+    & (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Check-Drift.ps1') -CheckOnly -Quiet
+    Assert-True ($LASTEXITCODE -eq 0) 'Check-Drift.ps1 -CheckOnly exits 0'
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) { Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

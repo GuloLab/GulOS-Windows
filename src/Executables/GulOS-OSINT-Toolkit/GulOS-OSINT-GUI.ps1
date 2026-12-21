@@ -111,13 +111,13 @@ function Get-QuickStatus {
 
 $script:currentLang = Get-ToolkitLanguage
 $script:str = Load-ToolkitStrings -Lang $script:currentLang
-$quick = Get-QuickStatus
+$script:quick = @{ Build = '...'; Def = '...'; TZ = '...'; KS = '...'; VPN = '...' }
 $isAdmin = Test-Admin
 
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 $form = New-Object System.Windows.Forms.Form
-$form.Size = New-Object System.Drawing.Size(960, 560)
+$form.Size = New-Object System.Drawing.Size(960, 606)
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedSingle'
 $form.MaximizeBox = $false
@@ -168,9 +168,20 @@ $form.Controls.Add($strip)
 
 $lblStatus = New-Object System.Windows.Forms.Label
 $lblStatus.Location = New-Object System.Drawing.Point(12, 8)
-$lblStatus.Size = New-Object System.Drawing.Size(878, 20)
+$lblStatus.Size = New-Object System.Drawing.Size(790, 20)
 $lblStatus.ForeColor = $palette.TextMuted
 $strip.Controls.Add($lblStatus)
+
+$btnRefresh = New-Object System.Windows.Forms.Button
+$btnRefresh.Location = New-Object System.Drawing.Point(808, 4)
+$btnRefresh.Size = New-Object System.Drawing.Size(86, 26)
+$btnRefresh.FlatStyle = 'Flat'
+$btnRefresh.FlatAppearance.BorderColor = $palette.BtnHover
+$btnRefresh.BackColor = $palette.BtnSlate
+$btnRefresh.ForeColor = $palette.TextPrimary
+$btnRefresh.Font = New-Object System.Drawing.Font('Segoe UI', 8.5)
+$btnRefresh.Cursor = [System.Windows.Forms.Cursors]::Hand
+$strip.Controls.Add($btnRefresh)
 
 function New-OsintBtn([int]$X, [int]$Y, [int]$W, [int]$H, [bool]$Primary = $false) {
     $b = New-Object System.Windows.Forms.Button
@@ -219,16 +230,17 @@ $bBrand   = New-OsintBtn 638 234 286 42
 $bRestore = New-OsintBtn 638 284 286 42
 $bCasesD  = New-OsintBtn 638 334 286 42
 $bLogsD   = New-OsintBtn 638 384 286 42
+$bDrift   = New-OsintBtn 638 434 286 42
 
 # Footer
-$bCli  = New-OsintBtn 22  458 286 40
-$bLang = New-OsintBtn 330 458 286 40
-$bExit = New-OsintBtn 638 458 286 40
+$bCli  = New-OsintBtn 22  496 286 40
+$bLang = New-OsintBtn 330 496 286 40
+$bExit = New-OsintBtn 638 496 286 40
 
 $form.Controls.AddRange(@(
     $bAudit, $bOnline, $bMac, $bKs, $bNetH,
     $bCase, $bMeta, $bBrowser, $bTraces, $bPyEnv,
-    $bTz, $bBrand, $bRestore, $bCasesD, $bLogsD,
+    $bTz, $bBrand, $bRestore, $bCasesD, $bLogsD, $bDrift,
     $bCli, $bLang, $bExit
 ))
 
@@ -239,8 +251,8 @@ function Update-Text {
     $lblSub.Text = $s.subtitle
     $role = if ($isAdmin) { $s.admin_ok } else { $s.admin_no }
     $lblStatus.Text = ("{0}: {1}  |  {2}: {3}  |  {4}: {5}  |  {6}: {7}  |  {8}: {9}  |  {10}: {11}  |  {12}" -f `
-        $s.status_build, $quick.Build, $s.status_def, $quick.Def, $s.status_tz, $quick.TZ, `
-        $s.status_ks, $quick.KS, $s.status_vpn, $quick.VPN, $s.status_lang, $script:currentLang.ToUpperInvariant(), $role)
+        $s.status_build, $script:quick.Build, $s.status_def, $script:quick.Def, $s.status_tz, $script:quick.TZ, `
+        $s.status_ks, $script:quick.KS, $s.status_vpn, $script:quick.VPN, $s.status_lang, $script:currentLang.ToUpperInvariant(), $role)
     $lblC1.Text = $s.col_opsec
     $lblC2.Text = $s.col_case
     $lblC3.Text = $s.col_sys
@@ -259,6 +271,8 @@ function Update-Text {
     $bRestore.Text = $s.btn_restore
     $bCasesD.Text = $s.btn_cases_dir
     $bLogsD.Text = $s.btn_logs_dir
+    $bDrift.Text = $s.btn_drift
+    $btnRefresh.Text = $s.btn_refresh
     $bCli.Text = $s.btn_cli
     $bLang.Text = ("{0} [{1}]" -f $s.btn_lang, $script:currentLang.ToUpperInvariant())
     $bExit.Text = $s.btn_exit
@@ -295,7 +309,20 @@ $bLang.Add_Click({
     }
     Update-Text
 })
+$bDrift.Add_Click({ Start-Tool 'Check-Drift.ps1' })
+$btnRefresh.Add_Click({
+    $lblStatus.Text = $script:str.status_loading
+    $form.Refresh()
+    $script:quick = Get-QuickStatus
+    Update-Text
+})
 $bExit.Add_Click({ $form.Close() })
 
+$form.Add_Shown({
+    $lblStatus.Text = $script:str.status_loading
+    $form.Refresh()
+    $script:quick = Get-QuickStatus
+    Update-Text
+})
 Update-Text
 [void]$form.ShowDialog()

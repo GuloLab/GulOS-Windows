@@ -6,7 +6,8 @@ Launch **`GulOS OSINT Toolkit`** from the Start Menu (`Launch-OSINT-Toolkit.cmd 
 | :--- | :--- |
 | `Check-OpsecLeaks.ps1` | Offline OPSEC audit by default (policies, DNS, MAC, VPN, Kill-Switch, timezone). Pass `-OnlineCheck` for explicit public exit-IP check. |
 | `Toggle-MacSpoof.ps1` | Random valid LAA MAC, vendor-style LAA prefix (Intel/Realtek/Dell/Lenovo), custom MAC, or 1-click restore of original hardware MAC from `baseline\mac.json`. |
-| `Toggle-KillSwitch.ps1` | Reversible Windows Firewall Kill-Switch (`GulOS-OSINT-KS-*` rules), LAN allow or strict block, instant full removal. |
+| `Toggle-KillSwitch.ps1` | WFP-correct reversible Windows Firewall Kill-Switch (`DefaultOutboundAction=Block` + `GulOS-OSINT-KS-*` Allow rules + `killswitch-state.json` restore). |
+| `Check-Drift.ps1` | Post-Windows Update OPSEC drift check (`-CheckOnly` read-only) with optional re-apply. |
 | `Toggle-NetworkHardening.ps1` | Toggle Public/Private profiles, IPv6, NetBIOS, mDNS, and flush DNS/ARP. |
 | `Toggle-TimezoneLocale.ps1` | Switch system timezone between `UTC` and original baseline timezone. |
 | `Manage-CaseWorkspace.ps1` | Create UTC-timestamped cases under `C:\OSINT-Cases\`, generate/verify SHA-256 chain of custody, and archive to ZIP. |

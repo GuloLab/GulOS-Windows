@@ -6,7 +6,8 @@ Lancez **`GulOS OSINT Toolkit`** depuis le Menu Démarrer (`Launch-OSINT-Toolkit
 | :--- | :--- |
 | `Check-OpsecLeaks.ps1` | Audit OPSEC hors-ligne par défaut (policies, DNS, MAC, VPN, Kill-Switch, fuseau). `-OnlineCheck` pour vérifier explicitement l'IP publique de sortie. |
 | `Toggle-MacSpoof.ps1` | MAC LAA aléatoire valide, préfixe style constructeur (Intel/Realtek/Dell/Lenovo), MAC perso, ou restauration 1 clic de la MAC d'origine (`baseline\mac.json`). |
-| `Toggle-KillSwitch.ps1` | Kill-Switch pare-feu Windows réversible (règles `GulOS-OSINT-KS-*`), avec option LAN autorisé ou blocage strict, suppression instantanée. |
+| `Toggle-KillSwitch.ps1` | Kill-Switch pare-feu Windows WFP-correct (`DefaultOutboundAction=Block` + règles `Allow` `GulOS-OSINT-KS-*` + restauration `killswitch-state.json`). |
+| `Check-Drift.ps1` | Détection de dérive OPSEC post-Windows Update (`-CheckOnly` lecture seule) avec réapplication optionnelle. |
 | `Toggle-NetworkHardening.ps1` | Bascules profils Public/Privé, IPv6, NetBIOS, mDNS et vidage DNS/ARP. |
 | `Toggle-TimezoneLocale.ps1` | Bascule le fuseau horaire entre `UTC` et le fuseau d'origine sauvegardé. |
 | `Manage-CaseWorkspace.ps1` | Crée des dossiers d'enquête horodatés UTC dans `C:\OSINT-Cases\`, génère/vérifie la chaîne SHA-256 et archive en ZIP. |

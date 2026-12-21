@@ -167,7 +167,8 @@ function Find-WingetExe {
 function Install-WingetPackageSafe {
     param(
         [Parameter(Mandatory = $true)][string]$PackageId,
-        [Parameter(Mandatory = $true)][string]$DisplayName
+        [Parameter(Mandatory = $true)][string]$DisplayName,
+        [ValidateSet('machine', 'user', 'auto')][string]$Scope = 'auto'
     )
     $winget = Find-WingetExe
     if ([string]::IsNullOrWhiteSpace($winget)) {
@@ -180,10 +181,13 @@ function Install-WingetPackageSafe {
         return $true
     }
     try {
-        & $winget install --id $PackageId --exact --silent --accept-package-agreements --accept-source-agreements --scope machine 2>&1 | Out-Null
-        if ($LASTEXITCODE -eq 0) {
-            Write-OsintLog -Level OK -Component 'winget' -Message ("Installed {0} ({1}) [machine]." -f $DisplayName, $PackageId)
-            return $true
+        if ($Scope -in @('machine', 'user')) {
+            $argsScoped = @('install', '--id', $PackageId, '--exact', '--silent', '--accept-package-agreements', '--accept-source-agreements', '--scope', $Scope)
+            & $winget @argsScoped 2>&1 | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                Write-OsintLog -Level OK -Component 'winget' -Message ("Installed {0} ({1}) [{2}]." -f $DisplayName, $PackageId, $Scope)
+                return $true
+            }
         }
         & $winget install --id $PackageId --exact --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-Null
         if ($LASTEXITCODE -eq 0) {
