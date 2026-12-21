@@ -34,6 +34,21 @@ actions:
       exeDir: true
       wait: true
       option: 'remove-todos'
+  - !powerShell:
+      command: '& ".\scripts\04-remove-bloatware.ps1" -Mode PowerAutomate'
+      exeDir: true
+      wait: true
+      option: 'remove-powerautomate'
+  - !powerShell:
+      command: '& ".\scripts\04-remove-bloatware.ps1" -Mode DevHome'
+      exeDir: true
+      wait: true
+      option: 'remove-devhome'
+  - !powerShell:
+      command: '& ".\scripts\04-remove-bloatware.ps1" -Mode QuickAssist'
+      exeDir: true
+      wait: true
+      option: 'remove-quickassist'
 
   # Optional Xbox apps removal (Store and Xbox Identity Provider remain intact)
   - !powerShell:

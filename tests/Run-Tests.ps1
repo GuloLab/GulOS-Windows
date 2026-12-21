@@ -153,7 +153,7 @@ try {
 
     $sevenZip = (Get-Command -Name '7z.exe' -ErrorAction Stop).Source
     foreach ($lang in @('EN', 'FR')) {
-        $apbx = Join-Path $repoRoot ("dist\GulOS-Playbook-0.1.0-{0}.apbx" -f $lang)
+        $apbx = Join-Path $repoRoot ("dist\GulOS-Playbook-0.2.0-{0}.apbx" -f $lang)
         Assert-True (Test-Path -LiteralPath $apbx) ("Archive exists: {0}" -f (Split-Path $apbx -Leaf))
 
         & $sevenZip t -pmalte $apbx | Out-Null
@@ -178,9 +178,11 @@ try {
             'Executables\GulOS-Assets\lockscreen-5120x1440.jpg',
             'Executables\GulOS-Assets\lang.txt',
             'Executables\scripts\04-install-browsers.ps1',
+            'Executables\scripts\04-install-apps.ps1',
             'Executables\scripts\07-apply-branding.ps1',
             'Executables\scripts\07-install-everything-toolbar.ps1',
             'Executables\GulOS-Toolkit\Check-Drift.ps1',
+            'Executables\GulOS-Toolkit\Manage-Apps.ps1',
             'Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1',
             'Executables\GulOS-Toolkit\strings-en.json',
             'Executables\GulOS-Toolkit\strings-fr.json',
@@ -298,6 +300,14 @@ try {
             Assert-True ($got.Preset -eq $rc.Exp) ("Auto resolution {0}x{1} -> {2} (got {3})" -f $rc.W, $rc.H, $rc.Exp, $got.Preset)
         }
     }
+
+    # v0.2.0 bloatware order & Manage-Apps checks
+    Assert-True ($bloatText.IndexOf('Remove-AppxProvisionedPackage') -lt $bloatText.IndexOf('Remove-AppxPackage -Package')) '04-remove-bloatware removes provisioned packages before user packages'
+    foreach ($newPkg in @('MicrosoftWindows.CrossDevice', 'Microsoft.PowerAutomateDesktop', 'Microsoft.Windows.DevHome', 'MicrosoftCorporationII.QuickAssist')) {
+        Assert-True ($bloatText -match [regex]::Escape($newPkg)) ("04-remove-bloatware includes '{0}'" -f $newPkg)
+    }
+    & (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Manage-Apps.ps1') -ListOnly | Out-Null
+    Assert-True ($LASTEXITCODE -eq 0) 'Manage-Apps.ps1 -ListOnly exits with code 0'
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) {
         Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue

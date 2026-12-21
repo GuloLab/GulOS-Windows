@@ -7,7 +7,7 @@
     <Description>{{description}}</Description>
     <Details>{{details}}</Details>
     <ProgressText>Applying GulOS Playbook (Safe In-Place)...</ProgressText>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <UniqueId>7c9b8a14-5e2d-4f61-9b30-2a4f6d8c91e0</UniqueId>
     <SupportedBuilds>
         <string>26100</string>
@@ -150,8 +150,59 @@
                     <Text>{{opt_remove_todos}}</Text>
                     <Name>remove-todos</Name>
                 </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_powerautomate}}</Text>
+                    <Name>remove-powerautomate</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_devhome}}</Text>
+                    <Name>remove-devhome</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_quickassist}}</Text>
+                    <Name>remove-quickassist</Name>
+                </CheckboxOption>
             </Options>
             <BottomLine Text="{{page_optapps_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_essentials_description}}">
+            <TopLine Text="{{page_essentials_topline}}" />
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_gaming_runtimes}}</Text>
+                    <Name>app-gaming-runtimes</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_nanazip}}</Text>
+                    <Name>app-nanazip</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_powertoys}}</Text>
+                    <Name>app-powertoys</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_eartrumpet}}</Text>
+                    <Name>app-eartrumpet</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_vlc}}</Text>
+                    <Name>app-vlc</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_keepassxc}}</Text>
+                    <Name>app-keepassxc</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_notepadpp}}</Text>
+                    <Name>app-notepadpp</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_sharex}}</Text>
+                    <Name>app-sharex</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_essentials_bottomline}}" />
         </CheckboxPage>
 
         <RadioPage DefaultOption="power-keep" Description="{{page_power_description}}">

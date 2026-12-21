@@ -116,7 +116,7 @@ $isAdmin = Test-Admin
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = $script:str.app_title
-$form.Size = New-Object System.Drawing.Size(680, 560)
+$form.Size = New-Object System.Drawing.Size(680, 612)
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedSingle'
 $form.MaximizeBox = $false
@@ -222,6 +222,7 @@ $btnCompare = New-GulOSButton -X 22 -Y 242 -W 300 -H 42
 $btnDrift   = New-GulOSButton -X 22 -Y 294 -W 300 -H 42
 $btnRestore = New-GulOSButton -X 22 -Y 346 -W 300 -H 42
 $btnLogs    = New-GulOSButton -X 22 -Y 398 -W 300 -H 42
+$btnApps    = New-GulOSButton -X 22 -Y 450 -W 300 -H 42
 
 # Right column: System & Visual Toggles
 $btnVbs      = New-GulOSButton -X 342 -Y 190 -W 300 -H 42
@@ -231,12 +232,12 @@ $btnPeriph   = New-GulOSButton -X 342 -Y 346 -W 300 -H 42
 $btnBranding = New-GulOSButton -X 342 -Y 398 -W 300 -H 42
 
 # Footer controls
-$btnCli  = New-GulOSButton -X 22  -Y 460 -W 195 -H 38
-$btnLang = New-GulOSButton -X 235 -Y 460 -W 195 -H 38
-$btnExit = New-GulOSButton -X 447 -Y 460 -W 195 -H 38
+$btnCli  = New-GulOSButton -X 22  -Y 512 -W 195 -H 38
+$btnLang = New-GulOSButton -X 235 -Y 512 -W 195 -H 38
+$btnExit = New-GulOSButton -X 447 -Y 512 -W 195 -H 38
 
 $form.Controls.AddRange(@(
-    $btnAudit, $btnCompare, $btnDrift, $btnRestore, $btnLogs,
+    $btnAudit, $btnCompare, $btnDrift, $btnRestore, $btnLogs, $btnApps,
     $btnVbs, $btnWuDrv, $btnMpo, $btnPeriph, $btnBranding,
     $btnCli, $btnLang, $btnExit
 ))
@@ -259,6 +260,7 @@ function Update-UIText {
     $btnRestore.Text = $s.btn_restore
     $btnRefresh.Text = $s.btn_refresh
     $btnLogs.Text = $s.btn_logs
+    $btnApps.Text = $s.btn_apps
     $btnVbs.Text = $s.btn_vbs
     $btnWuDrv.Text = $s.btn_wudrivers
     $btnMpo.Text = $s.btn_mpo
@@ -298,6 +300,7 @@ $btnWuDrv.Add_Click({ Start-ToolkitScript -ScriptName 'Toggle-WUDrivers.ps1' })
 $btnMpo.Add_Click({ Start-ToolkitScript -ScriptName 'Toggle-MPO.ps1' })
 $btnPeriph.Add_Click({ Start-ToolkitScript -ScriptName 'Toggle-Peripherals.ps1' })
 $btnBranding.Add_Click({ Start-ToolkitScript -ScriptName 'Toggle-Branding.ps1' })
+$btnApps.Add_Click({ Start-ToolkitScript -ScriptName 'Manage-Apps.ps1' })
 $btnCli.Add_Click({ Start-ToolkitScript -ScriptName 'GulOS-Toolkit.ps1' })
 $btnLang.Add_Click({
     $script:currentLang = if ($script:currentLang -eq 'fr') { 'en' } else { 'fr' }

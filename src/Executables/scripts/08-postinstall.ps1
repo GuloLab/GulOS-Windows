@@ -81,7 +81,7 @@ if (Test-Path -LiteralPath $auditScript) {
 $reportPath = Join-Path $script:GulOSLogsDir 'install-report.txt'
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('============================================================')
-$lines.Add('  GulOS FOR WINDOWS Playbook v0.1.0 - Installation Report')
+$lines.Add('  GulOS FOR WINDOWS Playbook v0.2.0 - Installation Report')
 $lines.Add('  GitHub: https://github.com/GuloLab/GulOS-Windows')
 $lines.Add('============================================================')
 $lines.Add(("Generated : {0}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')))
@@ -113,6 +113,17 @@ if (Test-Path -LiteralPath $evInstalledFlag) {
     $lines.Add('')
 }
 
+function Format-PowerPlanLine {
+    param([string]$Raw)
+    if ([string]::IsNullOrWhiteSpace($Raw)) { return 'unknown' }
+    $gm = [regex]::Match($Raw, '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
+    $nm = [regex]::Match($Raw, '\(([^)]+)\)')
+    if ($gm.Success -and $nm.Success) {
+        return ("{0} ({1})" -f $gm.Value, $nm.Groups[1].Value.Trim())
+    }
+    return $Raw.Trim()
+}
+
 if ($null -ne $afterData) {
     $lines.Add(('OS / Build              : {0} (Build {1})' -f $afterData.OS.Caption, $afterData.OS.BuildNumber))
     $lines.Add(('Defender Real-Time      : {0}' -f $afterData.Security.DefenderRealTimeEnabled))
@@ -123,7 +134,7 @@ if ($null -ne $afterData) {
     $lines.Add(('HVCI Reg Enabled        : {0}' -f $afterData.Security.HVCIRegEnabled))
     $lines.Add(('WU Exclude Drivers      : {0}' -f $afterData.WindowsUpdate.ExcludeWUDrivers))
     $lines.Add(('Delivery Opt Mode       : {0}' -f $afterData.WindowsUpdate.DODownloadMode))
-    $lines.Add(('Power Plan Active       : {0}' -f $afterData.Performance.PowerPlan))
+    $lines.Add(('Power Plan Active       : {0}' -f (Format-PowerPlanLine ([string]$afterData.Performance.PowerPlan))))
     $lines.Add('')
 
     if ($afterData.Security.DefenderRealTimeEnabled -eq $false) {
@@ -138,7 +149,7 @@ if ($null -ne $afterData) {
         $lines.Add('--- Before vs After Summary ---')
         $lines.Add(('  Process count : {0} -> {1}' -f $beforeData.Performance.ProcessCount, $afterData.Performance.ProcessCount))
         $lines.Add(('  RAM used (MB) : {0} -> {1}' -f $beforeData.Performance.UsedRamMB, $afterData.Performance.UsedRamMB))
-        $lines.Add(('  Active plan   : {0} -> {1}' -f $beforeData.Performance.PowerPlan, $afterData.Performance.PowerPlan))
+        $lines.Add(('  Active plan   : {0} -> {1}' -f (Format-PowerPlanLine ([string]$beforeData.Performance.PowerPlan)), (Format-PowerPlanLine ([string]$afterData.Performance.PowerPlan))))
         $lines.Add('')
     }
 } else {
@@ -153,5 +164,5 @@ $lines.Add('  3. Launch "GulOS Toolkit" from the Start Menu for audit or reversi
 
 [System.IO.File]::WriteAllText($reportPath, ($lines -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
 Write-GulOSLog -Level OK -Component 'postinstall' -Message ("Install report written: {0}" -f $reportPath)
-Write-GulOSLog -Level OK -Component 'postinstall' -Message '=== GulOS Playbook v0.1.0 complete ==='
+Write-GulOSLog -Level OK -Component 'postinstall' -Message '=== GulOS Playbook v0.2.0 complete ==='
 exit 0

@@ -1,0 +1,12 @@
+---
+title: Optional Gaming Runtimes & Essential Apps
+description: Installs verified opt-in gaming runtimes and essential open-source utilities via winget.
+actions:
+  - !powerShell: {command: '& ".\scripts\04-install-apps.ps1" -Package GamingRuntimes', exeDir: true, wait: true, option: 'app-gaming-runtimes'}
+  - !powerShell: {command: '& ".\scripts\04-install-apps.ps1" -Package NanaZip',        exeDir: true, wait: true, option: 'app-nanazip'}
+  - !powerShell: {command: '& ".\scripts\04-install-apps.ps1" -Package PowerToys',      exeDir: true, wait: true, option: 'app-powertoys'}
+  - !powerShell: {command: '& ".\scripts\04-install-apps.ps1" -Package EarTrumpet',     exeDir: true, wait: true, option: 'app-eartrumpet'}
+  - !powerShell: {command: '& ".\scripts\04-install-apps.ps1" -Package VLC',            exeDir: true, wait: true, option: 'app-vlc'}
+  - !powerShell: {command: '& ".\scripts\04-install-apps.ps1" -Package KeePassXC',      exeDir: true, wait: true, option: 'app-keepassxc'}
+  - !powerShell: {command: '& ".\scripts\04-install-apps.ps1" -Package NotepadPP',      exeDir: true, wait: true, option: 'app-notepadpp'}
+  - !powerShell: {command: '& ".\scripts\04-install-apps.ps1" -Package ShareX',         exeDir: true, wait: true, option: 'app-sharex'}

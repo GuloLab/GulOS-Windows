@@ -60,6 +60,7 @@ while ($true) {
     Write-Host ("  7. {0}" -f $str.btn_branding)
     Write-Host ("  8. {0}" -f $str.btn_restore)
     Write-Host ("  9. {0}" -f $str.btn_logs)
+    Write-Host ("  A. {0}" -f $str.btn_apps)
     Write-Host ("  D. {0}" -f $str.btn_drift)
     Write-Host ("  L. {0} [{1}]" -f $str.btn_lang, $currentLang.ToUpperInvariant())
     Write-Host ("  0. {0}" -f $str.btn_exit)
@@ -91,6 +92,7 @@ while ($true) {
                 Read-Host $str.msg_press_enter | Out-Null
             }
         }
+        'A' { & (Join-Path $toolkitDir 'Manage-Apps.ps1') }
         'D' { & (Join-Path $toolkitDir 'Check-Drift.ps1') }
         'L' {
             $currentLang = if ($currentLang -eq 'fr') { 'en' } else { 'fr' }

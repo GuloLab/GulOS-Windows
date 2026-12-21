@@ -4,7 +4,7 @@
 
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Core', 'Clipchamp', 'Teams', 'Outlook', 'PhoneLink', 'Todos', 'XboxApps')]
+    [ValidateSet('Core', 'Clipchamp', 'Teams', 'Outlook', 'PhoneLink', 'Todos', 'XboxApps', 'PowerAutomate', 'DevHome', 'QuickAssist')]
     [string]$Mode
 )
 
@@ -33,8 +33,11 @@ $packageLists = @{
     'Clipchamp' = @('Clipchamp.Clipchamp')
     'Teams'     = @('MSTeams')
     'Outlook'   = @('Microsoft.OutlookForWindows')
-    'PhoneLink' = @('Microsoft.YourPhone')
-    'Todos'     = @('Microsoft.Todos')
+    'PhoneLink'     = @('Microsoft.YourPhone', 'MicrosoftWindows.CrossDevice')
+    'Todos'         = @('Microsoft.Todos')
+    'PowerAutomate' = @('Microsoft.PowerAutomateDesktop')
+    'DevHome'       = @('Microsoft.Windows.DevHome')
+    'QuickAssist'   = @('MicrosoftCorporationII.QuickAssist')
     'XboxApps'  = @(
         'Microsoft.GamingApp',
         'Microsoft.XboxGamingOverlay',
@@ -54,6 +57,20 @@ $removedUserCount = 0
 $removedProvCount = 0
 
 foreach ($pkgName in $targets) {
+    # Remove provisioned package FIRST so staging cleanup does not emit missing-path warnings
+    $matchedProv = @($allProvisioned | Where-Object { $_.DisplayName -eq $pkgName })
+    if ($matchedProv.Count -gt 0) {
+        foreach ($prov in $matchedProv) {
+            try {
+                Remove-AppxProvisionedPackage -Online -PackageName $prov.PackageName -ErrorAction Stop | Out-Null
+                Write-GulOSLog -Level OK -Component 'bloatware' -Message ("Removed provisioned Appx: {0}" -f $prov.PackageName)
+                $removedProvCount++
+            } catch {
+                Write-GulOSLog -Level WARN -Component 'bloatware' -Message ("Could not remove provisioned Appx {0}: {1}" -f $prov.PackageName, $_.Exception.Message)
+            }
+        }
+    }
+
     $matchedUser = if ($useBulk) {
         @($allAppx | Where-Object { $_.Name -eq $pkgName })
     } else {
@@ -67,19 +84,6 @@ foreach ($pkgName in $targets) {
                 $removedUserCount++
             } catch {
                 Write-GulOSLog -Level WARN -Component 'bloatware' -Message ("Could not remove Appx {0}: {1}" -f $pkg.PackageFullName, $_.Exception.Message)
-            }
-        }
-    }
-
-    $matchedProv = @($allProvisioned | Where-Object { $_.DisplayName -eq $pkgName })
-    if ($matchedProv.Count -gt 0) {
-        foreach ($prov in $matchedProv) {
-            try {
-                Remove-AppxProvisionedPackage -Online -PackageName $prov.PackageName -ErrorAction Stop | Out-Null
-                Write-GulOSLog -Level OK -Component 'bloatware' -Message ("Removed provisioned Appx: {0}" -f $prov.PackageName)
-                $removedProvCount++
-            } catch {
-                Write-GulOSLog -Level WARN -Component 'bloatware' -Message ("Could not remove provisioned Appx {0}: {1}" -f $prov.PackageName, $_.Exception.Message)
             }
         }
     }

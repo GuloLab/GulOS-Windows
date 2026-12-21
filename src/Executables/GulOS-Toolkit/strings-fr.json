@@ -1,5 +1,5 @@
 {
-  "app_title": "GulOS FOR WINDOWS — Toolkit v0.1.0",
+  "app_title": "GulOS FOR WINDOWS — Toolkit v0.2.0",
   "subtitle": "Orange Dawn / Dusk · Bascules réversibles, audit et restauration",
   "not_admin_note": "[NOTE] Non lancé en administrateur. Les bascules requièrent l'élévation.",
   "admin_ok": "Administrateur",
@@ -20,6 +20,7 @@
   "btn_branding": "Identité visuelle GulOS (#FF7A2F)",
   "btn_restore": "Restaurer la baseline / Point Windows",
   "btn_logs": "Ouvrir le dossier Logs & Backups",
+  "btn_apps": "Apps & Mises à jour (winget)",
   "btn_cli": "Ouvrir le menu CLI",
   "btn_lang": "Changer de langue (EN / FR)",
   "btn_exit": "Quitter",

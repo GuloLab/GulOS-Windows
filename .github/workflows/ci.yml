@@ -12,7 +12,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify 7-Zip availability
         shell: powershell
@@ -28,7 +28,7 @@ jobs:
         run: powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
 
       - name: Upload built APBX packages and checksums
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gulos-playbook-apbx
           path: |

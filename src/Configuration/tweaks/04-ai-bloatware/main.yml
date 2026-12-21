@@ -7,3 +7,4 @@ actions:
   - !task: {path: 'tweaks\04-ai-bloatware\browsers.yml'}
   - !task: {path: 'tweaks\04-ai-bloatware\edge-debloat.yml'}
   - !task: {path: 'tweaks\04-ai-bloatware\apps.yml'}
+  - !task: {path: 'tweaks\04-ai-bloatware\essentials.yml'}

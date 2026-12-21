@@ -1,5 +1,5 @@
 {
-  "app_title": "GulOS FOR WINDOWS — Toolkit v0.1.0",
+  "app_title": "GulOS FOR WINDOWS — Toolkit v0.2.0",
   "subtitle": "Orange Dawn / Dusk · Reversible Toggles, Audit & Baseline Restore",
   "not_admin_note": "[NOTE] Not running as Administrator. Toggle actions require elevation.",
   "admin_ok": "Administrator",
@@ -20,6 +20,7 @@
   "btn_branding": "GulOS Visual Identity (#FF7A2F)",
   "btn_restore": "Restore Baseline / System Restore",
   "btn_logs": "Open Logs & Backups folder",
+  "btn_apps": "Apps & Updates Manager (winget)",
   "btn_cli": "Open CLI Menu",
   "btn_lang": "Switch Language (EN / FR)",
   "btn_exit": "Exit",

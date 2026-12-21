@@ -6,7 +6,7 @@ $scriptDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
 . (Join-Path $scriptDir 'common.ps1')
 
 Initialize-GulOSDirs
-Write-GulOSLog -Component 'preflight' -Message '=== GulOS Playbook v0.1.0 preflight started ==='
+Write-GulOSLog -Component 'preflight' -Message '=== GulOS Playbook v0.2.0 preflight started ==='
 
 # 1. OS build check (warn only, do not corrupt or crash)
 try {
