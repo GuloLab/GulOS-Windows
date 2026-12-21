@@ -167,7 +167,15 @@ try {
             'Configuration\custom.yml',
             'Executables\GulOS-Assets\icon.ico',
             'Executables\GulOS-Assets\wallpaper.png',
+            'Executables\GulOS-Assets\wallpaper-2560x1440.jpg',
+            'Executables\GulOS-Assets\wallpaper-3840x2160.jpg',
+            'Executables\GulOS-Assets\wallpaper-3440x1440.jpg',
+            'Executables\GulOS-Assets\wallpaper-5120x1440.jpg',
             'Executables\GulOS-Assets\lockscreen.png',
+            'Executables\GulOS-Assets\lockscreen-2560x1440.jpg',
+            'Executables\GulOS-Assets\lockscreen-3840x2160.jpg',
+            'Executables\GulOS-Assets\lockscreen-3440x1440.jpg',
+            'Executables\GulOS-Assets\lockscreen-5120x1440.jpg',
             'Executables\GulOS-Assets\lang.txt',
             'Executables\scripts\04-install-browsers.ps1',
             'Executables\scripts\07-apply-branding.ps1',
@@ -253,6 +261,43 @@ try {
     Assert-True ($pfText -match 'ConvertTo-Json -InputObject @\(\$dnsBackup\)') '00-preflight-backup.ps1 uses ConvertTo-Json -InputObject for empty-safe dns.json'
     $piText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\08-postinstall.ps1') -Raw -Encoding ASCII
     Assert-True ($piText -match 'UTF8Encoding') '08-postinstall.ps1 writes install-report.txt as UTF-8'
+
+    # Multi-resolution wallpapers & auto-selection checks
+    Add-Type -AssemblyName System.Drawing
+    $wpDir = Join-Path $repoRoot 'assets\brand\wallpapers'
+    foreach ($sz in @('1920x1080', '2560x1440', '3840x2160', '3440x1440', '5120x1440')) {
+        $ew, $eh = $sz -split 'x'
+        foreach ($kd in @('wallpaper', 'lockscreen')) {
+            $fp = Join-Path $wpDir ("{0}-{1}.png" -f $kd, $sz)
+            $okDim = $false
+            if (Test-Path -LiteralPath $fp) {
+                $im = [System.Drawing.Image]::FromFile($fp)
+                $okDim = ($im.Width -eq [int]$ew -and $im.Height -eq [int]$eh)
+                $im.Dispose()
+            }
+            Assert-True $okDim ("{0}-{1}.png exists with exact dimensions" -f $kd, $sz)
+        }
+    }
+    $brandPath = Join-Path $repoRoot 'src\Executables\scripts\07-apply-branding.ps1'
+    $bt = $null; $bp = $null
+    $bAst = [System.Management.Automation.Language.Parser]::ParseFile($brandPath, [ref]$bt, [ref]$bp)
+    $resFn = $bAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Resolve-GulOSVisualAsset' }, $true)
+    Assert-True ($null -ne $resFn) 'Resolve-GulOSVisualAsset found in 07-apply-branding.ps1'
+    if ($null -ne $resFn) {
+        Invoke-Expression $resFn.Extent.Text
+        $assetsReal = Join-Path $repoRoot 'src\Executables\GulOS-Assets'
+        $resCases = @(
+            @{ W = 1920; H = 1080; Exp = 'FHD' },
+            @{ W = 2560; H = 1440; Exp = '2K' },
+            @{ W = 3840; H = 2160; Exp = '4K' },
+            @{ W = 3440; H = 1440; Exp = 'Wide' },
+            @{ W = 5120; H = 1440; Exp = 'UltraWide' }
+        )
+        foreach ($rc in $resCases) {
+            $got = Resolve-GulOSVisualAsset -AssetsDir $assetsReal -Kind 'wallpaper' -Preset 'Auto' -ScreenWidth $rc.W -ScreenHeight $rc.H
+            Assert-True ($got.Preset -eq $rc.Exp) ("Auto resolution {0}x{1} -> {2} (got {3})" -f $rc.W, $rc.H, $rc.Exp, $got.Preset)
+        }
+    }
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) {
         Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue

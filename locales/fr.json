@@ -80,7 +80,7 @@
   "page_brand_description": "Identité visuelle optionnelle GulOS FOR WINDOWS (Orange Dawn / Dusk).",
   "page_brand_topline": "Sélectionnez les éléments visuels GulOS FOR WINDOWS",
   "page_brand_bottomline": "Tous ces choix visuels sont réversibles à tout moment via GulOS Toolkit ou la restauration baseline.",
-  "opt_brand_wallpaper": "Appliquer le fond d'écran GulOS FOR WINDOWS (1920x1080 3D CGI)",
-  "opt_brand_lockscreen": "Appliquer l'écran de verrouillage Dawn/Dusk (1920x1080)",
+  "opt_brand_wallpaper": "Appliquer le fond d'écran GulOS FOR WINDOWS (Auto : FHD/2K/4K/Wide/Ultra-Wide)",
+  "opt_brand_lockscreen": "Appliquer l'écran de verrouillage Dawn/Dusk (Auto : FHD/2K/4K/Wide/Ultra-Wide)",
   "opt_brand_accent": "Activer le mode sombre et l'accent Orange horizon (#FF7A2F)"
 }

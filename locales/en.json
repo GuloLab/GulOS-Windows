@@ -80,7 +80,7 @@
   "page_brand_description": "Optional GulOS FOR WINDOWS visual identity (Orange Dawn / Dusk).",
   "page_brand_topline": "Select optional GulOS FOR WINDOWS branding",
   "page_brand_bottomline": "All branding choices are reversible anytime in GulOS Toolkit or via Restore Baseline.",
-  "opt_brand_wallpaper": "Apply GulOS FOR WINDOWS desktop wallpaper (1920x1080 3D CGI)",
-  "opt_brand_lockscreen": "Apply GulOS FOR WINDOWS Dawn/Dusk lockscreen (1920x1080)",
+  "opt_brand_wallpaper": "Apply GulOS FOR WINDOWS desktop wallpaper (Auto: FHD/2K/4K/Wide/Ultra-Wide)",
+  "opt_brand_lockscreen": "Apply GulOS FOR WINDOWS Dawn/Dusk lockscreen (Auto: FHD/2K/4K/Wide/Ultra-Wide)",
   "opt_brand_accent": "Enable dark mode and Horizon Orange (#FF7A2F) accent color"
 }
