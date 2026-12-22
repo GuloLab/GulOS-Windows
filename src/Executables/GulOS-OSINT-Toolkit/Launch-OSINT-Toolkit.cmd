@@ -15,6 +15,6 @@ if %errorlevel% neq 0 (
 if /i "%~1"=="--cli" (
     powershell -NoProfile -ExecutionPolicy Bypass -File "%TOOLKIT_DIR%GulOS-OSINT-CLI.ps1"
 ) else (
-    powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%TOOLKIT_DIR%GulOS-OSINT-GUI.ps1"
+    powershell -STA -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%TOOLKIT_DIR%GulOS-OSINT-GUI.ps1"
 )
 endlocal

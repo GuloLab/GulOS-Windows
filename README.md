@@ -17,7 +17,7 @@
 - **Intact Windows security**: Defender, Firewall, SmartScreen, UAC, VBS/HVCI and security updates remain ON.
 - **Anti-leak defaults**: telemetry, CEIP, ads, Copilot, Recall, Widgets, LLMNR, WPAD and Wi-Fi Sense disabled.
 - **Opt-in network hardening**: Public profile, NetBIOS/mDNS/IPv6 toggles, Wi-Fi MAC randomization, DoH (physical DHCP only — VPN/WSL/static DNS untouched).
-- **Opt-in OSINT suite (`winget`)**: Mullvad Browser, Tor Browser, LibreWolf, Firefox (installed before Edge removal check), WireGuard, Mullvad VPN, Wireshark, Nmap, KeePassXC, ExifTool, Obsidian, 7-Zip, Greenshot, Python 3.12 + Git, yt-dlp + FFmpeg.
+- **Opt-in OSINT suite (`winget`)**: Mullvad Browser, Tor Browser, LibreWolf, Firefox (installed before Edge removal check), WireGuard, Mullvad VPN, Wireshark, Nmap, KeePassXC, ExifTool, Obsidian, 7-Zip, CROW (GuloLab), Python 3.12 + Git, yt-dlp + FFmpeg.
 - **Comprehensive `GulOS OSINT Toolkit`** (bilingual EN/FR 3-column WinForms GUI + CLI, plug-and-play `theme.json`):
   - Reversible **MAC Spoofing** (valid LAA unicast + original hardware MAC restore)
   - Reversible **VPN Firewall Kill-Switch** (`GulOS-OSINT-KS-*` rules)

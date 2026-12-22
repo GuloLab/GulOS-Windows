@@ -2,15 +2,22 @@
 # Sets DefaultOutboundAction=Block on all profiles and uses Allow rules prefixed 'GulOS-OSINT-KS-'.
 # Never mixes a catch-all Block rule with Allow rules (in WFP, Block overrides Allow).
 
+param(
+    [ValidateSet('', 'Status', 'EnableLan', 'EnableStrict', 'Disable')][string]$Action = '',
+    [string]$AdapterName = '',
+    [string]$EndpointIp = '',
+    [switch]$NoPrompt
+)
+
 $ErrorActionPreference = 'Continue'
 $rulePrefix = 'GulOS-OSINT-KS-'
 $stateFile = 'C:\ProgramData\GulOS-OSINT\Backups\killswitch-state.json'
 
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $p = New-Object Security.Principal.WindowsPrincipal($id)
-if (-not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Host 'Administrator privileges required.' -ForegroundColor Red
-    Read-Host 'Press Enter to continue' | Out-Null
+if ($Action -ne 'Status' -and -not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Output 'Administrator privileges required.'
+    if (-not $NoPrompt) { Read-Host 'Press Enter to continue' | Out-Null }
     exit 1
 }
 
@@ -57,6 +64,46 @@ function Disable-OsintKillSwitch {
 
 $existing = Get-KillSwitchRules
 $isActive = ($existing.Count -gt 0) -or (Test-Path -LiteralPath $stateFile)
+
+if ($Action -eq 'Status') {
+    $ads = @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { [string]$_.Name })
+    ConvertTo-Json -InputObject ([PSCustomObject]@{ Active = [bool]$isActive; RuleCount = $existing.Count; Adapters = @($ads) }) -Compress
+    exit 0
+}
+if ($Action -eq 'Disable') {
+    Disable-OsintKillSwitch
+    exit 0
+}
+if ($Action -in @('EnableLan', 'EnableStrict')) {
+    $allowLan = ($Action -eq 'EnableLan')
+    $vpnAd = $null
+    if (-not [string]::IsNullOrWhiteSpace($AdapterName)) {
+        $vpnAd = Get-NetAdapter -Name $AdapterName -ErrorAction SilentlyContinue | Select-Object -First 1
+    } else {
+        $vpnAd = Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' -and ($_.Name -match '(?i)(WireGuard|Mullvad|Proton|OpenVPN|TAP|TUN|Wintun|NordLynx)') } | Select-Object -First 1
+    }
+    if ($null -eq $vpnAd) {
+        Write-Output 'Selected VPN adapter not found or disconnected. Select an active VPN interface first.'
+        exit 1
+    }
+    Save-FirewallDefaultsIfAbsent
+    foreach ($r in (Get-KillSwitchRules)) { Remove-NetFirewallRule -Name $r.Name -ErrorAction SilentlyContinue }
+    New-NetFirewallRule -DisplayName ($rulePrefix + 'Allow-Loopback') -Direction Outbound -Action Allow -RemoteAddress '127.0.0.1', '::1' -Profile Any | Out-Null
+    New-NetFirewallRule -DisplayName ($rulePrefix + 'Allow-DHCP') -Direction Outbound -Action Allow -Protocol UDP -LocalPort 68 -RemotePort 67 -Profile Any | Out-Null
+    New-NetFirewallRule -DisplayName ($rulePrefix + 'Allow-VPN-Interface') -Direction Outbound -Action Allow -InterfaceAlias $vpnAd.Name -Profile Any | Out-Null
+    if (-not [string]::IsNullOrWhiteSpace($EndpointIp)) {
+        New-NetFirewallRule -DisplayName ($rulePrefix + 'Allow-VPN-Endpoint') -Direction Outbound -Action Allow -RemoteAddress $EndpointIp.Trim() -Profile Any | Out-Null
+    } else {
+        New-NetFirewallRule -DisplayName ($rulePrefix + 'Allow-VPN-Ports') -Direction Outbound -Action Allow -Protocol UDP -RemotePort 51820, 1194 -Profile Any | Out-Null
+    }
+    if ($allowLan) {
+        New-NetFirewallRule -DisplayName ($rulePrefix + 'Allow-LAN') -Direction Outbound -Action Allow -RemoteAddress '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16' -Profile Any | Out-Null
+    }
+    Set-NetFirewallProfile -Profile Domain, Private, Public -DefaultOutboundAction Block | Out-Null
+    Write-Output ("Kill-Switch ACTIVE (VPN interface allowed: '{0}', AllowLAN={1})." -f $vpnAd.Name, $allowLan)
+    exit 0
+}
+
 Write-Host ''
 Write-Host '--- GulOS OSINT VPN Firewall Kill-Switch (WFP-Safe) ---' -ForegroundColor Cyan
 Write-Host ("Current status: {0} ({1} rule(s))" -f $(if ($isActive) { 'ACTIVE' } else { 'OFF' }), $existing.Count)

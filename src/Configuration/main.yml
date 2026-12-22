@@ -12,14 +12,14 @@ actions:
   - !writeStatus: {status: 'Applying OPSEC privacy settings...'}
   - !task: {path: 'tweaks\02-opsec-privacy\main.yml'}
 
-  - !writeStatus: {status: 'Applying network anti-leak hardening...'}
-  - !task: {path: 'tweaks\03-network-opsec\main.yml'}
-
   - !writeStatus: {status: 'Installing OSINT browsers and managing Edge...'}
   - !task: {path: 'tweaks\04-browsers-compartment\main.yml'}
 
   - !writeStatus: {status: 'Installing selected OSINT tools via winget...'}
   - !task: {path: 'tweaks\05-osint-suite\main.yml'}
+
+  - !writeStatus: {status: 'Applying network anti-leak hardening...'}
+  - !task: {path: 'tweaks\03-network-opsec\main.yml'}
 
   - !writeStatus: {status: 'Cleaning targeted bloatware and configuring services...'}
   - !task: {path: 'tweaks\06-bloatware-services\main.yml'}

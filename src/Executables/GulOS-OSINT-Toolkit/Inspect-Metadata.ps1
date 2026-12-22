@@ -2,6 +2,12 @@
 # Uses ExifTool when installed; falls back to native SHA-256 + image properties.
 # Cleaning ALWAYS writes a separate '_clean' copy so original evidence is never modified.
 
+param(
+    [ValidateSet('', 'Inspect', 'Clean')][string]$Action = '',
+    [string]$FilePath = '',
+    [switch]$NoPrompt
+)
+
 $ErrorActionPreference = 'Continue'
 $exifTool = Get-Command -Name 'exiftool.exe' -ErrorAction SilentlyContinue
 if ($null -eq $exifTool) { $exifTool = Get-Command -Name 'exiftool' -ErrorAction SilentlyContinue }
@@ -64,6 +70,14 @@ function New-CleanMetadataCopy([string]$FilePath) {
         Write-Host 'ExifTool is required to strip metadata from non-image files (PDF/DOCX/MP4).' -ForegroundColor Yellow
         Remove-Item -LiteralPath $cleanPath -Force -ErrorAction SilentlyContinue
     }
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Action)) {
+    $fp = ([string]$FilePath).Trim('"')
+    if ([string]::IsNullOrWhiteSpace($fp)) { Write-Output 'No file path provided.'; exit 1 }
+    if ($Action -eq 'Inspect') { Show-FileMetadata -FilePath $fp }
+    elseif ($Action -eq 'Clean') { New-CleanMetadataCopy -FilePath $fp }
+    exit 0
 }
 
 while ($true) {

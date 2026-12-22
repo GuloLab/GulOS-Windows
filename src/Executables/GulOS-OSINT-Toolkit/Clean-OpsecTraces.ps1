@@ -1,6 +1,11 @@
 # GulOS OSINT Toolkit - Local OPSEC Trace Cleaner
 # Never touches user documents, browser bookmarks or C:\OSINT-Cases\.
 
+param(
+    [ValidateSet('', 'All', 'Clipboard', 'DnsArp', 'Recent', 'Temp')][string]$Action = '',
+    [switch]$NoPrompt
+)
+
 $ErrorActionPreference = 'Continue'
 
 function Clear-ClipboardSafe {
@@ -40,6 +45,17 @@ function Clear-TempFiles {
             Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
     }
     Write-Host '  User %TEMP% cleared (locked files skipped).' -ForegroundColor Green
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Action)) {
+    switch ($Action) {
+        'All'       { Clear-ClipboardSafe; Clear-DnsArp; Clear-RecentJumpLists; Clear-TempFiles }
+        'Clipboard' { Clear-ClipboardSafe }
+        'DnsArp'    { Clear-DnsArp }
+        'Recent'    { Clear-RecentJumpLists }
+        'Temp'      { Clear-TempFiles }
+    }
+    exit 0
 }
 
 while ($true) {

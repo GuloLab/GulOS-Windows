@@ -2,7 +2,11 @@
 # Supports -SelfTestDir for automated non-destructive verification.
 
 param(
-    [string]$SelfTestDir = ''
+    [string]$SelfTestDir = '',
+    [ValidateSet('', 'List', 'Create', 'Hash', 'Verify', 'AddNote', 'Zip', 'Encrypt7z')][string]$Action = '',
+    [string]$CaseName = '',
+    [string]$NoteText = '',
+    [switch]$NoPrompt
 )
 
 $ErrorActionPreference = 'Continue'
@@ -99,6 +103,73 @@ if (-not [string]::IsNullOrWhiteSpace($SelfTestDir)) {
 
 if (-not (Test-Path -LiteralPath $casesRoot)) {
     New-Item -ItemType Directory -Path $casesRoot -Force | Out-Null
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Action)) {
+    switch ($Action) {
+        'List' {
+            $dirs = @(Get-ChildItem -LiteralPath $casesRoot -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object { [string]$_.Name })
+            ConvertTo-Json -InputObject @($dirs) -Compress
+        }
+        'Create' {
+            $path = New-OsintCase -Root $casesRoot -CaseName $CaseName
+            Write-Output ("Created case workspace: {0}" -f $path)
+        }
+        'Hash' {
+            $target = Join-Path $casesRoot $CaseName
+            if (-not (Test-Path -LiteralPath $target)) { Write-Output ("Case not found: {0}" -f $CaseName); exit 1 }
+            $n = Update-CaseHashes -CasePath $target
+            Write-Output ("Hashed {0} evidence file(s) in {1}." -f $n, $CaseName)
+        }
+        'Verify' {
+            $target = Join-Path $casesRoot $CaseName
+            if (-not (Test-Path -LiteralPath $target)) { Write-Output ("Case not found: {0}" -f $CaseName); exit 1 }
+            $res = Test-CaseHashes -CasePath $target
+            if ($res.Ok) {
+                Write-Output ("INTEGRITY OK ({0} file(s) verified in {1})." -f $res.Checked, $CaseName)
+            } else {
+                Write-Output ("INTEGRITY FAILURE ({0} issue(s)):" -f $res.Mismatches.Count)
+                foreach ($m in $res.Mismatches) { Write-Output ("  - {0}" -f $m) }
+                exit 1
+            }
+        }
+        'AddNote' {
+            $target = Join-Path $casesRoot $CaseName
+            if (-not (Test-Path -LiteralPath $target)) { Write-Output ("Case not found: {0}" -f $CaseName); exit 1 }
+            if ([string]::IsNullOrWhiteSpace($NoteText)) { Write-Output 'Note text is empty.'; exit 1 }
+            $logFile = Join-Path $target 'case-log.md'
+            $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ssZ')
+            Add-Content -LiteralPath $logFile -Value ("- [{0}] {1}" -f $stamp, $NoteText.Trim()) -Encoding UTF8
+            Write-Output ("Appended UTC note to {0}\case-log.md" -f $CaseName)
+        }
+        'Zip' {
+            $target = Join-Path $casesRoot $CaseName
+            if (-not (Test-Path -LiteralPath $target)) { Write-Output ("Case not found: {0}" -f $CaseName); exit 1 }
+            $zipOut = Join-Path $casesRoot ("{0}.zip" -f $CaseName)
+            Compress-Archive -Path $target -DestinationPath $zipOut -Force
+            Write-Output ("ZIP archive created: {0}" -f $zipOut)
+        }
+        'Encrypt7z' {
+            $target = Join-Path $casesRoot $CaseName
+            if (-not (Test-Path -LiteralPath $target)) { Write-Output ("Case not found: {0}" -f $CaseName); exit 1 }
+            $sz = Get-Command -Name '7z.exe' -ErrorAction SilentlyContinue
+            if ($null -eq $sz) { Write-Output '7z.exe not found. Install 7-Zip (7zip.7zip) via Packages first.'; exit 1 }
+            $plain = [string]$env:GULOS_ARCHIVE_PASS
+            $env:GULOS_ARCHIVE_PASS = $null
+            if ([string]::IsNullOrWhiteSpace($plain)) { Write-Output 'Empty passphrase rejected.'; exit 1 }
+            $out7z = Join-Path $casesRoot ("{0}.7z" -f $CaseName)
+            & $sz.Source a -t7z -mhe=on ("-p{0}" -f $plain) -mx=7 $out7z $target | Out-Null
+            $rc = $LASTEXITCODE
+            $plain = ''
+            if ($rc -eq 0) {
+                Write-Output ("Encrypted AES-256 archive created: {0}" -f $out7z)
+            } else {
+                Write-Output ("7z failed with exit code {0}" -f $rc)
+                exit 1
+            }
+        }
+    }
+    exit 0
 }
 
 while ($true) {

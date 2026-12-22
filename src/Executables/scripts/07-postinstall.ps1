@@ -25,20 +25,30 @@ if (Test-Path -LiteralPath $toolkitSrc) {
     Write-OsintLog -Level OK -Component 'postinstall' -Message ("Toolkit deployed to: {0}" -f $script:OsintToolkitDir)
 }
 
-# Create Start Menu shortcut (no Desktop clutter)
+# Create Start Menu and Public Desktop shortcuts (silent VBS launcher)
 try {
     $smDir = 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\GulOS OSINT Toolkit'
     if (-not (Test-Path -LiteralPath $smDir)) { New-Item -ItemType Directory -Path $smDir -Force | Out-Null }
-    $lnk = Join-Path $smDir 'GulOS OSINT Toolkit.lnk'
+    $desktopDir = [Environment]::GetFolderPath('CommonDesktopDirectory')
+    if ([string]::IsNullOrWhiteSpace($desktopDir)) { $desktopDir = 'C:\Users\Public\Desktop' }
+    if (-not (Test-Path -LiteralPath $desktopDir)) { New-Item -ItemType Directory -Path $desktopDir -Force | Out-Null }
     $wsh = New-Object -ComObject WScript.Shell
-    $sc = $wsh.CreateShortcut($lnk)
-    $sc.TargetPath = Join-Path $script:OsintToolkitDir 'Launch-OSINT-Toolkit.cmd'
-    $sc.WorkingDirectory = $script:OsintToolkitDir
-    $sc.Description = 'GulOS OSINT OPSEC, MAC spoofing, Kill-Switch, Metadata & Case Toolkit'
+    $vbsPath = Join-Path $script:OsintToolkitDir 'Launch-OSINT-Toolkit.vbs'
+    $wscriptPath = Join-Path $env:SystemRoot 'System32\wscript.exe'
     $ico = Join-Path $script:OsintAssetsDir 'icon.ico'
-    if (Test-Path -LiteralPath $ico) { $sc.IconLocation = ("{0},0" -f $ico) }
-    $sc.Save()
-    Write-OsintLog -Level OK -Component 'postinstall' -Message ("Start Menu shortcut created: {0}" -f $lnk)
+    foreach ($lnk in @(
+        (Join-Path $smDir 'GulOS OSINT Toolkit.lnk'),
+        (Join-Path $desktopDir 'GulOS OSINT Toolkit.lnk')
+    )) {
+        $sc = $wsh.CreateShortcut($lnk)
+        $sc.TargetPath = $wscriptPath
+        $sc.Arguments = ('//B //NoLogo "{0}"' -f $vbsPath)
+        $sc.WorkingDirectory = $script:OsintToolkitDir
+        $sc.Description = 'GulOS OSINT OPSEC, MAC spoofing, Kill-Switch, Metadata & Case Toolkit'
+        if (Test-Path -LiteralPath $ico) { $sc.IconLocation = ("{0},0" -f $ico) }
+        $sc.Save()
+        Write-OsintLog -Level OK -Component 'postinstall' -Message ("Shortcut created: {0}" -f $lnk)
+    }
 } catch {
     Write-OsintLog -Level WARN -Component 'postinstall' -Message ("Shortcut failed: {0}" -f $_.Exception.Message)
 }

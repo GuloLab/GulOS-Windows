@@ -150,11 +150,72 @@ function Get-ActivePhysicalDhcpAdapters {
     return $result
 }
 
+function Repair-CurrentUserEnvironment {
+    try {
+        $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+        if ($null -eq $id -or $null -eq $id.User) { return }
+        $sid = $id.User.Value
+        if ($sid -notmatch '^S-1-5-21-\d+-\d+-\d+-\d+$') { return }
+
+        $profileKey = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid"
+        if (-not (Test-Path -LiteralPath $profileKey)) { return }
+        $profilePath = [string](Get-ItemProperty -LiteralPath $profileKey -Name 'ProfileImagePath' -ErrorAction SilentlyContinue).ProfileImagePath
+        if ([string]::IsNullOrWhiteSpace($profilePath) -or -not (Test-Path -LiteralPath $profilePath)) { return }
+
+        $needsRepair = (
+            ($env:USERNAME -like '*$') -or
+            [string]::IsNullOrWhiteSpace($env:USERPROFILE) -or
+            ($env:USERPROFILE -ne $profilePath) -or
+            ($env:LOCALAPPDATA -match 'systemprofile')
+        )
+        if (-not $needsRepair) { return }
+
+        $env:USERNAME = ($id.Name -split '\\')[-1]
+        $env:USERPROFILE = $profilePath
+        $env:HOMEDRIVE = $profilePath.Substring(0, 2)
+        $env:HOMEPATH = $profilePath.Substring(2)
+        $env:LOCALAPPDATA = Join-Path $profilePath 'AppData\Local'
+        $env:APPDATA = Join-Path $profilePath 'AppData\Roaming'
+        $userTemp = Join-Path $env:LOCALAPPDATA 'Temp'
+        if (-not (Test-Path -LiteralPath $userTemp)) {
+            New-Item -ItemType Directory -Path $userTemp -Force -ErrorAction SilentlyContinue | Out-Null
+        }
+        $env:TEMP = $userTemp
+        $env:TMP = $userTemp
+
+        $winApps = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps'
+        if (Test-Path -LiteralPath $winApps) {
+            $pathParts = @($env:PATH -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+            $already = $false
+            foreach ($p in $pathParts) {
+                if ($p.TrimEnd('\').Equals($winApps.TrimEnd('\'), [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $already = $true
+                    break
+                }
+            }
+            if (-not $already) {
+                $env:PATH = "$winApps;$env:PATH"
+            }
+        }
+    } catch { }
+}
+
 function Find-WingetExe {
+    if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+        $aliasPath = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
+        if (Test-Path -LiteralPath $aliasPath) { return $aliasPath }
+    }
     $cmd = Get-Command -Name 'winget.exe' -ErrorAction SilentlyContinue
     if ($null -ne $cmd -and -not [string]::IsNullOrWhiteSpace($cmd.Source)) {
         return $cmd.Source
     }
+    try {
+        Add-AppxPackage -RegisterByFamilyName -MainPackage 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe' -ErrorAction SilentlyContinue
+        if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+            $aliasPath = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
+            if (Test-Path -LiteralPath $aliasPath) { return $aliasPath }
+        }
+    } catch { }
     $appDirs = Get-ChildItem -Path "$env:ProgramFiles\WindowsApps" -Filter 'Microsoft.DesktopAppInstaller_*_x64__8wekyb3d8bbwe' -Directory -ErrorAction SilentlyContinue |
         Sort-Object -Property Name -Descending
     foreach ($d in $appDirs) {
@@ -164,42 +225,82 @@ function Find-WingetExe {
     return $null
 }
 
+function Format-WingetSnippet {
+    param([object[]]$Lines)
+    if ($null -eq $Lines) { return '(empty output)' }
+    $kept = New-Object System.Collections.Generic.List[string]
+    foreach ($item in @($Lines)) {
+        if ($null -eq $item) { continue }
+        $raw = [string]$item
+        foreach ($part in ($raw -split '[\r\n]+')) {
+            $line = ($part -replace '[\x00-\x1F]+', ' ').Trim()
+            if ([string]::IsNullOrWhiteSpace($line)) { continue }
+            if ($line -match '^[\-\/\\\|\s]+$') { continue }
+            if ($line -match '^\s*\d+(\.\d+)?\s*(B|KB|MB|GB)\s*/\s*\d+') { continue }
+            $kept.Add($line) | Out-Null
+        }
+    }
+    if ($kept.Count -eq 0) { return '(empty output)' }
+    $clean = ($kept -join ' | ').Trim()
+    if ([string]::IsNullOrWhiteSpace($clean)) { return '(empty output)' }
+    if ($clean.Length -gt 280) { return $clean.Substring(0, 280) + '...' }
+    return $clean
+}
+
 function Install-WingetPackageSafe {
     param(
         [Parameter(Mandatory = $true)][string]$PackageId,
         [Parameter(Mandatory = $true)][string]$DisplayName,
         [ValidateSet('machine', 'user', 'auto')][string]$Scope = 'auto'
     )
+    Repair-CurrentUserEnvironment
     $winget = Find-WingetExe
     if ([string]::IsNullOrWhiteSpace($winget)) {
-        Write-OsintLog -Level WARN -Component 'winget' -Message ("winget.exe not found; skipping {0} ({1})." -f $DisplayName, $PackageId)
+        Write-OsintLog -Level WARN -Component 'winget' -Message ("winget.exe not found (user={0}); skipping {1} ({2})." -f $env:USERNAME, $DisplayName, $PackageId)
         return $false
     }
-    $listOut = (& $winget list --id $PackageId --exact --accept-source-agreements 2>&1) -join "`n"
+    $listOut = (& $winget list --id $PackageId --exact --source winget --accept-source-agreements --disable-interactivity 2>&1) -join ' | '
     if ($LASTEXITCODE -eq 0 -and $listOut -match [regex]::Escape($PackageId)) {
         Write-OsintLog -Level INFO -Component 'winget' -Message ("{0} ({1}) already installed." -f $DisplayName, $PackageId)
         return $true
     }
-    try {
-        if ($Scope -in @('machine', 'user')) {
-            $argsScoped = @('install', '--id', $PackageId, '--exact', '--silent', '--accept-package-agreements', '--accept-source-agreements', '--scope', $Scope)
-            & $winget @argsScoped 2>&1 | Out-Null
-            if ($LASTEXITCODE -eq 0) {
-                Write-OsintLog -Level OK -Component 'winget' -Message ("Installed {0} ({1}) [{2}]." -f $DisplayName, $PackageId, $Scope)
-                return $true
+    $attempts = @()
+    if ($Scope -in @('machine', 'user')) { $attempts += $Scope }
+    $attempts += 'default'
+
+    $lastCode = -1
+    $lastMsg = ''
+    for ($round = 1; $round -le 2; $round++) {
+        foreach ($mode in $attempts) {
+            try {
+                $wArgs = @('install', '--id', $PackageId, '--exact', '--source', 'winget', '--silent', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
+                if ($mode -ne 'default') { $wArgs += @('--scope', $mode) }
+                $rawOut = @(& $winget @wArgs 2>&1)
+                $lastCode = $LASTEXITCODE
+                $lastMsg = Format-WingetSnippet $rawOut
+                if ($lastCode -eq 0) {
+                    Write-OsintLog -Level OK -Component 'winget' -Message ("Installed {0} ({1}) [{2}, user={3}]." -f $DisplayName, $PackageId, $mode, $env:USERNAME)
+                    return $true
+                }
+                if ($lastCode -eq -1978335189) {
+                    Write-OsintLog -Level INFO -Component 'winget' -Message ("{0} ({1}) already installed / no applicable update." -f $DisplayName, $PackageId)
+                    return $true
+                }
+            } catch {
+                $lastCode = -1
+                $lastMsg = Format-WingetSnippet $_.Exception.Message
             }
         }
-        & $winget install --id $PackageId --exact --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-Null
-        if ($LASTEXITCODE -eq 0) {
-            Write-OsintLog -Level OK -Component 'winget' -Message ("Installed {0} ({1}) [default]." -f $DisplayName, $PackageId)
-            return $true
+        if ($round -eq 1) {
+            Write-OsintLog -Level INFO -Component 'winget' -Message ("Retrying {0} ({1}) in 5s (exit={2}: {3})" -f $DisplayName, $PackageId, $lastCode, $lastMsg)
+            if ($lastCode -eq -1978335217) {
+                & $winget source update --name winget --disable-interactivity 2>&1 | Out-Null
+            }
+            Start-Sleep -Seconds 5
         }
-        Write-OsintLog -Level WARN -Component 'winget' -Message ("winget install failed for {0} ({1}), exit code {2}." -f $DisplayName, $PackageId, $LASTEXITCODE)
-        return $false
-    } catch {
-        Write-OsintLog -Level WARN -Component 'winget' -Message ("Error installing {0}: {1}" -f $DisplayName, $_.Exception.Message)
-        return $false
     }
+    Write-OsintLog -Level WARN -Component 'winget' -Message ("winget install failed for {0} ({1}, user={2}, exit={3}): {4}" -f $DisplayName, $PackageId, $env:USERNAME, $lastCode, $lastMsg)
+    return $false
 }
 
 function Test-IsAdmin {

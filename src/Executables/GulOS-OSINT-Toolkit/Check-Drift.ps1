@@ -3,7 +3,9 @@
 
 param(
     [switch]$CheckOnly,
-    [switch]$Quiet
+    [switch]$Reapply,
+    [switch]$Quiet,
+    [switch]$NoPrompt
 )
 
 $ErrorActionPreference = 'Continue'
@@ -77,8 +79,14 @@ if (-not $Quiet) {
 if ($CheckOnly) { exit 0 }
 
 if ($totalDrift -gt 0) {
-    $ans = Read-Host "`nPress [R] to re-apply drifted OPSEC settings, or Enter to cancel"
-    if ($ans.Trim().ToUpperInvariant() -eq 'R') {
+    $doReapply = $false
+    if ($Reapply) {
+        $doReapply = $true
+    } elseif (-not $NoPrompt) {
+        $ans = Read-Host "`nPress [R] to re-apply drifted OPSEC settings, or Enter to cancel"
+        $doReapply = ($ans.Trim().ToUpperInvariant() -eq 'R')
+    }
+    if ($doReapply) {
         $id = [Security.Principal.WindowsIdentity]::GetCurrent()
         $pr = New-Object Security.Principal.WindowsPrincipal($id)
         if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -97,5 +105,5 @@ if ($totalDrift -gt 0) {
     }
 }
 
-if (-not $Quiet) { Read-Host 'Press Enter to continue' | Out-Null }
+if (-not $Quiet -and -not $NoPrompt) { Read-Host 'Press Enter to continue' | Out-Null }
 exit 0

@@ -17,7 +17,7 @@
 - **Sécurité Windows intacte** : Defender, Pare-feu, SmartScreen, UAC, VBS/HVCI et mises à jour de sécurité actifs.
 - **Anti-fuites par défaut** : télémétrie, CEIP, pubs, Copilot, Recall, Widgets, LLMNR, WPAD et Wi-Fi Sense coupés.
 - **Durcissement réseau opt-in** : profil Public, bascules NetBIOS/mDNS/IPv6, randomisation MAC Wi-Fi, DoH (interfaces physiques DHCP uniquement — VPN/WSL/DNS statiques intacts).
-- **Suite OSINT opt-in (`winget`)** : Mullvad Browser, Tor Browser, LibreWolf, Firefox (installés avant le retrait d'Edge), WireGuard, Mullvad VPN, Wireshark, Nmap, KeePassXC, ExifTool, Obsidian, 7-Zip, Greenshot, Python 3.12 + Git, yt-dlp + FFmpeg.
+- **Suite OSINT opt-in (`winget`)** : Mullvad Browser, Tor Browser, LibreWolf, Firefox (installés avant le retrait d'Edge), WireGuard, Mullvad VPN, Wireshark, Nmap, KeePassXC, ExifTool, Obsidian, 7-Zip, CROW (GuloLab), Python 3.12 + Git, yt-dlp + FFmpeg.
 - **`GulOS OSINT Toolkit` supercomplet** (GUI WinForms 3 colonnes bilingue FR/EN + CLI, `theme.json` plug-and-play) :
   - **MAC Spoofing réversible** (LAA unicast valides + restauration MAC d'origine)
   - **Kill-Switch Pare-feu VPN réversible** (règles `GulOS-OSINT-KS-*`)

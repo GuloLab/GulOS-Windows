@@ -100,7 +100,12 @@ try {
         & $sz t -pmalte $apbx | Out-Null
         Assert-True ($LASTEXITCODE -eq 0) ("7z integrity OK for {0}" -f $lang)
         $list = (& $sz l -pmalte $apbx) -join "`n"
-        foreach ($mh in @('playbook.conf', 'playbook.png', 'Configuration\main.yml', 'Configuration\custom.yml', 'Executables\GulOS-OSINT-Assets\icon.ico', 'Executables\GulOS-OSINT-Assets\wallpaper.png', 'Executables\GulOS-OSINT-Assets\wallpaper-2560x1440.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-3840x2160.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-3440x1440.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-5120x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen.png', 'Executables\GulOS-OSINT-Assets\lockscreen-2560x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-3840x2160.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-3440x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-5120x1440.jpg', 'Executables\GulOS-OSINT-Assets\theme.json', 'Executables\GulOS-OSINT-Assets\lang.txt', 'Executables\scripts\07-apply-branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Check-Drift.ps1', 'Executables\GulOS-OSINT-Toolkit\Manage-Apps.ps1', 'Executables\GulOS-OSINT-Toolkit\GulOS-OSINT-GUI.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-MacSpoof.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-KillSwitch.ps1')) {
+        foreach ($mh in @('playbook.conf', 'playbook.png', 'Configuration\main.yml', 'Configuration\custom.yml', 'Executables\GulOS-OSINT-Assets\icon.ico', 'Executables\GulOS-OSINT-Assets\wallpaper.png', 'Executables\GulOS-OSINT-Assets\wallpaper-2560x1440.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-3840x2160.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-3440x1440.jpg', 'Executables\GulOS-OSINT-Assets\wallpaper-5120x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen.png', 'Executables\GulOS-OSINT-Assets\lockscreen-2560x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-3840x2160.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-3440x1440.jpg', 'Executables\GulOS-OSINT-Assets\lockscreen-5120x1440.jpg', 'Executables\GulOS-OSINT-Assets\theme.json', 'Executables\GulOS-OSINT-Assets\lang.txt', 'Executables\scripts\07-apply-branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Check-Drift.ps1', 'Executables\GulOS-OSINT-Toolkit\Manage-Apps.ps1',             'Executables\GulOS-OSINT-Toolkit\GulOS-OSINT-GUI.ps1',
+            'Executables\GulOS-OSINT-Toolkit\Toolkit-Dialogs.ps1',
+            'Executables\GulOS-OSINT-Toolkit\Launch-OSINT-Toolkit.vbs',
+            'Executables\GulOS-OSINT-Toolkit\docs\help-fr.html',
+            'Executables\GulOS-OSINT-Toolkit\docs\help-en.html',
+            'Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-MacSpoof.ps1', 'Executables\GulOS-OSINT-Toolkit\Toggle-KillSwitch.ps1')) {
             Assert-True ($list -match [regex]::Escape($mh)) ("{0} contains {1}" -f $lang, $mh)
         }
         Assert-True ($list -notmatch 'playbook\.conf\.template') ("{0} excludes template" -f $lang)
@@ -145,6 +150,8 @@ try {
     Assert-True ($pfTxt -match 'ConvertTo-Json -InputObject @\(\$np\)') '00-preflight-backup.ps1 uses ConvertTo-Json -InputObject for netprofiles.json'
     $piTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\07-postinstall.ps1') -Raw -Encoding ASCII
     Assert-True ($piTxt -match 'UTF8Encoding') '07-postinstall.ps1 writes install-report.txt as UTF-8'
+    Assert-True ($piTxt -match 'wscript\.exe' -and $piTxt -match 'Launch-OSINT-Toolkit\.vbs') '07-postinstall.ps1 creates silent NoConsole VBS shortcut'
+    Assert-True ($piTxt -match 'WScript\.Shell' -and $piTxt -match 'CreateShortcut' -and $piTxt -match 'CommonDesktopDirectory') '07-postinstall.ps1 creates Desktop shortcut'
 
     # Multi-resolution wallpapers & auto-selection checks
     Add-Type -AssemblyName System.Drawing
@@ -190,6 +197,35 @@ try {
     }
     & (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Manage-Apps.ps1') -ListOnly | Out-Null
     Assert-True ($LASTEXITCODE -eq 0) 'Manage-Apps.ps1 -ListOnly exits 0'
+    foreach ($tok in @('GuloLab/CROW', 'SHA256SUMS.txt', 'Get-FileHash', '/VERYSILENT')) {
+        Assert-True ($toolsTxt -match [regex]::Escape($tok)) ("04-install-tools.ps1 includes '{0}'" -f $tok)
+    }
+    $commonSrc = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\common.ps1') -Raw -Encoding ASCII
+    Assert-True ($commonSrc -match "'--source', 'winget'") 'common.ps1 pins winget installs to --source winget'
+    foreach ($ymlRel in @('src\Configuration\tweaks\04-browsers-compartment\browsers.yml', 'src\Configuration\tweaks\05-osint-suite\main.yml')) {
+        $yt = Get-Content -LiteralPath (Join-Path $repoRoot $ymlRel) -Raw -Encoding UTF8
+        Assert-True ($yt -match 'runas:\s*currentUserElevated') ("{0} runs software installers with currentUserElevated" -f $ymlRel)
+    }
+
+    # Live-VM regression checks: user env repair, DoH DNS verification/rollback, spinner stripping, execution order
+    Assert-True ($commonSrc -match 'function Repair-CurrentUserEnvironment') 'common.ps1 defines Repair-CurrentUserEnvironment'
+    Assert-True ($toolsTxt -match 'Repair-CurrentUserEnvironment') '04-install-tools.ps1 calls Repair-CurrentUserEnvironment'
+    $netSrc = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\03-network-opsec.ps1') -Raw -Encoding ASCII
+    Assert-True ($netSrc -match 'Resolve-DnsName' -and $netSrc -match '-ResetServerAddresses') '03-network-opsec.ps1 verifies DNS and rolls back with -ResetServerAddresses'
+    $ct2 = $null; $cp2 = $null
+    $cAst = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $repoRoot 'src\Executables\scripts\common.ps1'), [ref]$ct2, [ref]$cp2)
+    $fmtFn = $cAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Format-WingetSnippet' }, $true)
+    Assert-True ($null -ne $fmtFn) 'Format-WingetSnippet found in common.ps1'
+    if ($null -ne $fmtFn) {
+        Invoke-Expression $fmtFn.Extent.Text
+        $snippet = Format-WingetSnippet -Lines @('-', '\', '|', '/', 'Failed when opening source(s)')
+        Assert-True ($snippet -eq 'Failed when opening source(s)') ("Format-WingetSnippet strips spinner noise (got '{0}')" -f $snippet)
+    }
+    $mainYml = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Configuration\main.yml') -Raw -Encoding UTF8
+    $idxBrowsers = $mainYml.IndexOf('tweaks\04-browsers-compartment\main.yml')
+    $idxTools = $mainYml.IndexOf('tweaks\05-osint-suite\main.yml')
+    $idxNet = $mainYml.IndexOf('tweaks\03-network-opsec\main.yml')
+    Assert-True ($idxBrowsers -ge 0 -and $idxTools -gt $idxBrowsers -and $idxNet -gt $idxTools) 'main.yml runs browsers and OSINT suite before network hardening'
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) { Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }

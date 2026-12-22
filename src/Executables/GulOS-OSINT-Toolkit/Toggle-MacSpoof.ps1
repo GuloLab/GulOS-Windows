@@ -2,6 +2,14 @@
 # Generates valid Unicast Locally Administered Addresses (LAA): second hex nibble in [2, 6, A, E].
 # Warning: may disconnect 802.1X or MAC-filtered networks; restore original anytime.
 
+param(
+    [ValidateSet('', 'ListAdapters', 'Random', 'Vendor', 'Custom', 'Restore')][string]$Action = '',
+    [string]$AdapterName = '',
+    [ValidateSet('a', 'b', 'c', 'd')][string]$VendorCode = 'a',
+    [string]$CustomMac = '',
+    [switch]$NoPrompt
+)
+
 $ErrorActionPreference = 'Continue'
 $baselineMacFile = 'C:\ProgramData\GulOS-OSINT\Backups\baseline\mac.json'
 $classRoot = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}'
@@ -43,9 +51,9 @@ function Test-ValidMacFormat([string]$Mac) {
 
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $p = New-Object Security.Principal.WindowsPrincipal($id)
-if (-not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Host 'Administrator privileges required.' -ForegroundColor Red
-    Read-Host 'Press Enter to continue' | Out-Null
+if ($Action -ne 'ListAdapters' -and -not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Output 'Administrator privileges required.'
+    if (-not $NoPrompt) { Read-Host 'Press Enter to continue' | Out-Null }
     exit 1
 }
 
@@ -71,9 +79,56 @@ if (Test-Path -LiteralPath $baselineMacFile) {
 }
 
 $phys = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue)
+if ($Action -eq 'ListAdapters') {
+    $rows = @()
+    foreach ($ad in $phys) {
+        $orig = if ($baselineMacs.ContainsKey($ad.InterfaceGuid)) { [string]$baselineMacs[$ad.InterfaceGuid].OriginalMacAddress } else { 'unknown' }
+        $rows += [PSCustomObject]@{ Name = [string]$ad.Name; Status = [string]$ad.Status; Current = [string]$ad.MacAddress; Origin = $orig }
+    }
+    ConvertTo-Json -InputObject @($rows) -Compress
+    exit 0
+}
 if ($phys.Count -eq 0) {
-    Write-Host 'No physical network adapters detected.' -ForegroundColor Yellow
-    Read-Host 'Press Enter to continue' | Out-Null
+    Write-Output 'No physical network adapters detected.'
+    if (-not $NoPrompt) { Read-Host 'Press Enter to continue' | Out-Null }
+    exit 0
+}
+if (-not [string]::IsNullOrWhiteSpace($Action)) {
+    $target = if (-not [string]::IsNullOrWhiteSpace($AdapterName)) {
+        $phys | Where-Object { $_.Name -eq $AdapterName } | Select-Object -First 1
+    } else {
+        $phys | Select-Object -First 1
+    }
+    if ($null -eq $target) { Write-Output ("Adapter not found: {0}" -f $AdapterName); exit 1 }
+    $regKey = Get-AdapterRegKey -InterfaceGuid $target.InterfaceGuid
+    if ($null -eq $regKey) { Write-Output 'Driver registry key not found for this adapter.'; exit 1 }
+    $newMac = $null
+    $restore = $false
+    switch ($Action) {
+        'Random' { $newMac = New-ValidLaaMacAddress }
+        'Vendor' {
+            $oui = switch ($VendorCode) { 'a' { '001B21' } 'b' { '00E04C' } 'c' { '14FEB5' } 'd' { '28D244' } default { '' } }
+            $newMac = New-ValidLaaMacAddress -OuiPrefix $oui
+        }
+        'Custom' {
+            $newMac = Test-ValidMacFormat -Mac $CustomMac
+            if ($null -eq $newMac) { Write-Output 'Invalid unicast MAC address (12 hex chars required).'; exit 1 }
+        }
+        'Restore' { $restore = $true }
+    }
+    if ($restore) {
+        Remove-ItemProperty -LiteralPath $regKey.PSPath -Name 'NetworkAddress' -ErrorAction SilentlyContinue
+        Write-Output ("Removed NetworkAddress override on {0}. Cycling adapter..." -f $target.Name)
+    } else {
+        New-ItemProperty -LiteralPath $regKey.PSPath -Name 'NetworkAddress' -PropertyType String -Value $newMac -Force | Out-Null
+        Write-Output ("Set NetworkAddress={0} on {1}. Cycling adapter..." -f $newMac, $target.Name)
+    }
+    Restart-NetAdapter -Name $target.Name -Confirm:$false -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
+    $after = Get-NetAdapter -Name $target.Name -ErrorAction SilentlyContinue
+    if ($null -ne $after) {
+        Write-Output ("Current MAC after cycle: {0}" -f $after.MacAddress)
+    }
     exit 0
 }
 

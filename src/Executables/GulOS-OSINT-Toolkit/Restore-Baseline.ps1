@@ -1,6 +1,11 @@
 # GulOS OSINT Toolkit - Full Baseline Restore
 # Reads C:\ProgramData\GulOS-OSINT\Backups\baseline\ and safely reverts changes.
 
+param(
+    [ValidateSet('', 'All', 'KillSwitch', 'Mac', 'Timezone', 'Dns', 'NetProfiles', 'System', 'Appearance', 'SystemRestore')][string]$Action = '',
+    [switch]$NoPrompt
+)
+
 $ErrorActionPreference = 'Continue'
 $baselineDir = 'C:\ProgramData\GulOS-OSINT\Backups\baseline'
 $classRoot = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}'
@@ -8,8 +13,8 @@ $classRoot = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-b
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $p = New-Object Security.Principal.WindowsPrincipal($id)
 if (-not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Host 'Administrator privileges required.' -ForegroundColor Red
-    Read-Host 'Press Enter to continue' | Out-Null
+    Write-Output 'Administrator privileges required.'
+    if (-not $NoPrompt) { Read-Host 'Press Enter to continue' | Out-Null }
     exit 1
 }
 
@@ -209,6 +214,21 @@ function Restore-Appearance {
         }
     }
     Write-Host '  Restored appearance baseline.' -ForegroundColor Green
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Action)) {
+    switch ($Action) {
+        'All'           { Restore-KillSwitch; Restore-Mac; Restore-Timezone; Restore-NetProfiles; Restore-Dns; Restore-Services; Restore-Tasks; Restore-Registry; Restore-Appearance }
+        'KillSwitch'    { Restore-KillSwitch }
+        'Mac'           { Restore-Mac }
+        'Timezone'      { Restore-Timezone }
+        'Dns'           { Restore-Dns }
+        'NetProfiles'   { Restore-NetProfiles }
+        'System'        { Restore-Services; Restore-Tasks; Restore-Registry }
+        'Appearance'    { Restore-Appearance }
+        'SystemRestore' { Start-Process rstrui.exe; Write-Output 'Launched Windows System Restore (rstrui.exe).' }
+    }
+    exit 0
 }
 
 Write-Host ''

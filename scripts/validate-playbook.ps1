@@ -47,13 +47,18 @@ foreach ($pair in @(@{ L = 'en'; O = $enObj }, @{ L = 'fr'; O = $frObj })) {
     $tooLong = @()
     $rendered = $templateText
     foreach ($prop in $pair.O.PSObject.Properties) {
-        if ($prop.Name -like 'page_*_description' -and ([string]$prop.Value).Length -gt 85) {
-            $tooLong += ("{0}({1})" -f $prop.Name, ([string]$prop.Value).Length)
+        $valLen = ([string]$prop.Value).Length
+        if ($prop.Name -like 'page_*_description' -and $valLen -gt 78) {
+            $tooLong += ("{0}({1}>78)" -f $prop.Name, $valLen)
+        } elseif (($prop.Name -like 'page_*_topline' -or $prop.Name -like 'page_*_bottomline') -and $valLen -gt 64) {
+            $tooLong += ("{0}({1}>64)" -f $prop.Name, $valLen)
+        } elseif ($prop.Name -like 'opt_*' -and $valLen -gt 46) {
+            $tooLong += ("{0}({1}>46)" -f $prop.Name, $valLen)
         }
         $rendered = $rendered.Replace(("{{{{{0}}}}}" -f $prop.Name), [System.Security.SecurityElement]::Escape([string]$prop.Value))
     }
-    if ($tooLong.Count -gt 0) { Add-Err ("Description >85 chars in {0}.json: {1}" -f $pair.L, ($tooLong -join ', ')) }
-    else { Add-Ok ("FeaturePage descriptions <= 85 chars in '{0}'" -f $pair.L) }
+    if ($tooLong.Count -gt 0) { Add-Err ("UI text length exceeded in {0}.json: {1}" -f $pair.L, ($tooLong -join ', ')) }
+    else { Add-Ok ("UI text limits OK (desc<=78, line<=64, opt<=46) in '{0}'" -f $pair.L) }
     try {
         $xd = New-Object System.Xml.XmlDocument
         $xd.LoadXml($rendered)
@@ -74,6 +79,77 @@ if ($null -ne $lastXml) {
         }
     }
     if ($rErr -eq 0) { Add-Ok ("All RadioPage DefaultOption valid ({0} pages)" -f $rPages.Count) }
+
+    # AME Wizard 0.8.4 FeaturePages layout & naming rules
+    $ameErr = 0
+    $pbName = [string]$lastXml.Playbook.Name
+    if ($pbName -match '[\\/:*?"<>|]') {
+        Add-Err ("Playbook Name contains invalid filename character: '{0}'" -f $pbName)
+        $ameErr++
+    }
+    # AME Wizard 0.8.4 Playbook.Validate pixel-width limits (Segoe UI)
+    Add-Type -AssemblyName PresentationCore
+    $pbTypeface = New-Object System.Windows.Media.Typeface('Segoe UI')
+    $pbNameFt = New-Object System.Windows.Media.FormattedText(
+        $pbName,
+        [System.Globalization.CultureInfo]::CurrentCulture,
+        [System.Windows.FlowDirection]::LeftToRight,
+        $pbTypeface,
+        14.5,
+        [System.Windows.Media.Brushes]::Black,
+        1.0
+    )
+    if ($pbNameFt.Width -gt 97.0) {
+        Add-Err ("AME 0.8.4 rule: Playbook Name '{0}' width {1:F2}px exceeds 97.0px at Segoe UI 14.5" -f $pbName, $pbNameFt.Width)
+        $ameErr++
+    }
+    $pbUser = [string]$lastXml.Playbook.Username
+    $pbUserFt = New-Object System.Windows.Media.FormattedText(
+        $pbUser,
+        [System.Globalization.CultureInfo]::CurrentCulture,
+        [System.Windows.FlowDirection]::LeftToRight,
+        $pbTypeface,
+        13.0,
+        [System.Windows.Media.Brushes]::Black,
+        1.0
+    )
+    if ($pbUserFt.Width -gt 100.0) {
+        Add-Err ("AME 0.8.4 rule: Playbook Username '{0}' width {1:F2}px exceeds 100.0px at Segoe UI 13.0" -f $pbUser, $pbUserFt.Width)
+        $ameErr++
+    }
+    $fpNodes = $lastXml.SelectNodes('//FeaturePages/*')
+    $pageIdx = 0
+    foreach ($fp in $fpNodes) {
+        $pageIdx++
+        if ($fp.LocalName -notin @('RadioPage', 'CheckboxPage', 'RadioImagePage')) {
+            Add-Err ("FeaturePage #{0} uses unsupported tag <{1}>" -f $pageIdx, $fp.LocalName)
+            $ameErr++
+            continue
+        }
+        $hasTop = ($null -ne $fp.SelectSingleNode('TopLine'))
+        $hasBot = ($null -ne $fp.SelectSingleNode('BottomLine'))
+        $optNodes = @($fp.SelectNodes('Options/*'))
+        $optNames = @($fp.SelectNodes('Options/*/Name') | ForEach-Object { $_.InnerText })
+        if ($fp.LocalName -eq 'RadioImagePage') {
+            $maxOpts = 4
+        } elseif ($hasTop -and $hasBot) {
+            $maxOpts = 2
+        } elseif ($hasTop -or $hasBot) {
+            $maxOpts = 3
+        } else {
+            $maxOpts = 4
+        }
+        if ($optNodes.Count -gt $maxOpts) {
+            Add-Err ("AME 0.8.4 rule: Page #{0} ({1}, top={2}, bot={3}) has {4} options (max {5})" -f $pageIdx, $fp.LocalName, $hasTop, $hasBot, $optNodes.Count, $maxOpts)
+            $ameErr++
+        }
+        $dups = @($optNames | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Name })
+        if ($dups.Count -gt 0) {
+            Add-Err ("AME 0.8.4 rule: Page #{0} ({1}) has duplicate option(s): {2}" -f $pageIdx, $fp.LocalName, ($dups -join ', '))
+            $ameErr++
+        }
+    }
+    if ($ameErr -eq 0) { Add-Ok ("AME Wizard 0.8.4 FeaturePages layout rules verified ({0} pages)" -f $fpNodes.Count) }
 }
 
 $tkEn = Get-Content -LiteralPath (Join-Path $execDir 'GulOS-OSINT-Toolkit\strings-en.json') -Raw -Encoding UTF8 | ConvertFrom-Json

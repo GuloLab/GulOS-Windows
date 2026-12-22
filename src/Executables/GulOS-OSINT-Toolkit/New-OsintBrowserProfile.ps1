@@ -1,6 +1,15 @@
 # GulOS OSINT Toolkit - Isolated & Ephemeral Browser Profile Launcher
 # Injects opt-in hardened user.js for Gecko profiles and safely waits before wiping ephemeral profiles.
 
+param(
+    [switch]$ListBrowsers,
+    [string]$Browser = '',
+    [string]$ProfileName = '',
+    [switch]$Ephemeral,
+    [switch]$NoHardening,
+    [switch]$NoPrompt
+)
+
 $ErrorActionPreference = 'Continue'
 $profilesRoot = 'C:\OSINT-Cases\_profiles'
 
@@ -45,6 +54,42 @@ foreach ($b in $browserCandidates) {
             break
         }
     }
+}
+
+if ($ListBrowsers) {
+    $names = @($found | ForEach-Object { [string]$_.Name })
+    ConvertTo-Json -InputObject @($names) -Compress
+    exit 0
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Browser)) {
+    $brSel = $found | Where-Object { $_.Name -eq $Browser } | Select-Object -First 1
+    if ($null -eq $brSel) { Write-Output ("Browser not found: {0}" -f $Browser); exit 1 }
+    if ($brSel.Kind -eq 'tor') {
+        Start-Process -FilePath $brSel.Exe
+        Write-Output 'Launched Tor Browser (native isolation).'
+        exit 0
+    }
+    $applyJs = ($brSel.Kind -eq 'gecko' -and -not $NoHardening)
+    if ($Ephemeral) {
+        $tmpProf = Join-Path ([System.IO.Path]::GetTempPath()) ("GulOS-OSINT-eph-{0}" -f [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $tmpProf -Force | Out-Null
+        if ($applyJs) { Write-HardenedGeckoUserJs -ProfileDir $tmpProf -BrowserName $brSel.Name }
+        $argsList = if ($brSel.Kind -eq 'gecko') { @('-no-remote', '-profile', "`"$tmpProf`"") } else { @("--user-data-dir=`"$tmpProf`"", '--no-first-run', '--incognito') }
+        Start-Process -FilePath $brSel.Exe -ArgumentList $argsList
+        Write-Output ("Launched ephemeral {0} profile: {1}" -f $brSel.Name, $tmpProf)
+        Write-Output 'Note: close browser completely then use Clean Local Traces to remove temp folder.'
+    } else {
+        $case = $ProfileName.Trim() -replace '[^a-zA-Z0-9_\-]', '-'
+        if ([string]::IsNullOrWhiteSpace($case)) { $case = 'default-case' }
+        $pDir = Join-Path $profilesRoot $case
+        New-Item -ItemType Directory -Path $pDir -Force | Out-Null
+        if ($applyJs) { Write-HardenedGeckoUserJs -ProfileDir $pDir -BrowserName $brSel.Name }
+        $argsList = if ($brSel.Kind -eq 'gecko') { @('-no-remote', '-profile', "`"$pDir`"") } else { @("--user-data-dir=`"$pDir`"", '--no-first-run') }
+        Start-Process -FilePath $brSel.Exe -ArgumentList $argsList
+        Write-Output ("Launched isolated {0} profile: {1}" -f $brSel.Name, $pDir)
+    }
+    exit 0
 }
 
 if ($found.Count -eq 0) {

@@ -1,21 +1,21 @@
 ---
-title: OSINT Tool Suite (winget)
-description: Installs lawful, open-source/official OSINT, VPN, metadata and evidence tools via winget.
+title: OSINT Tool Suite (winget + GitHub)
+description: Installs lawful, open-source/official OSINT, VPN, metadata and evidence tools.
 actions:
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package WireGuard',   exeDir: true, wait: true, option: 'tool-wireguard'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package MullvadVPN',  exeDir: true, wait: true, option: 'tool-mullvadvpn'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package ProtonVPN',   exeDir: true, wait: true, option: 'tool-protonvpn'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package VeraCrypt',   exeDir: true, wait: true, option: 'tool-veracrypt'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Gpg4win',     exeDir: true, wait: true, option: 'tool-gpg4win'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Wireshark',   exeDir: true, wait: true, option: 'tool-wireshark'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Nmap',        exeDir: true, wait: true, option: 'tool-nmap'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package KeePassXC',   exeDir: true, wait: true, option: 'tool-keepassxc'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package ExifTool',    exeDir: true, wait: true, option: 'tool-exiftool'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Obsidian',    exeDir: true, wait: true, option: 'tool-obsidian'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package SevenZip',    exeDir: true, wait: true, option: 'tool-7zip'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Greenshot',   exeDir: true, wait: true, option: 'tool-greenshot'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package PythonGit',   exeDir: true, wait: true, option: 'tool-python-git'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package YtDlpFfmpeg', exeDir: true, wait: true, option: 'tool-ytdlp-ffmpeg'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package JqRipgrep',   exeDir: true, wait: true, option: 'tool-jq-ripgrep'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package HxD',         exeDir: true, wait: true, option: 'tool-hxd'}
-  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package WinMerge',    exeDir: true, wait: true, option: 'tool-winmerge'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package WireGuard',   exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-wireguard'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package MullvadVPN',  exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-mullvadvpn'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package ProtonVPN',   exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-protonvpn'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package VeraCrypt',   exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-veracrypt'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Gpg4win',     exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-gpg4win'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Wireshark',   exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-wireshark'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Nmap',        exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-nmap'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package KeePassXC',   exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-keepassxc'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package ExifTool',    exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-exiftool'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package Obsidian',    exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-obsidian'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package SevenZip',    exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-7zip'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package CROW',        exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-crow'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package PythonGit',   exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-python-git'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package YtDlpFfmpeg', exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-ytdlp-ffmpeg'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package JqRipgrep',   exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-jq-ripgrep'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package HxD',         exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-hxd'}
+  - !powerShell: {command: '& ".\scripts\04-install-tools.ps1" -Package WinMerge',    exeDir: true, wait: true, runas: currentUserElevated, option: 'tool-winmerge'}

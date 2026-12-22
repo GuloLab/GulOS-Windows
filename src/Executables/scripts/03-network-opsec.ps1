@@ -81,6 +81,22 @@ if ($Mode -eq 'WifiMacRandom') {
 }
 
 if ($Mode -eq 'DoH') {
+    function Test-DnsResolutionHealthy {
+        param([int]$WaitSeconds = 0)
+        if ($WaitSeconds -gt 0) {
+            Clear-DnsClientCache -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds $WaitSeconds
+        }
+        foreach ($hostName in @('github.com', 'one.one.one.one')) {
+            try {
+                $res = @(Resolve-DnsName -Name $hostName -Type A -ErrorAction Stop |
+                    Where-Object { $_.Type -eq 'A' -and -not [string]::IsNullOrWhiteSpace($_.IPAddress) })
+                if ($res.Count -gt 0) { return $true }
+            } catch { }
+        }
+        return $false
+    }
+
     $providers = @{
         'Mullvad'    = @{ V4 = @('194.242.2.4', '194.242.2.2'); V6 = @('2a07:e340::4', '2a07:e340::2'); Template = 'https://base.dns.mullvad.net/dns-query' }
         'Quad9'      = @{ V4 = @('9.9.9.9', '149.112.112.112'); V6 = @('2620:fe::fe', '2620:fe::9'); Template = 'https://dns.quad9.net/dns-query' }
@@ -92,6 +108,7 @@ if ($Mode -eq 'DoH') {
         Write-OsintLog -Level WARN -Component 'doh' -Message 'No eligible active physical DHCP adapters found.'
         exit 0
     }
+    $dnsWasHealthy = Test-DnsResolutionHealthy -WaitSeconds 0
     if ($null -ne (Get-Command -Name 'Add-DnsClientDohServerAddress' -ErrorAction SilentlyContinue)) {
         foreach ($addr in ($cfg.V4 + $cfg.V6)) {
             $existing = Get-DnsClientDohServerAddress -ServerAddress $addr -ErrorAction SilentlyContinue
@@ -113,6 +130,15 @@ if ($Mode -eq 'DoH') {
                 Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses ($cfg.V4 + $cfg.V6) -ErrorAction SilentlyContinue
                 Write-OsintLog -Level OK -Component 'doh' -Message ("Applied IPv6 DoH ({0}) to: {1}" -f $Provider, $adapter.Name)
             }
+        }
+        if ($dnsWasHealthy) {
+            if (-not (Test-DnsResolutionHealthy -WaitSeconds 2)) {
+                Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ResetServerAddresses -ErrorAction SilentlyContinue
+                Clear-DnsClientCache -ErrorAction SilentlyContinue
+                Write-OsintLog -Level WARN -Component 'doh' -Message ("DNS verification failed after applying {0} on {1}; rolled back to DHCP DNS to preserve connectivity." -f $Provider, $adapter.Name)
+            }
+        } else {
+            Write-OsintLog -Level INFO -Component 'doh' -Message ("System appears offline before DoH change; skipping live DNS verification for {0}." -f $adapter.Name)
         }
     }
 }

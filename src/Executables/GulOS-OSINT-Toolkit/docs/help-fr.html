@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GulOS OSINT — Guide &amp; Tutoriel (FR)</title>
+<style>
+  :root {
+    --bg: #071118;
+    --panel: #0D2536;
+    --card: #0B1E2C;
+    --card-hover: #143349;
+    --border: #1A3A50;
+    --slate: #1B3F59;
+    --accent: #18E8F5;
+    --accent2: #6FF7FF;
+    --text: #F8FAFC;
+    --muted: #91F2F9;
+    --ok: #22C55E;
+    --warn: #F59E0B;
+    --bad: #EF4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; line-height: 1.55; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background: #102B3F; color: var(--accent2); padding: 2px 6px; border-radius: 5px; font-family: Consolas, "Cascadia Code", monospace; font-size: 0.9em; }
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+  .sidebar { background: var(--panel); border-right: 1px solid var(--border); padding: 22px 18px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .brand-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(24,232,245,.55); flex-shrink: 0; }
+  .brand h1 { font-size: 16px; margin: 0; letter-spacing: 0.2px; }
+  .brand small { display: block; color: var(--muted); font-size: 11px; }
+  .lang-switch { display: inline-block; margin: 6px 0 18px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--slate); color: var(--text); font-size: 12px; font-weight: 600; }
+  .lang-switch:hover { border-color: var(--accent2); text-decoration: none; }
+  .toc-label { font-size: 10.5px; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; font-weight: 700; }
+  .toc a { display: block; padding: 7px 10px; border-radius: 6px; color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  .toc a:hover { background: #143349; color: var(--accent2); text-decoration: none; }
+  .main { padding: 32px 40px 64px; max-width: 1080px; }
+  .hero { background: linear-gradient(135deg, #0D2536 0%, #0A1B27 100%); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 12px; padding: 26px 28px; margin-bottom: 26px; }
+  .hero h2 { margin: 0 0 6px; font-size: 26px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .opsec-note { margin-top: 14px; padding: 10px 14px; border-left: 3px solid var(--warn); background: rgba(245,158,11,.08); border-radius: 0 8px 8px 0; font-size: 12.5px; color: #FDE68A; }
+  .section { margin-bottom: 34px; }
+  .section h3 { font-size: 20px; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .check-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .check-box h4 { margin: 0 0 10px; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px; }
+  .check-item { display: flex; align-items: flex-start; gap: 8px; margin: 7px 0; font-size: 13px; cursor: pointer; }
+  .check-item input { accent-color: var(--accent); margin-top: 3px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+  .step { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .step-num { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%; background: var(--accent); color: var(--bg); font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+  .step strong { display: block; font-size: 13.5px; margin-bottom: 4px; }
+  .step p { margin: 0; font-size: 12.2px; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .search { flex: 1; min-width: 220px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 9px 14px; font-size: 13.5px; outline: none; }
+  .search:focus { border-color: var(--accent); }
+  .pill-btn { background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 18px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .pill-btn.active, .pill-btn:hover { background: var(--slate); border-color: var(--accent); color: var(--accent2); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .tool-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .tool-card:hover { background: var(--card-hover); border-color: var(--accent); }
+  .tool-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .tool-title { font-weight: 700; font-size: 14.5px; }
+  .badge { font-size: 10.5px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--accent2); color: var(--accent2); background: #123146; white-space: nowrap; font-weight: 600; }
+  .badge.ok { border-color: var(--ok); color: #86EFAC; }
+  .badge.warn { border-color: var(--warn); color: #FDE68A; }
+  .badge.bad { border-color: var(--bad); color: #FCA5A5; }
+  .tool-desc { margin: 0; font-size: 12.8px; color: var(--text); }
+  .tool-meta { font-size: 11.8px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 8px; margin-top: auto; }
+  .trouble { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; }
+  .trouble h4 { margin: 0 0 6px; font-size: 14px; color: var(--accent2); }
+  .trouble p { margin: 0; font-size: 13px; }
+  .hidden { display: none !important; }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .main { padding: 22px 18px 48px; }
+  }
+  @media print {
+    .sidebar, .toolbar { display: none; }
+    .layout { display: block; }
+    body { background: #fff; color: #111; }
+    .tool-card, .check-box, .step, .trouble, .hero { border: 1px solid #ccc; background: #fff; color: #111; break-inside: avoid; }
+    .tool-meta, .hero p, .step p { color: #333; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>GulOS OSINT</h1>
+        <small>Guide hors-ligne · v0.2.0</small>
+      </div>
+    </div>
+    <a class="lang-switch" href="help-en.html">English version (EN)</a>
+    <div class="toc-label">Navigation</div>
+    <nav class="toc">
+      <a href="#quickstart">1. Démarrage rapide (3 min)</a>
+      <a href="#workflow">2. Workflow d'une enquête</a>
+      <a href="#tools">3. Fiches des 17 outils</a>
+      <a href="#troubleshooting">4. Dépannage &amp; Restauration</a>
+    </nav>
+    <div class="toc-label">Chemins utiles</div>
+    <p style="font-size:12px;color:var(--muted);margin:6px 0;">
+      Raccourcis :<br><code>Bureau &amp; Menu Démarrer : GulOS OSINT Toolkit</code><br><br>
+      Dossiers d'enquête :<br><code>C:\OSINT-Cases</code><br><br>
+      Logs &amp; sauvegardes :<br><code>C:\ProgramData\GulOS-OSINT</code><br><br>
+      Outils Python :<br><code>C:\OSINT-Tools</code>
+    </p>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <h2>Guide &amp; Tutoriel — Boîte à outils GulOS OSINT</h2>
+      <p>Interface WPF <strong>NoConsole</strong> (zéro fenêtre CMD/PowerShell), modales graphiques claires avec <em>Copier le journal</em>, bouton <em>Relancer en Admin</em> et documentation 100 % hors-ligne.</p>
+      <div class="opsec-note">
+        <strong>Note OPSEC honnête :</strong> GulOS OSINT durcit un poste Windows 11 pour la veille et l'OSINT légal. Pour une exposition élevée, privilégiez une VM jetable, Whonix ou Tails.
+      </div>
+    </header>
+
+    <section id="quickstart" class="section">
+      <h3>1. Démarrage rapide (3 minutes)</h3>
+      <div class="checklist">
+        <div class="check-box">
+          <h4>Avant la session</h4>
+          <label class="check-item"><input type="checkbox" data-k="osint-pre-1"> Vérifier que <strong>Defender</strong> affiche <em>Protégé</em>.</label>
+          <label class="check-item"><input type="checkbox" data-k="osint-pre-2"> Connecter le <strong>VPN</strong> puis vérifier la pilule <em>VPN : Actif</em>.</label>
+          <label class="check-item"><input type="checkbox" data-k="osint-pre-3"> Lancer <strong>Vérifier mon poste (hors-ligne)</strong>.</label>
+        </div>
+        <div class="check-box">
+          <h4>Pendant l'enquête</h4>
+          <label class="check-item"><input type="checkbox" data-k="osint-dur-1"> Créer un dossier dans <strong>Dossiers d'enquête (SHA-256)</strong>.</label>
+          <label class="check-item"><input type="checkbox" data-k="osint-dur-2"> Utiliser <strong>Lancer un navigateur isolé</strong> (zéro cookies).</label>
+          <label class="check-item"><input type="checkbox" data-k="osint-dur-3"> Nettoyer les copies via <strong>Analyser / nettoyer métadonnées</strong>.</label>
+        </div>
+        <div class="check-box">
+          <h4>Après la session</h4>
+          <label class="check-item"><input type="checkbox" data-k="osint-post-1"> Sceller et vérifier les empreintes <strong>SHA-256</strong> du dossier.</label>
+          <label class="check-item"><input type="checkbox" data-k="osint-post-2"> Cliquer sur <strong>Effacer les traces locales</strong>.</label>
+          <label class="check-item"><input type="checkbox" data-k="osint-post-3"> Couper le <strong>Kill-Switch VPN</strong> si vous quittez le VPN.</label>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section">
+      <h3>2. Workflow type d'une enquête OSINT</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><strong>Contrôle initial</strong><p>Lancez <em>Vérifier mon poste</em> (hors-ligne) puis, si besoin, <em>Tester IP &amp; DNS en ligne</em>.</p></div>
+        <div class="step"><div class="step-num">2</div><strong>Durcissement</strong><p>Activez <em>Heure UTC</em>, <em>Kill-Switch VPN</em> et optionnellement une <em>MAC aléatoire</em>.</p></div>
+        <div class="step"><div class="step-num">3</div><strong>Espace scellé</strong><p>Créez un dossier horodaté dans <code>C:\OSINT-Cases</code> avec manifeste SHA-256.</p></div>
+        <div class="step"><div class="step-num">4</div><strong>Collecte isolée</strong><p>Travaillez dans un profil navigateur éphémère et capturez vos preuves (ex. CROW).</p></div>
+        <div class="step"><div class="step-num">5</div><strong>Clôture propre</strong><p>Vérifiez les métadonnées, scellez les hash SHA-256 et effacez les traces locales.</p></div>
+      </div>
+    </section>
+
+    <section id="tools" class="section">
+      <h3>3. Fiches complètes des 17 outils</h3>
+      <div class="toolbar">
+        <input id="searchBox" class="search" type="search" placeholder="Rechercher un outil (ex : DNS, MAC, SHA-256, CROW, Python)...">
+        <button class="pill-btn active" data-filter="all">Tous (17)</button>
+        <button class="pill-btn" data-filter="opsec">OPSEC &amp; Réseau</button>
+        <button class="pill-btn" data-filter="case">Enquête &amp; Données</button>
+        <button class="pill-btn" data-filter="sys">Système &amp; Logiciels</button>
+      </div>
+      <div id="toolsGrid" class="grid">
+        <article class="tool-card" data-cat="opsec">
+          <div class="tool-head"><div class="tool-title">Vérifier mon poste (hors-ligne)</div><span class="badge ok">Lecture seule</span></div>
+          <p class="tool-desc">Inspecte l'état VPN, DNS, pare-feu, fuseau horaire, VM et ports en écoute. Permet d'exporter le rapport JSON ou de comparer à <code>before.json</code>.</p>
+          <div class="tool-meta">Script : <code>Check-OpsecLeaks.ps1</code> · Risque : nul</div>
+        </article>
+        <article class="tool-card" data-cat="opsec">
+          <div class="tool-head"><div class="tool-title">Tester IP &amp; DNS en ligne</div><span class="badge warn">En ligne</span></div>
+          <p class="tool-desc">Action volontaire (opt-in) : vérifie votre IP publique visible et les serveurs DNS réellement utilisés.</p>
+          <div class="tool-meta">Script : <code>Check-OpsecLeaks.ps1 -OnlineCheck</code> · Émet une requête réseau</div>
+        </article>
+        <article class="tool-card" data-cat="opsec">
+          <div class="tool-head"><div class="tool-title">Changer l'adresse MAC</div><span class="badge">Admin</span></div>
+          <p class="tool-desc">Génère une adresse MAC aléatoire unicast (LAA) sur la carte réseau ou restaure celle d'origine sauvegardée.</p>
+          <div class="tool-meta">Script : <code>Toggle-MacSpoof.ps1</code> · Réversible vers la MAC d'origine</div>
+        </article>
+        <article class="tool-card" data-cat="opsec">
+          <div class="tool-head"><div class="tool-title">Kill-Switch VPN</div><span class="badge bad">Admin</span></div>
+          <p class="tool-desc">Passe le pare-feu Windows en blocage sortant hors tunnel VPN pour éviter toute fuite IP si le VPN tombe.</p>
+          <div class="tool-meta">Script : <code>Toggle-KillSwitch.ps1</code> · Désactivez-le avant de couper le VPN</div>
+        </article>
+        <article class="tool-card" data-cat="opsec">
+          <div class="tool-head"><div class="tool-title">Sécuriser le réseau</div><span class="badge">Admin</span></div>
+          <p class="tool-desc">Bascule profil Public, IPv6, NetBIOS, mDNS et DNS chiffré (<strong>DoH Mullvad / Quad9 / Cloudflare</strong>) avec test DNS auto et rollback DHCP.</p>
+          <div class="tool-meta">Script : <code>Toggle-NetworkHardening.ps1</code> · Réversible via baseline</div>
+        </article>
+        <article class="tool-card" data-cat="opsec">
+          <div class="tool-head"><div class="tool-title">Passer en heure UTC</div><span class="badge">Admin</span></div>
+          <p class="tool-desc">Bascule le fuseau système en UTC pour des horodatages neutres, puis revient au fuseau initial en un clic.</p>
+          <div class="tool-meta">Script : <code>Toggle-TimezoneLocale.ps1</code> · Réversible</div>
+        </article>
+        <article class="tool-card" data-cat="case">
+          <div class="tool-head"><div class="tool-title">Dossiers d'enquête (SHA-256)</div><span class="badge">Enquête</span></div>
+          <p class="tool-desc">Crée une arborescence horodatée, ajoute des notes UTC dans <code>case-log.md</code>, scelle en SHA-256 et exporte en <code>.zip</code> ou <code>.7z</code> AES-256.</p>
+          <div class="tool-meta">Script : <code>Manage-CaseWorkspace.ps1</code> · Stockage : <code>C:\OSINT-Cases</code></div>
+        </article>
+        <article class="tool-card" data-cat="case">
+          <div class="tool-head"><div class="tool-title">Analyser / nettoyer métadonnées</div><span class="badge ok">Lecture seule</span></div>
+          <p class="tool-desc">Lit les métadonnées cachées (EXIF, PDF, Office) via le sélecteur de fichier natif et crée une copie <code>_clean</code> sans toucher l'original.</p>
+          <div class="tool-meta">Script : <code>Inspect-Metadata.ps1</code> · Non destructif</div>
+        </article>
+        <article class="tool-card" data-cat="case">
+          <div class="tool-head"><div class="tool-title">Lancer un navigateur isolé</div><span class="badge">Isolé</span></div>
+          <p class="tool-desc">Démarre un profil vierge et compartimenté pour séparer chaque cible ou identité d'enquête.</p>
+          <div class="tool-meta">Script : <code>New-OsintBrowserProfile.ps1</code> · Sans cookies partagés</div>
+        </article>
+        <article class="tool-card" data-cat="case">
+          <div class="tool-head"><div class="tool-title">Effacer les traces locales</div><span class="badge warn">Nettoyage</span></div>
+          <p class="tool-desc">Vide le cache DNS, le presse-papiers, la liste des fichiers récents et les temporaires. Vos enquêtes restent intactes.</p>
+          <div class="tool-meta">Script : <code>Clean-OpsecTraces.ps1</code> · Ciblé sur les caches</div>
+        </article>
+        <article class="tool-card" data-cat="case">
+          <div class="tool-head"><div class="tool-title">Environnement Python OSINT</div><span class="badge">Outils</span></div>
+          <p class="tool-desc">Crée un venv isolé dans <code>C:\OSINT-Tools</code>, sélectionne les paquets OSINT (<code>sherlock</code>, <code>maigret</code>, <code>holehe</code>, <code>oletools</code>...) et ouvre un terminal venv.</p>
+          <div class="tool-meta">Script : <code>Manage-OsintPythonEnv.ps1</code> · Isole les paquets pip</div>
+        </article>
+        <article class="tool-card" data-cat="sys">
+          <div class="tool-head"><div class="tool-title">Installer / mettre à jour les apps</div><span class="badge">Logiciels</span></div>
+          <p class="tool-desc">Installe, répare ou met à jour vos outils (Mullvad, Tor, LibreWolf, WireGuard, Nmap, Wireshark, ExifTool, CROW).</p>
+          <div class="tool-meta">Script : <code>Manage-Apps.ps1</code> · Utilise winget + GitHub SHA-256</div>
+        </article>
+        <article class="tool-card" data-cat="sys">
+          <div class="tool-head"><div class="tool-title">Contrôler les réglages (post-MAJ)</div><span class="badge ok">Lecture seule</span></div>
+          <p class="tool-desc">Vérifie si une mise à jour Windows Update a réactivé la télémétrie ou annulé des options OPSEC.</p>
+          <div class="tool-meta">Script : <code>Check-Drift.ps1</code> · À lancer après mise à jour</div>
+        </article>
+        <article class="tool-card" data-cat="sys">
+          <div class="tool-head"><div class="tool-title">Thème &amp; fonds d'écran GulOS</div><span class="badge">Apparence</span></div>
+          <p class="tool-desc">Active ou retire le thème sombre Cobalt-Pétrole &amp; Cyan-Glacier et change la résolution (FHD, 2K, 4K, 21:9, 32:9).</p>
+          <div class="tool-meta">Script : <code>Toggle-Branding.ps1</code> · Esthétique uniquement</div>
+        </article>
+        <article class="tool-card" data-cat="sys">
+          <div class="tool-head"><div class="tool-title">Tout restaurer d'origine</div><span class="badge warn">Récupération</span></div>
+          <p class="tool-desc">Restaure les sauvegardes prises avant le playbook (registre, DNS, MAC, fuseau, thème) ou ouvre la Restauration Windows.</p>
+          <div class="tool-meta">Script : <code>Restore-Baseline.ps1</code> · Point de retour complet</div>
+        </article>
+        <article class="tool-card" data-cat="case">
+          <div class="tool-head"><div class="tool-title">Dossier des enquêtes</div><span class="badge">Dossier</span></div>
+          <p class="tool-desc">Ouvre directement le répertoire local <code>C:\OSINT-Cases</code> dans l'Explorateur Windows.</p>
+          <div class="tool-meta">Lecture seule · Raccourci rapide</div>
+        </article>
+        <article class="tool-card" data-cat="sys">
+          <div class="tool-head"><div class="tool-title">Journaux &amp; sauvegardes</div><span class="badge">Dossier</span></div>
+          <p class="tool-desc">Ouvre <code>C:\ProgramData\GulOS-OSINT</code> contenant <code>install.log</code>, <code>install-report.txt</code> et les snapshots.</p>
+          <div class="tool-meta">Utile pour le diagnostic et le support</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="troubleshooting" class="section">
+      <h3>4. Dépannage &amp; Récupération</h3>
+      <div class="trouble">
+        <h4>Plus d'accès internet après activation du Kill-Switch VPN</h4>
+        <p>C'est le comportement attendu si aucun VPN n'est connecté. Relancez <strong>Kill-Switch VPN</strong> dans le Toolkit (en Administrateur) pour restaurer la règle pare-feu normale.</p>
+      </div>
+      <div class="trouble">
+        <h4>DNS injoignable après réglage DoH (ex. en VM ou réseau filtré)</h4>
+        <p>Le script vérifie automatiquement la résolution DNS après application du DoH et revient en DHCP s'il détecte une panne. En cas de blocage manuel, ouvrez <strong>Sécuriser le réseau</strong> ou exécutez <code>Restore-Baseline.ps1</code>.</p>
+      </div>
+      <div class="trouble">
+        <h4>Un logiciel optionnel n'a pas été installé pendant le playbook</h4>
+        <p>Consultez <code>C:\ProgramData\GulOS-OSINT\Logs\install.log</code> puis ouvrez <strong>Installer / mettre à jour les apps</strong> (<code>Manage-Apps.ps1</code>) pour l'installer en un clic une fois le réseau opérationnel.</p>
+      </div>
+      <div class="trouble">
+        <h4>Revenir exactement à l'état d'origine avant GulOS</h4>
+        <p>Cliquez sur <strong>Tout restaurer d'origine</strong> (<code>Restore-Baseline.ps1</code>) : vous pouvez restaurer les réglages un par un ou revenir au point de restauration Windows créé au démarrage du playbook.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var searchBox = document.getElementById('searchBox');
+  var pills = document.querySelectorAll('.pill-btn');
+  var cards = document.querySelectorAll('.tool-card');
+  var currentFilter = 'all';
+
+  function applyFilter() {
+    var q = (searchBox.value || '').toLowerCase().trim();
+    cards.forEach(function (card) {
+      var cat = card.getAttribute('data-cat');
+      var okCat = (currentFilter === 'all' || cat === currentFilter);
+      var okText = (!q || card.textContent.toLowerCase().indexOf(q) !== -1);
+      card.classList.toggle('hidden', !(okCat && okText));
+    });
+  }
+
+  searchBox.addEventListener('input', applyFilter);
+  pills.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      pills.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      currentFilter = btn.getAttribute('data-filter');
+      applyFilter();
+    });
+  });
+
+  document.querySelectorAll('.check-item input[type="checkbox"]').forEach(function (cb) {
+    var key = 'gulos-osint-chk-' + cb.getAttribute('data-k');
+    try { cb.checked = (localStorage.getItem(key) === '1'); } catch (e) {}
+    cb.addEventListener('change', function () {
+      try { localStorage.setItem(key, cb.checked ? '1' : '0'); } catch (e) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

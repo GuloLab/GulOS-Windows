@@ -22,7 +22,6 @@
     <Git>https://github.com/GuloLab/GulOS-OSINT</Git>
     <FeaturePages>
         <RadioPage DefaultOption="dns-keep" Description="{{page_dns_description}}">
-            <TopLine Text="{{page_dns_topline}}" />
             <Options>
                 <RadioOption>
                     <Text>{{opt_dns_keep}}</Text>
@@ -41,11 +40,9 @@
                     <Name>dns-cloudflare</Name>
                 </RadioOption>
             </Options>
-            <BottomLine Text="{{page_dns_bottomline}}" />
         </RadioPage>
 
-        <CheckboxPage Description="{{page_netopsec_description}}">
-            <TopLine Text="{{page_netopsec_topline}}" />
+        <CheckboxPage Description="{{page_netopsec1_description}}">
             <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_net_profile_public}}</Text>
@@ -63,6 +60,11 @@
                     <Text>{{opt_disable_mdns}}</Text>
                     <Name>disable-mdns</Name>
                 </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_netopsec2_description}}">
+            <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_disable_ipv6}}</Text>
                     <Name>disable-ipv6</Name>
@@ -76,11 +78,10 @@
                     <Name>disable-location-sync</Name>
                 </CheckboxOption>
             </Options>
-            <BottomLine Text="{{page_netopsec_bottomline}}" />
+            <BottomLine Text="{{page_netopsec2_bottomline}}" />
         </CheckboxPage>
 
         <CheckboxPage Description="{{page_browsers_description}}">
-            <TopLine Text="{{page_browsers_topline}}" />
             <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_install_mullvad}}</Text>
@@ -99,7 +100,6 @@
                     <Name>install-firefox</Name>
                 </CheckboxOption>
             </Options>
-            <BottomLine Text="{{page_browsers_bottomline}}" />
         </CheckboxPage>
 
         <RadioPage DefaultOption="edge-debloat" Description="{{page_edge_description}}">
@@ -118,7 +118,6 @@
         </RadioPage>
 
         <RadioPage DefaultOption="onedrive-keep" Description="{{page_onedrive_description}}">
-            <TopLine Text="{{page_onedrive_topline}}" />
             <Options>
                 <RadioOption>
                     <Text>{{opt_onedrive_keep}}</Text>
@@ -136,8 +135,7 @@
             <BottomLine Text="{{page_onedrive_bottomline}}" />
         </RadioPage>
 
-        <CheckboxPage Description="{{page_nettools_description}}">
-            <TopLine Text="{{page_nettools_topline}}" />
+        <CheckboxPage Description="{{page_nettools1_description}}">
             <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_tool_wireguard}}</Text>
@@ -155,9 +153,18 @@
                     <Text>{{opt_tool_veracrypt}}</Text>
                     <Name>tool-veracrypt</Name>
                 </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_nettools2_description}}">
+            <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_tool_gpg4win}}</Text>
                     <Name>tool-gpg4win</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_keepassxc}}</Text>
+                    <Name>tool-keepassxc</Name>
                 </CheckboxOption>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_tool_wireshark}}</Text>
@@ -167,16 +174,10 @@
                     <Text>{{opt_tool_nmap}}</Text>
                     <Name>tool-nmap</Name>
                 </CheckboxOption>
-                <CheckboxOption IsChecked="false">
-                    <Text>{{opt_tool_keepassxc}}</Text>
-                    <Name>tool-keepassxc</Name>
-                </CheckboxOption>
             </Options>
-            <BottomLine Text="{{page_nettools_bottomline}}" />
         </CheckboxPage>
 
-        <CheckboxPage Description="{{page_invtools_description}}">
-            <TopLine Text="{{page_invtools_topline}}" />
+        <CheckboxPage Description="{{page_invtools1_description}}">
             <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_tool_exiftool}}</Text>
@@ -190,9 +191,15 @@
                     <Text>{{opt_tool_7zip}}</Text>
                     <Name>tool-7zip</Name>
                 </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_invtools1_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_invtools2_description}}">
+            <Options>
                 <CheckboxOption IsChecked="false">
-                    <Text>{{opt_tool_greenshot}}</Text>
-                    <Name>tool-greenshot</Name>
+                    <Text>{{opt_tool_crow}}</Text>
+                    <Name>tool-crow</Name>
                 </CheckboxOption>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_tool_python_git}}</Text>
@@ -202,6 +209,12 @@
                     <Text>{{opt_tool_ytdlp_ffmpeg}}</Text>
                     <Name>tool-ytdlp-ffmpeg</Name>
                 </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_invtools2_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_invtools3_description}}">
+            <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_tool_jq_ripgrep}}</Text>
                     <Name>tool-jq-ripgrep</Name>
@@ -215,11 +228,10 @@
                     <Name>tool-winmerge</Name>
                 </CheckboxOption>
             </Options>
-            <BottomLine Text="{{page_invtools_bottomline}}" />
+            <BottomLine Text="{{page_invtools3_bottomline}}" />
         </CheckboxPage>
 
         <CheckboxPage Description="{{page_optapps_description}}">
-            <TopLine Text="{{page_optapps_topline}}" />
             <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_remove_clipchamp}}</Text>
@@ -238,16 +250,25 @@
                     <Name>remove-phonelink</Name>
                 </CheckboxOption>
             </Options>
-            <BottomLine Text="{{page_optapps_bottomline}}" />
         </CheckboxPage>
 
-        <CheckboxPage Description="{{page_services_description}}">
-            <TopLine Text="{{page_services_topline}}" />
+        <CheckboxPage Description="{{page_sysui_description}}">
+            <TopLine Text="{{page_sysui_topline}}" />
             <Options>
                 <CheckboxOption IsChecked="true">
                     <Text>{{opt_fast_startup_off}}</Text>
                     <Name>fast-startup-off</Name>
                 </CheckboxOption>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_ui_taskbar_end_task}}</Text>
+                    <Name>ui-taskbar-end-task</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_sysui_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_services_description}}">
+            <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_disable_printing}}</Text>
                     <Name>disable-printing</Name>
@@ -260,16 +281,11 @@
                     <Text>{{opt_disable_wsearch}}</Text>
                     <Name>disable-wsearch</Name>
                 </CheckboxOption>
-                <CheckboxOption IsChecked="true">
-                    <Text>{{opt_ui_taskbar_end_task}}</Text>
-                    <Name>ui-taskbar-end-task</Name>
-                </CheckboxOption>
             </Options>
             <BottomLine Text="{{page_services_bottomline}}" />
         </CheckboxPage>
 
         <CheckboxPage Description="{{page_brand_description}}">
-            <TopLine Text="{{page_brand_topline}}" />
             <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_brand_wallpaper}}</Text>
