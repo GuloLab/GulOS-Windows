@@ -152,8 +152,14 @@ try {
     Assert-True ($LASTEXITCODE -eq 0) 'build-apbx.ps1 exits with code 0'
 
     $sevenZip = (Get-Command -Name '7z.exe' -ErrorAction Stop).Source
+    $version = ([xml](Get-Content -LiteralPath (Join-Path $repoRoot 'src\playbook.conf.template') -Raw -Encoding UTF8)).Playbook.Version
+    $hardcoded = @(Get-ChildItem -Path @('src', 'scripts', 'tests', 'docs', 'locales', '.github', 'README.md', 'README.fr.md' | ForEach-Object { Join-Path $repoRoot $_ }) -Recurse -File -Include '*.ps1', '*.json', '*.yml', '*.md', '*.html', '*.cmd', '*.vbs' |
+        Where-Object { [IO.File]::ReadAllText($_.FullName) -match ('(?<![\d.])' + [regex]::Escape($version) + '(?![\d.])') } | ForEach-Object { $_.Name })
+    Assert-True ($hardcoded.Count -eq 0) ("Version {0} is written only in playbook.conf.template (also in: {1})" -f $version, ($hardcoded -join ', '))
+    & (Join-Path $repoRoot 'scripts\check-release.ps1') -Tag 'v0.0.0' 6>$null
+    Assert-True ($LASTEXITCODE -eq 1) 'check-release.ps1 refuses a tag that does not match the playbook version'
     foreach ($lang in @('EN', 'FR')) {
-        $apbx = Join-Path $repoRoot ("dist\GulOS-Playbook-0.2.0-{0}.apbx" -f $lang)
+        $apbx = Join-Path $repoRoot ("dist\GulOS-Playbook-{0}-{1}.apbx" -f $version, $lang)
         Assert-True (Test-Path -LiteralPath $apbx) ("Archive exists: {0}" -f (Split-Path $apbx -Leaf))
 
         & $sevenZip t -pmalte $apbx | Out-Null
@@ -184,6 +190,7 @@ try {
             'Executables\GulOS-Toolkit\Check-Drift.ps1',
             'Executables\GulOS-Toolkit\Manage-Apps.ps1',
             'Executables\GulOS-Toolkit\Registry-State.ps1',
+            'Executables\GulOS-Toolkit\version.txt',
             'Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1',
             'Executables\GulOS-Toolkit\Toolkit-Dialogs.ps1',
             'Executables\GulOS-Toolkit\Launch-Toolkit.vbs',
@@ -202,7 +209,8 @@ try {
         # Extract playbook.conf & lang.txt to temp dir
         $extractDir = Join-Path $tmpRoot ("conf-{0}" -f $lang)
         New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
-        & $sevenZip e -y -pmalte "-o$extractDir" $apbx 'playbook.conf' 'Executables\GulOS-Assets\lang.txt' | Out-Null
+        & $sevenZip e -y -pmalte "-o$extractDir" $apbx 'playbook.conf' 'Executables\GulOS-Assets\lang.txt' 'Executables\GulOS-Toolkit\version.txt' | Out-Null
+        Assert-True ((Get-Content -LiteralPath (Join-Path $extractDir 'version.txt') -Raw) -eq $version) ("{0} archive version.txt equals {1}" -f $lang, $version)
         $langFileExt = Join-Path $extractDir 'lang.txt'
         $langVal = if (Test-Path -LiteralPath $langFileExt) { (Get-Content -LiteralPath $langFileExt -Raw).Trim() } else { '' }
         Assert-True ($langVal -eq $lang.ToLowerInvariant()) ("{0} archive lang.txt equals '{1}' (got '{2}')" -f $lang, $lang.ToLowerInvariant(), $langVal)
@@ -216,6 +224,7 @@ try {
         try {
             $xml = New-Object System.Xml.XmlDocument
             $xml.LoadXml($confText)
+            Assert-True ($xml.Playbook.Version -eq $version) ("{0} playbook.conf declares version {1}" -f $lang, $version)
             Assert-True ($xml.Playbook.Title -eq 'GulOS FOR WINDOWS') ("{0} playbook.conf Title is 'GulOS FOR WINDOWS'" -f $lang)
             $builds = @($xml.Playbook.SupportedBuilds.string)
             foreach ($b in @('26100', '26200', '26300')) {

@@ -1,9 +1,9 @@
 # GulOS Playbook - Build .apbx packages for EN and FR locales
 # Uses 7z.exe with ZipCrypto (-tzip -pmalte) for AME Wizard compatibility.
+# The version comes from <Version> in src\playbook.conf.template, its only source.
 
 param(
     [string[]]$Languages = @('en', 'fr'),
-    [string]$Version = '0.2.0',
     [string]$Password = 'malte',
     [switch]$Unencrypted,
     [switch]$SkipValidation
@@ -35,6 +35,10 @@ if (-not (Test-Path -LiteralPath $distDir)) {
 
 $templatePath = Join-Path $srcDir 'playbook.conf.template'
 $templateText = Get-Content -LiteralPath $templatePath -Raw -Encoding UTF8
+$Version = ([xml]$templateText).Playbook.Version
+if ($Version -notmatch '^\d+\.\d+\.\d+$') {
+    throw ("Invalid <Version> in playbook.conf.template: '{0}'" -f $Version)
+}
 
 $checksums = New-Object System.Collections.Generic.List[string]
 Write-Host ''
@@ -80,6 +84,9 @@ foreach ($lang in $Languages) {
             New-Item -ItemType Directory -Path $stageAssetsDir -Force | Out-Null
         }
         [System.IO.File]::WriteAllText((Join-Path $stageAssetsDir 'lang.txt'), $langLower, $utf8NoBom)
+
+        # Inject the version shown by the Toolkit and written to logs and reports
+        [System.IO.File]::WriteAllText((Join-Path $stageDir 'Executables\GulOS-Toolkit\version.txt'), $Version, $utf8NoBom)
 
         $outName = "GulOS-Playbook-{0}-{1}.apbx" -f $Version, $langUpper
         $outPath = Join-Path $distDir $outName

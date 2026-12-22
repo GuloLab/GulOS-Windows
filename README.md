@@ -41,7 +41,7 @@ Unlike playbooks that assume a freshly formatted drive, GulOS Playbook is safe t
 
 ## Quick Start (Applying the Playbook)
 
-1. Download **AME Wizard / AME Beta** from https://ameliorated.io/ (extract it into the gitignored `tools\AME-Wizard\` folder to keep it locally in the project) and download or build the latest `GulOS-Playbook-0.1.0-EN.apbx` (or `-FR.apbx`). You can then run `Launch-AME-Wizard.cmd` (or `.\scripts\launch-ame-wizard.ps1`) to open `dist\` alongside AME Wizard.
+1. Download **AME Wizard / AME Beta** from https://ameliorated.io/ (extract it into the gitignored `tools\AME-Wizard\` folder to keep it locally in the project) and download or build the latest `GulOS-Playbook-<version>-EN.apbx` (or `-FR.apbx`). You can then run `Launch-AME-Wizard.cmd` (or `.\scripts\launch-ame-wizard.ps1`) to open `dist\` alongside AME Wizard.
 2. Verify the SHA-256 hash against `SHA256SUMS.txt`.
 3. Drag and drop the `.apbx` into AME Wizard.
 4. When prompted by AME Wizard, temporarily disable Windows Defender Real-Time Protection so TrustedUninstaller can run.

@@ -9,6 +9,11 @@ $script:GulOSSnapshotsDir = Join-Path $script:GulOSBackupsDir 'snapshots'
 $script:GulOSToolkitDir = Join-Path $script:GulOSRoot 'Toolkit'
 $script:GulOSInstallLog = Join-Path $script:GulOSLogsDir 'install.log'
 
+# version.txt is injected by build-apbx.ps1; it does not exist in the source tree
+$script:GulOSVersion = 'dev'
+$versionFile = Join-Path (Split-Path -Path $PSScriptRoot -Parent) 'GulOS-Toolkit\version.txt'
+if (Test-Path -LiteralPath $versionFile) { $script:GulOSVersion = 'v' + (Get-Content -LiteralPath $versionFile -Raw).Trim() }
+
 $script:GulOSTargetServices = @(
     'DiagTrack',
     'dmwappushservice',

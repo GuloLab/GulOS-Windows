@@ -25,6 +25,8 @@ sur des PC réels. Priorités : réversibilité, sécurité, puis performances.
 - Tout réglage ajouté a une source Microsoft et une ligne dans les deux `tweak-matrix.md`.
 - N'annoncer un succès (« OK », code 0) qu'après avoir relu l'état obtenu.
 - `baseline\` est immuable et les baselines v0.2.0 (`.reg`) doivent rester restaurables.
+- La version s'écrit seulement dans `src/playbook.conf.template`. Avant un tag, dater sa
+  section du `CHANGELOG.md`, puis lancer `scripts/check-release.ps1 -Tag vX.Y.Z`.
 
 ## Pièges
 - Sous SYSTEM, `HKCU:` n'est pas l'utilisateur : passer par `Get-InteractiveUserSid`.

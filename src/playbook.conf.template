@@ -7,7 +7,7 @@
     <Description>{{description}}</Description>
     <Details>{{details}}</Details>
     <ProgressText>Applying GulOS Playbook (Safe In-Place)...</ProgressText>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <UniqueId>7c9b8a14-5e2d-4f61-9b30-2a4f6d8c91e0</UniqueId>
     <SupportedBuilds>
         <string>26100</string>

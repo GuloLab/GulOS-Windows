@@ -29,7 +29,7 @@ function Install-CrowFromGitHub {
     $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("GulOS-CROW-{0}" -f [guid]::NewGuid().ToString('N'))
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        $headers = @{ 'User-Agent' = 'GulOS-Playbook/0.2.0'; 'Accept' = 'application/vnd.github+json' }
+        $headers = @{ 'User-Agent' = 'GulOS-Playbook'; 'Accept' = 'application/vnd.github+json' }
         $release = $null
         for ($r = 1; $r -le 2; $r++) {
             try {

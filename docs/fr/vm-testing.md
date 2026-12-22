@@ -12,7 +12,7 @@ Exécutez ce protocole sur **deux** snapshots Windows 11 24H2/25H2/26H2 avant to
 
 ## Application du playbook
 
-1. Copiez `dist\GulOS-Playbook-0.1.0-FR.apbx` (et testez `-EN.apbx` sur un second snapshot).
+1. Copiez `dist\GulOS-Playbook-<version>-FR.apbx` (et testez `-EN.apbx` sur un second snapshot).
 2. Vérifiez l'empreinte SHA-256 via `dist\SHA256SUMS.txt`.
 3. Lancez dans AME Wizard avec les **options par défaut**, puis testez les options à risque sur un run dédié :
    - `dns-quad9` + vérifiez dans `install.log` que l'adaptateur VPN / DNS statique est ignoré.

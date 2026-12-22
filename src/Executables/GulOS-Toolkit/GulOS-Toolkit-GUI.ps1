@@ -9,6 +9,8 @@ param(
 
 $ErrorActionPreference = 'Continue'
 $toolkitDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
+$versionFile = Join-Path $toolkitDir 'version.txt'
+$toolkitVersion = if (Test-Path -LiteralPath $versionFile) { 'v' + (Get-Content -LiteralPath $versionFile -Raw).Trim() } else { 'dev' }
 $docsDir = Join-Path $toolkitDir 'docs'
 $gulosRoot = 'C:\ProgramData\GulOS'
 $logsDir = Join-Path $gulosRoot 'Logs'
@@ -777,9 +779,9 @@ function Render-View {
 
 function Update-AllText {
     $s = $script:str
-    $window.Title = $s.app_title
-    $lblTitle.Text = ($s.app_title -replace '\s+v\d+\.\d+\.\d+$', '')
-    $lblVersion.Text = $s.version_badge
+    $window.Title = "$($s.app_title) $toolkitVersion"
+    $lblTitle.Text = $s.app_title
+    $lblVersion.Text = $toolkitVersion
     $lblSubtitle.Text = $s.subtitle
     $lblRole.Text = if ($isAdmin) { $s.admin_ok } else { $s.admin_no }
     $roleDot.Fill = if ($isAdmin) { $brushOk } else { $brushWarn }

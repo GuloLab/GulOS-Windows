@@ -16,7 +16,7 @@ try {
     exit 1
 }
 Initialize-GulOSDirs
-Write-GulOSLog -Component 'preflight' -Message '=== GulOS Playbook v0.2.0 preflight started ==='
+Write-GulOSLog -Component 'preflight' -Message "=== GulOS Playbook $script:GulOSVersion preflight started ==="
 foreach ($q in $quarantined) {
     Write-GulOSLog -Level WARN -Component 'preflight' -Message ("Item not created by an administrator was moved aside: {0}" -f $q)
 }

@@ -1,7 +1,6 @@
 {
-  "app_title": "GulOS FOR WINDOWS — Boîte à outils v0.2.0",
+  "app_title": "GulOS FOR WINDOWS — Boîte à outils",
   "subtitle": "Optimisation · Confidentialité · Bascules réversibles",
-  "version_badge": "v0.2.0",
   "not_admin_note": "[INFO] Lancez en Administrateur pour modifier les réglages système.",
   "admin_ok": "Administrateur",
   "admin_no": "Standard",

@@ -1,7 +1,6 @@
 {
-  "app_title": "GulOS FOR WINDOWS — Toolkit v0.2.0",
+  "app_title": "GulOS FOR WINDOWS — Toolkit",
   "subtitle": "Performance · Privacy · Reversible Toggles",
-  "version_badge": "v0.2.0",
   "not_admin_note": "[INFO] Run as Administrator to modify system settings.",
   "admin_ok": "Administrator",
   "admin_no": "Standard user",

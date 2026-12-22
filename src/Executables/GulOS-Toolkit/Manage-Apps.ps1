@@ -43,7 +43,7 @@ function Install-CrowLatest {
     $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("GulOS-CROW-{0}" -f [guid]::NewGuid().ToString('N'))
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        $headers = @{ 'User-Agent' = 'GulOS-Toolkit/0.2.0'; 'Accept' = 'application/vnd.github+json' }
+        $headers = @{ 'User-Agent' = 'GulOS-Toolkit'; 'Accept' = 'application/vnd.github+json' }
         $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/GuloLab/CROW/releases/latest' -Headers $headers -TimeoutSec 20 -ErrorAction Stop
         $exeAsset = @($release.assets | Where-Object { $_.name -match '^CROW-[0-9A-Za-z.\-]+\.exe$' }) | Select-Object -First 1
         $sumAsset = @($release.assets | Where-Object { $_.name -eq 'SHA256SUMS.txt' }) | Select-Object -First 1

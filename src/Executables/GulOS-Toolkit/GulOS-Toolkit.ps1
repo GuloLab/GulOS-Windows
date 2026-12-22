@@ -3,6 +3,8 @@
 
 $ErrorActionPreference = 'Continue'
 $toolkitDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
+$versionFile = Join-Path $toolkitDir 'version.txt'
+$toolkitVersion = if (Test-Path -LiteralPath $versionFile) { 'v' + (Get-Content -LiteralPath $versionFile -Raw).Trim() } else { 'dev' }
 $gulosRoot = 'C:\ProgramData\GulOS'
 $logsDir = Join-Path $gulosRoot 'Logs'
 $assetsDir = Join-Path $gulosRoot 'Assets'
@@ -43,7 +45,7 @@ $str = Load-ToolkitStrings -Lang $currentLang
 while ($true) {
     Clear-Host
     Write-Host '============================================================' -ForegroundColor DarkYellow
-    Write-Host ("  {0}" -f $str.app_title) -ForegroundColor White
+    Write-Host ("  {0} {1}" -f $str.app_title, $toolkitVersion) -ForegroundColor White
     Write-Host ("  {0}" -f $str.subtitle) -ForegroundColor Yellow
     Write-Host '  https://github.com/GuloLab/GulOS-Windows' -ForegroundColor Gray
     Write-Host '============================================================' -ForegroundColor DarkYellow

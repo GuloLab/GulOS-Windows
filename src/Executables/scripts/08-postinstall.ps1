@@ -98,7 +98,7 @@ if (Test-Path -LiteralPath $auditScript) {
 $reportPath = Join-Path $script:GulOSLogsDir 'install-report.txt'
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('============================================================')
-$lines.Add('  GulOS FOR WINDOWS Playbook v0.2.0 - Installation Report')
+$lines.Add("  GulOS FOR WINDOWS Playbook $script:GulOSVersion - Installation Report")
 $lines.Add('  GitHub: https://github.com/GuloLab/GulOS-Windows')
 $lines.Add('============================================================')
 $lines.Add(("Generated : {0}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')))
@@ -181,5 +181,5 @@ $lines.Add('  3. Launch "GulOS Toolkit" from the Desktop or Start Menu for audit
 
 [System.IO.File]::WriteAllText($reportPath, ($lines -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
 Write-GulOSLog -Level OK -Component 'postinstall' -Message ("Install report written: {0}" -f $reportPath)
-Write-GulOSLog -Level OK -Component 'postinstall' -Message '=== GulOS Playbook v0.2.0 complete ==='
+Write-GulOSLog -Level OK -Component 'postinstall' -Message "=== GulOS Playbook $script:GulOSVersion complete ==="
 exit 0

@@ -6,7 +6,7 @@ labels: ["bug"]
 
 ## Environment
 
-- **GulOS Playbook version**: (e.g. `0.1.0`)
+- **GulOS Playbook version**: (shown in `install-report.txt` and in the Toolkit)
 - **Language archive used**: `EN` / `FR`
 - **Windows 11 edition & build**: (run `winver`, e.g. `24H2 26100.xxxx`)
 - **System type**: Fresh install / Lived-in Windows PC (Desktop / Laptop)
