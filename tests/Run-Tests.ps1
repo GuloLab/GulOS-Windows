@@ -188,6 +188,47 @@ try {
             Assert-True ($got.Preset -eq $rc.Exp) ("Auto resolution {0}x{1} -> {2} (got {3})" -f $rc.W, $rc.H, $rc.Exp, $got.Preset)
         }
     }
+    $adaptFn = $bAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Ensure-AdaptedVisualAsset' }, $true)
+    Assert-True ($null -ne $adaptFn) 'Ensure-AdaptedVisualAsset found in 07-apply-branding.ps1'
+    if ($null -ne $resFn -and $null -ne $adaptFn) {
+        Invoke-Expression $adaptFn.Extent.Text
+        $assetsReal = Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Assets'
+        $wpOut = Join-Path $tmpRoot 'wp-adapt'
+        $exactRes = Ensure-AdaptedVisualAsset -AssetsDir $assetsReal -Kind 'wallpaper' -Preset 'Auto' -ScreenWidth 3440 -ScreenHeight 1440 -OutputDir $wpOut
+        Assert-True ($exactRes.FileName -eq 'wallpaper-3440x1440.jpg' -and -not (Test-Path -LiteralPath (Join-Path $wpOut 'wallpaper-adapted-3440x1440.jpg'))) 'Ensure-AdaptedVisualAsset reuses exact 3440x1440 asset without re-encoding'
+        foreach ($ac in @(@{ W = 2560; H = 1600 }, @{ W = 1440; H = 2560 })) {
+            $aRes = Ensure-AdaptedVisualAsset -AssetsDir $assetsReal -Kind 'wallpaper' -Preset 'Auto' -ScreenWidth $ac.W -ScreenHeight $ac.H -OutputDir $wpOut
+            $dimOk = $false
+            if (Test-Path -LiteralPath $aRes.Path) {
+                $aim = [System.Drawing.Image]::FromFile($aRes.Path)
+                $dimOk = ($aim.Width -eq $ac.W -and $aim.Height -eq $ac.H)
+                $aim.Dispose()
+            }
+            Assert-True ($aRes.FileName -eq ("wallpaper-adapted-{0}x{1}.jpg" -f $ac.W, $ac.H) -and $dimOk) ("Ensure-AdaptedVisualAsset generated exact {0}x{1}" -f $ac.W, $ac.H)
+        }
+        $lsExact = Ensure-AdaptedVisualAsset -AssetsDir $assetsReal -Kind 'lockscreen' -Preset 'Auto' -ScreenWidth 2560 -ScreenHeight 1440 -OutputDir $wpOut
+        Assert-True ($lsExact.FileName -eq 'lockscreen-2560x1440.jpg' -and -not (Test-Path -LiteralPath (Join-Path $wpOut 'lockscreen-adapted-2560x1440.jpg'))) 'Ensure-AdaptedVisualAsset reuses exact lockscreen-2560x1440.jpg without re-encoding'
+        $lsAdapt = Ensure-AdaptedVisualAsset -AssetsDir $assetsReal -Kind 'lockscreen' -Preset 'Auto' -ScreenWidth 2560 -ScreenHeight 1600 -OutputDir $wpOut
+        $lsDimOk = $false
+        if (Test-Path -LiteralPath $lsAdapt.Path) {
+            $lim = [System.Drawing.Image]::FromFile($lsAdapt.Path)
+            $lsDimOk = ($lim.Width -eq 2560 -and $lim.Height -eq 1600)
+            $lim.Dispose()
+        }
+        Assert-True ($lsAdapt.FileName -eq 'lockscreen-adapted-2560x1600.jpg' -and $lsDimOk) 'Ensure-AdaptedVisualAsset generated exact lockscreen-adapted-2560x1600.jpg'
+    }
+    $brandApplyTxt = Get-Content -LiteralPath $brandPath -Raw -Encoding ASCII
+    $brandToggleTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Toggle-Branding.ps1') -Raw -Encoding ASCII
+    Assert-True ($brandApplyTxt -match "\`$monKind\s*=\s*if\s*\(\`$isPrimary\)\s*\{\s*'wallpaper'\s*\}\s*else\s*\{\s*'lockscreen'\s*\}") '07-apply-branding.ps1 sets wallpaper on primary and lockscreen on secondaries'
+    Assert-True ($brandToggleTxt -match "\`$monKind\s*=\s*if\s*\(\`$isPrimary\)\s*\{\s*'wallpaper'\s*\}\s*else\s*\{\s*'lockscreen'\s*\}") 'Toggle-Branding.ps1 sets wallpaper on primary and lockscreen on secondaries'
+    $compatTasksTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\01-telemetry-compat-tasks.ps1') -Raw -Encoding ASCII
+    $widgetsTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\01-disable-widgets.ps1') -Raw -Encoding ASCII
+    $driftTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Check-Drift.ps1') -Raw -Encoding ASCII
+    $postYmlTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Configuration\tweaks\07-postinstall\main.yml') -Raw -Encoding UTF8
+    Assert-True ($compatTasksTxt -match 'Microsoft Compatibility Appraiser' -and $compatTasksTxt -match 'ProgramDataUpdater') '01-telemetry-compat-tasks.ps1 handles legacy 26H2 AppCompat tasks'
+    Assert-True ($widgetsTxt -match 'TaskbarDa' -and $widgetsTxt -notmatch 'Set-Service[^\r\n]*UCPD') '01-disable-widgets.ps1 sets TaskbarDa without touching UCPD'
+    Assert-True ($driftTxt -match 'TaskbarDa' -and $driftTxt -notmatch 'AllowNewsAndInterests') 'Check-Drift.ps1 tracks TaskbarDa instead of AllowNewsAndInterests'
+    Assert-True ($postYmlTxt -match '-Mode Wallpaper[\s\S]{0,120}runas:\s*currentUserElevated') '07-postinstall runs -Mode Wallpaper with currentUserElevated'
 
     # v0.2.0 OSINT suite, bloatware order & Manage-Apps checks
     Assert-True ($bloatTxt.IndexOf('Remove-AppxProvisionedPackage') -lt $bloatTxt.IndexOf('Remove-AppxPackage -Package')) '06-cleanup-bloatware removes provisioned packages before user packages'
