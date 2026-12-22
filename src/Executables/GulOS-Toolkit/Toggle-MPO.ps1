@@ -6,7 +6,13 @@ param(
     [switch]$NoPrompt
 )
 
-$ErrorActionPreference = 'Continue'
+# A failed write stops here with exit code 1 instead of being followed by a success message
+$ErrorActionPreference = 'Stop'
+trap {
+    Write-Host ("FAILED: {0}" -f $_.Exception.Message) -ForegroundColor Red
+    if (-not $NoPrompt -and [string]::IsNullOrWhiteSpace($Action)) { Read-Host 'Press Enter to continue' | Out-Null }
+    exit 1
+}
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $p = New-Object Security.Principal.WindowsPrincipal($id)
 if ($Action -ne 'Status' -and -not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -28,7 +34,7 @@ if ($Action -eq 'Status') {
     exit 0
 }
 if ($Action -eq 'Enable') {
-    if (Test-Path -LiteralPath $dwmKey) { Remove-ItemProperty -LiteralPath $dwmKey -Name 'OverlayTestMode' -ErrorAction SilentlyContinue }
+    if ($null -ne $cur) { Remove-ItemProperty -LiteralPath $dwmKey -Name 'OverlayTestMode' }
     Write-Output 'MPO restored to default (enabled). Reboot to apply.'
     exit 0
 }
@@ -46,8 +52,8 @@ Write-Host '  0. Cancel'
 $c = Read-Host 'Select'
 
 if ($c -eq '1') {
-    if (Test-Path -LiteralPath $dwmKey) {
-        Remove-ItemProperty -LiteralPath $dwmKey -Name 'OverlayTestMode' -ErrorAction SilentlyContinue
+    if ($null -ne $cur) {
+        Remove-ItemProperty -LiteralPath $dwmKey -Name 'OverlayTestMode'
     }
     Write-Host 'MPO restored to default (enabled). Reboot to apply.' -ForegroundColor Green
 } elseif ($c -eq '2') {

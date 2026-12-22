@@ -64,9 +64,10 @@ function Write-GulOSLog {
         $timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
         $line = "[{0}] [{1}] [{2}] {3}" -f $timestamp, $Level, $Component, $Message
         Add-Content -LiteralPath $script:GulOSInstallLog -Value $line -Encoding ASCII
-        Write-Output $line
+        # Write-Host, not Write-Output: this runs inside functions and must not leak into their return value
+        Write-Host $line
     } catch {
-        Write-Output ("[{0}] [{1}] {2}" -f $Level, $Component, $Message)
+        Write-Host ("[{0}] [{1}] {2}" -f $Level, $Component, $Message)
     }
 }
 
@@ -99,19 +100,66 @@ function Get-InteractiveUserSid {
     return $null
 }
 
-function Export-RegistryKeySafe {
+function Protect-GulOSRoot {
+    # Makes C:\ProgramData\GulOS writable by SYSTEM, Administrators and TrustedInstaller only. ProgramData lets any user
+    # create files by default, and the Toolkit runs scripts and restores backups from here as administrator.
+    # Links and items owned by anyone else are moved aside; their new paths are returned.
     param(
-        [Parameter(Mandatory = $true)][string]$RegistryPath,
-        [Parameter(Mandatory = $true)][string]$OutputFile
+        [string]$Root = $script:GulOSRoot,
+        [string[]]$TrustedSids = @('S-1-5-18', 'S-1-5-32-544', 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464')
     )
-    $parent = Split-Path -Path $OutputFile -Parent
-    if (-not (Test-Path -LiteralPath $parent)) {
-        New-Item -ItemType Directory -Path $parent -Force | Out-Null
+    $sidType = [Security.Principal.SecurityIdentifier]
+    $isTrusted = {
+        param($Item)
+        if ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+        return ($TrustedSids -contains $Item.GetAccessControl('Owner').GetOwner($sidType).Value)
     }
-    # reg.exe expects HKLM\... or HKU\... format
-    $regOutput = & reg.exe export $RegistryPath $OutputFile /y 2>&1
-    if ($LASTEXITCODE -eq 0) {
-        return $true
+    $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+    $moved = @()
+
+    $rootItem = Get-Item -LiteralPath $Root -Force -ErrorAction SilentlyContinue
+    if ($null -ne $rootItem -and -not (& $isTrusted $rootItem)) {
+        $aside = "$Root.untrusted-$stamp"
+        [IO.Directory]::Move($Root, $aside)
+        $moved += $aside
+        $rootItem = $null
+    }
+    if ($null -eq $rootItem) { $rootItem = New-Item -ItemType Directory -Path $Root -ErrorAction Stop }
+
+    $acl = New-Object Security.AccessControl.DirectorySecurity
+    $acl.SetAccessRuleProtection($true, $false)
+    foreach ($sid in ($TrustedSids + 'S-1-5-32-545')) {
+        $rights = if ($sid -eq 'S-1-5-32-545') { 'ReadAndExecute' } else { 'FullControl' }
+        $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule(
+            (New-Object Security.Principal.SecurityIdentifier($sid)), $rights, 'ContainerInherit, ObjectInherit', 'None', 'Allow')))
+    }
+    $rootItem.SetAccessControl($acl)
+
+    $quarantine = Join-Path $Root "Quarantine-$stamp"
+    $queue = New-Object System.Collections.Queue
+    $queue.Enqueue($rootItem)
+    while ($queue.Count -gt 0) {
+        foreach ($child in $queue.Dequeue().GetFileSystemInfos()) {
+            if (& $isTrusted $child) {
+                if ($child -is [IO.DirectoryInfo] -and $child.Name -notlike 'Quarantine-*') { $queue.Enqueue($child) }
+                continue
+            }
+            if (-not (Test-Path -LiteralPath $quarantine)) { New-Item -ItemType Directory -Path $quarantine -ErrorAction Stop | Out-Null }
+            $aside = Join-Path $quarantine ("{0}-{1}" -f $moved.Count, $child.Name)
+            [IO.Directory]::Move($child.FullName, $aside)
+            $moved += $aside
+        }
+    }
+    return $moved
+}
+
+function Test-ModernStandbyAvailable {
+    # 'powercfg /a' lists the available states, then a blank line, then the unavailable ones.
+    # The text is localized but this layout is not.
+    param([string[]]$PowercfgOutput)
+    foreach ($line in (($PowercfgOutput -join "`n").Trim() -split "`n")) {
+        if ([string]::IsNullOrWhiteSpace($line)) { return $false }
+        if ($line -match '\bS0\b') { return $true }
     }
     return $false
 }

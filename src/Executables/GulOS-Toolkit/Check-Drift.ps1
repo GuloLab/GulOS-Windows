@@ -92,6 +92,7 @@ if ($CheckOnly) {
     exit 0
 }
 
+$failed = 0
 if ($totalDrift -gt 0) {
     $doReapply = $false
     if ($Reapply) {
@@ -105,16 +106,27 @@ if ($totalDrift -gt 0) {
         $pr = New-Object Security.Principal.WindowsPrincipal($id)
         if (-not $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
             Write-Host 'Administrator privileges required to re-apply settings.' -ForegroundColor Red
+            $failed = $totalDrift
         } else {
             foreach ($d in $regDrift) {
-                if (-not (Test-Path -LiteralPath $d.Spec.Path)) { New-Item -Path $d.Spec.Path -Force | Out-Null }
-                New-ItemProperty -LiteralPath $d.Spec.Path -Name $d.Spec.Name -PropertyType $d.Spec.Type -Value $d.Spec.Value -Force | Out-Null
+                try {
+                    if (-not (Test-Path -LiteralPath $d.Spec.Path)) { New-Item -Path $d.Spec.Path -Force -ErrorAction Stop | Out-Null }
+                    New-ItemProperty -LiteralPath $d.Spec.Path -Name $d.Spec.Name -PropertyType $d.Spec.Type -Value $d.Spec.Value -Force -ErrorAction Stop | Out-Null
+                } catch {
+                    $failed++
+                    Write-Host ("  FAILED {0}\{1}: {2}" -f $d.Spec.Path, $d.Spec.Name, $_.Exception.Message) -ForegroundColor Yellow
+                }
             }
             foreach ($d in $svcDrift) {
-                if ($d.Spec.StartupType -eq 'Disabled') { Stop-Service -Name $d.Spec.Name -Force -ErrorAction SilentlyContinue }
-                Set-Service -Name $d.Spec.Name -StartupType $d.Spec.StartupType -ErrorAction SilentlyContinue
+                try {
+                    Set-Service -Name $d.Spec.Name -StartupType $d.Spec.StartupType -ErrorAction Stop
+                    if ($d.Spec.StartupType -eq 'Disabled') { Stop-Service -Name $d.Spec.Name -Force -ErrorAction Stop }
+                } catch {
+                    $failed++
+                    Write-Host ("  FAILED service {0}: {1}" -f $d.Spec.Name, $_.Exception.Message) -ForegroundColor Yellow
+                }
             }
-            Write-Host ("Re-applied {0} drifted setting(s)." -f $totalDrift) -ForegroundColor Green
+            Write-Host ("Re-applied {0} of {1} drifted setting(s)." -f ($totalDrift - $failed), $totalDrift) -ForegroundColor $(if ($failed -gt 0) { 'Yellow' } else { 'Green' })
         }
     }
 }
@@ -122,4 +134,5 @@ if ($totalDrift -gt 0) {
 if (-not $Quiet -and -not $NoPrompt) {
     Read-Host 'Press Enter to continue' | Out-Null
 }
+if ($failed -gt 0) { exit 1 }
 exit 0

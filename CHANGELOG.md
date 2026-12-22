@@ -18,6 +18,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Modern Standby (`S0ix`) Power Mode Overlay support (`ActiveOverlayAcPowerScheme` / `ActiveOverlayDcPowerScheme`) in `05-configure-power.ps1`.
 - Post-Windows Update **`Check-Drift.ps1`** (read-only `-CheckOnly` + interactive re-apply) integrated into Toolkit GUI and CLI.
 
+### Security
+- `C:\ProgramData\GulOS` is now writable by SYSTEM, Administrators and TrustedInstaller only; links and files planted by a standard user are moved aside before anything is trusted.
+- `Restore-Baseline` no longer imports `.reg` files: it only writes values that GulOS manages.
+
+### Fixed
+- **Restore Baseline now really reverts GulOS**: every registry value (existing or absent, type, data) is saved in `registry-values.json` and restored one by one, including accent colors, power overlays and keys created by GulOS. Baselines made by v0.2.0 stay supported; values they never saved are listed instead of being ignored.
+- DNS is restored by adapter GUID instead of interface index, and IPv6-only static DNS is no longer lost.
+- Installation stops before any change when the baseline backup fails; an interrupted backup can no longer pass for a valid one.
+- Edge and OneDrive removal are checked on disk; when Windows refuses to remove Edge, the report says so and debloat policies are applied.
+- Restore, toggles, drift re-apply and app installs report failures (exit code 1) instead of claiming success; successful winget installs are no longer run twice.
+- Modern Standby is no longer detected on PCs where S0 is unavailable.
+- Closing a Toolkit window during a change asks for confirmation.
+
 ### Changed
 - Batched `Get-CimInstance Win32_Service` and `Get-ScheduledTask` queries in `Audit-System.ps1` and `00-preflight-backup.ps1` for substantially faster execution.
 - Deferred `Get-QuickStatus` to `Add_Shown` in `GulOS-Toolkit-GUI.ps1` with a dedicated **Refresh** button for instant window startup.

@@ -23,8 +23,12 @@ if ($Action -eq 'DisableAutostart') {
     if (Test-Path -LiteralPath $runPath) {
         $prop = Get-ItemProperty -LiteralPath $runPath -Name 'OneDrive' -ErrorAction SilentlyContinue
         if ($null -ne $prop) {
-            Remove-ItemProperty -LiteralPath $runPath -Name 'OneDrive' -ErrorAction SilentlyContinue
-            Write-GulOSLog -Level OK -Component 'onedrive' -Message 'Removed OneDrive autostart entry from interactive user Run key.'
+            try {
+                Remove-ItemProperty -LiteralPath $runPath -Name 'OneDrive' -ErrorAction Stop
+                Write-GulOSLog -Level OK -Component 'onedrive' -Message 'Removed OneDrive autostart entry from interactive user Run key.'
+            } catch {
+                Write-GulOSLog -Level WARN -Component 'onedrive' -Message ("Could not remove OneDrive autostart entry: {0}" -f $_.Exception.Message)
+            }
         } else {
             Write-GulOSLog -Level INFO -Component 'onedrive' -Message 'OneDrive autostart entry already absent.'
         }
@@ -71,8 +75,17 @@ if ($Action -eq 'Uninstall') {
     }
 
     try {
-        $proc = Start-Process -FilePath $foundSetup -ArgumentList '/uninstall' -Wait -PassThru -WindowStyle Hidden
-        Write-GulOSLog -Level OK -Component 'onedrive' -Message ("OneDriveSetup.exe /uninstall exited with code {0}. Personal files preserved." -f $proc.ExitCode)
+        $proc = Start-Process -FilePath $foundSetup -ArgumentList '/uninstall' -Wait -PassThru -WindowStyle Hidden -ErrorAction Stop
+        # The exit code alone proves nothing: look for remaining OneDrive.exe copies
+        $left = @("$env:ProgramFiles\Microsoft OneDrive\OneDrive.exe", "${env:ProgramFiles(x86)}\Microsoft OneDrive\OneDrive.exe") +
+            @($userDirs | ForEach-Object { Join-Path $_.FullName 'AppData\Local\Microsoft\OneDrive\OneDrive.exe' })
+        for ($i = 0; $i -lt 10 -and @($left | Where-Object { Test-Path -LiteralPath $_ }).Count -gt 0; $i++) { Start-Sleep -Seconds 1 }
+        $left = @($left | Where-Object { Test-Path -LiteralPath $_ })
+        if ($left.Count -gt 0) {
+            Write-GulOSLog -Level WARN -Component 'onedrive' -Message ("OneDrive is still installed after /uninstall (exit code {0}): {1}. Personal files preserved." -f $proc.ExitCode, ($left -join ', '))
+        } else {
+            Write-GulOSLog -Level OK -Component 'onedrive' -Message ("OneDrive uninstalled (exit code {0}). Personal files preserved." -f $proc.ExitCode)
+        }
     } catch {
         Write-GulOSLog -Level WARN -Component 'onedrive' -Message ("OneDrive uninstall failed: {0}" -f $_.Exception.Message)
     }

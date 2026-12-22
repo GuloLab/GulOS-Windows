@@ -24,10 +24,14 @@ if (Test-Path -LiteralPath $assetsSrc) {
 }
 
 if (Test-Path -LiteralPath $toolkitSrc) {
-    Get-ChildItem -LiteralPath $toolkitSrc -Force | ForEach-Object {
-        Copy-Item -LiteralPath $_.FullName -Destination $script:GulOSToolkitDir -Recurse -Force
+    try {
+        Get-ChildItem -LiteralPath $toolkitSrc -Force | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination $script:GulOSToolkitDir -Recurse -Force -ErrorAction Stop
+        }
+        Write-GulOSLog -Level OK -Component 'postinstall' -Message ("GulOS Toolkit installed to: {0}" -f $script:GulOSToolkitDir)
+    } catch {
+        Write-GulOSLog -Level WARN -Component 'postinstall' -Message ("GulOS Toolkit copy is incomplete: {0}" -f $_.Exception.Message)
     }
-    Write-GulOSLog -Level OK -Component 'postinstall' -Message ("GulOS Toolkit installed to: {0}" -f $script:GulOSToolkitDir)
 } else {
     Write-GulOSLog -Level WARN -Component 'postinstall' -Message ("Toolkit source folder not found: {0}" -f $toolkitSrc)
 }
@@ -105,7 +109,7 @@ $lines.Add('')
 
 $edgeFlag = Join-Path $script:GulOSLogsDir 'edge-removal-skipped.flag'
 if (Test-Path -LiteralPath $edgeFlag) {
-    $lines.Add('[WARNING] Microsoft Edge removal was SKIPPED:')
+    $lines.Add('[WARNING] Microsoft Edge was NOT removed:')
     $lines.Add(('  ' + (Get-Content -LiteralPath $edgeFlag -Raw).Trim()))
     $lines.Add('')
 }

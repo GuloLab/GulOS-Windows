@@ -138,6 +138,7 @@
   "btn_elevate": "Relancer en Admin",
   "tip_elevate": "Relance la boîte à outils avec élévation Administrateur (UAC).",
   "dlg_confirm_title": "Confirmation requise",
+  "dlg_confirm_close_running": "Une opération modifie encore ce PC. Fermer maintenant l'interrompt en plein milieu. Fermer quand même ?",
   "dlg_confirm_vbs_off": "Désactiver VBS / HVCI réduit l'isolation mémoire de Windows et nécessite un redémarrage. Continuer ?",
   "dlg_confirm_mpo_off": "Désactiver MPO modifie la composition graphique DWM (redémarrage conseillé). Continuer ?",
   "dlg_confirm_drift_reapply": "Réappliquer les réglages du playbook modifiés après Windows Update ?",

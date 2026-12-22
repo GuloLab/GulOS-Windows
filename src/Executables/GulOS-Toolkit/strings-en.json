@@ -138,6 +138,7 @@
   "btn_elevate": "Relaunch as Admin",
   "tip_elevate": "Relaunches the toolkit with Administrator elevation (UAC).",
   "dlg_confirm_title": "Confirmation required",
+  "dlg_confirm_close_running": "An operation is still changing this PC. Closing now stops it halfway. Close anyway?",
   "dlg_confirm_vbs_off": "Disabling VBS / HVCI reduces Windows memory isolation and requires a reboot. Continue?",
   "dlg_confirm_mpo_off": "Disabling MPO changes DWM display composition (reboot recommended). Continue?",
   "dlg_confirm_drift_reapply": "Re-apply playbook settings that drifted after Windows Update?",

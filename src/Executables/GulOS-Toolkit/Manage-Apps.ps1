@@ -49,7 +49,7 @@ function Install-CrowLatest {
         $sumAsset = @($release.assets | Where-Object { $_.name -eq 'SHA256SUMS.txt' }) | Select-Object -First 1
         if ($null -eq $exeAsset -or $null -eq $sumAsset) {
             Write-Host 'Latest CROW release is missing installer .exe or SHA256SUMS.txt.' -ForegroundColor Red
-            return
+            return $false
         }
         $prefix = 'https://github.com/GuloLab/CROW/releases/download/'
         $exeUrl = [string]$exeAsset.browser_download_url
@@ -57,7 +57,7 @@ function Install-CrowLatest {
         if (-not $exeUrl.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase) -or
             -not $sumUrl.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase)) {
             Write-Host 'CROW release URL failed origin validation.' -ForegroundColor Red
-            return
+            return $false
         }
         New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
         $sumPath = Join-Path $tmpDir 'SHA256SUMS.txt'
@@ -76,22 +76,25 @@ function Install-CrowLatest {
         }
         if ([string]::IsNullOrWhiteSpace($expectedHash)) {
             Write-Host ("Missing SHA-256 entry for {0}; aborting." -f $targetName) -ForegroundColor Red
-            return
+            return $false
         }
         $actualHash = (Get-FileHash -LiteralPath $exePath -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()
         if ($actualHash -ne $expectedHash) {
             Write-Host ("SHA-256 mismatch for {0}; aborting." -f $targetName) -ForegroundColor Red
-            return
+            return $false
         }
         Write-Host ("SHA-256 OK. Installing CROW {0}..." -f $release.tag_name) -ForegroundColor Green
         $proc = Start-Process -FilePath $exePath -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -Wait -PassThru -WindowStyle Hidden -ErrorAction Stop
         if ($proc.ExitCode -eq 0) {
             Write-Host ("CROW {0} installed successfully." -f $release.tag_name) -ForegroundColor Green
+            return $true
         } else {
             Write-Host ("CROW installer exited with code {0}." -f $proc.ExitCode) -ForegroundColor Yellow
+            return $false
         }
     } catch {
         Write-Host ("Failed to install CROW: {0}" -f $_.Exception.Message) -ForegroundColor Red
+        return $false
     } finally {
         if (Test-Path -LiteralPath $tmpDir) {
             Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
@@ -132,17 +135,19 @@ function Get-InstalledAppMap {
 
 function Invoke-WingetClean {
     param([string[]]$Arguments)
+    # Only the exit code may reach the output stream: callers compare the return value
     $rawOut = @(& $wingetExe @Arguments 2>&1)
+    $code = $LASTEXITCODE
     foreach ($item in $rawOut) {
         if ($null -eq $item) { continue }
         foreach ($part in (([string]$item) -split '[\r\n]+')) {
             $line = ($part -replace '[\x00-\x1F]+', ' ').Trim()
             if ([string]::IsNullOrWhiteSpace($line)) { continue }
             if ($line -match '^[\-\/\\\|\s]+$') { continue }
-            Write-Output $line
+            Write-Host $line
         }
     }
-    return $LASTEXITCODE
+    return $code
 }
 
 if ($JsonList) {
@@ -163,20 +168,32 @@ if ($JsonList) {
 }
 
 if ($UpgradeAll) {
+    $failed = 0
     if (-not [string]::IsNullOrWhiteSpace($wingetExe)) {
         Write-Output 'Upgrading all winget packages...'
-        $null = Invoke-WingetClean -Arguments @('upgrade', '--all', '--source', 'winget', '--silent', '--accept-source-agreements', '--accept-package-agreements', '--disable-interactivity')
+        $rc = Invoke-WingetClean -Arguments @('upgrade', '--all', '--source', 'winget', '--silent', '--accept-source-agreements', '--accept-package-agreements', '--disable-interactivity')
+        # -1978335189: no applicable update
+        if ($rc -ne 0 -and $rc -ne -1978335189) {
+            $failed++
+            Write-Output ("WARN: winget upgrade exited with code {0}; at least one package was not upgraded." -f $rc)
+        }
     } else {
         Write-Output 'winget.exe not found.'
+        $failed++
     }
     if (Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'CROW\Crow.exe')) {
-        Install-CrowLatest
+        if (-not (Install-CrowLatest)) { $failed++ }
+    }
+    if ($failed -gt 0) {
+        Write-Output 'Upgrade pass finished with errors.'
+        exit 1
     }
     Write-Output 'Upgrade pass complete.'
     exit 0
 }
 
 if ($InstallIds -and $InstallIds.Count -gt 0) {
+    $failed = 0
     $expanded = @()
     foreach ($rawId in $InstallIds) {
         foreach ($tok in ($rawId -split ',')) {
@@ -186,13 +203,14 @@ if ($InstallIds -and $InstallIds.Count -gt 0) {
     }
     foreach ($target in $expanded) {
         $sel = $apps | Where-Object { $_.Id -eq $target -or $_.Key -eq $target } | Select-Object -First 1
-        if ($null -eq $sel) { Write-Output ("Unknown package: {0}" -f $target); continue }
+        if ($null -eq $sel) { Write-Output ("Unknown package: {0}" -f $target); $failed++; continue }
         if ($sel.Source -eq 'github' -and $sel.Id -eq 'GuloLab/CROW') {
-            Install-CrowLatest
+            if (-not (Install-CrowLatest)) { $failed++ }
             continue
         }
         if ([string]::IsNullOrWhiteSpace($wingetExe)) {
             Write-Output 'winget.exe not found.'
+            $failed++
             continue
         }
         Write-Output ("Installing {0} ({1})..." -f $sel.Label, $sel.Id)
@@ -209,8 +227,10 @@ if ($InstallIds -and $InstallIds.Count -gt 0) {
             Write-Output ("OK: {0}" -f $sel.Label)
         } else {
             Write-Output ("WARN: {0} exited with code {1}" -f $sel.Label, $rc)
+            $failed++
         }
     }
+    if ($failed -gt 0) { exit 1 }
     exit 0
 }
 
@@ -245,7 +265,7 @@ while ($true) {
     }
 
     if ($sel.Source -eq 'github' -and $sel.Id -eq 'GuloLab/CROW') {
-        Install-CrowLatest
+        $null = Install-CrowLatest
         Read-Host 'Press Enter to continue' | Out-Null
         continue
     }

@@ -5,7 +5,13 @@ param(
     [switch]$NoPrompt
 )
 
-$ErrorActionPreference = 'Continue'
+# A failed write stops here with exit code 1 instead of being followed by a success message
+$ErrorActionPreference = 'Stop'
+trap {
+    Write-Host ("FAILED: {0}" -f $_.Exception.Message) -ForegroundColor Red
+    if (-not $NoPrompt -and [string]::IsNullOrWhiteSpace($Action)) { Read-Host 'Press Enter to continue' | Out-Null }
+    exit 1
+}
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $p = New-Object Security.Principal.WindowsPrincipal($id)
 if ($Action -ne 'Status' -and -not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {

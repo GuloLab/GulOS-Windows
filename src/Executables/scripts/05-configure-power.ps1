@@ -15,11 +15,15 @@ Initialize-GulOSDirs
 
 if ($Action -eq 'FastStartupOff') {
     $powerKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power'
-    if (-not (Test-Path -LiteralPath $powerKey)) {
-        New-Item -Path $powerKey -Force | Out-Null
+    try {
+        if (-not (Test-Path -LiteralPath $powerKey)) {
+            New-Item -Path $powerKey -Force -ErrorAction Stop | Out-Null
+        }
+        New-ItemProperty -LiteralPath $powerKey -Name 'HiberbootEnabled' -PropertyType DWord -Value 0 -Force -ErrorAction Stop | Out-Null
+        Write-GulOSLog -Level OK -Component 'power' -Message 'Fast Startup disabled (HiberbootEnabled=0).'
+    } catch {
+        Write-GulOSLog -Level WARN -Component 'power' -Message ("Could not disable Fast Startup: {0}" -f $_.Exception.Message)
     }
-    New-ItemProperty -LiteralPath $powerKey -Name 'HiberbootEnabled' -PropertyType DWord -Value 0 -Force | Out-Null
-    Write-GulOSLog -Level OK -Component 'power' -Message 'Fast Startup disabled (HiberbootEnabled=0).'
     exit 0
 }
 
@@ -64,11 +68,14 @@ if ($Action -eq 'GulOSPlan') {
     & powercfg.exe /setacvalueindex $existingGuid 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0 | Out-Null
 
     & powercfg.exe /setactive $existingGuid | Out-Null
-    Write-GulOSLog -Level OK -Component 'power' -Message ("Activated power plan '{0}' ({1}). Existing plans untouched." -f $planName, $existingGuid)
+    if (((& powercfg.exe /getactivescheme) -join ' ') -match $existingGuid) {
+        Write-GulOSLog -Level OK -Component 'power' -Message ("Activated power plan '{0}' ({1}). Existing plans untouched." -f $planName, $existingGuid)
+    } else {
+        Write-GulOSLog -Level WARN -Component 'power' -Message ("Power plan '{0}' ({1}) could not be activated." -f $planName, $existingGuid)
+    }
 
     # Modern Standby (S0ix) Power Mode Overlay support
-    $sleepStates = (& powercfg.exe /a) -join ' '
-    if ($sleepStates -match 'S0') {
+    if (Test-ModernStandbyAvailable -PowercfgOutput (& powercfg.exe /a)) {
         $pmKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes'
         if (Test-Path -LiteralPath $pmKey) {
             # Best Performance overlay on AC
@@ -117,11 +124,14 @@ if ($Action -eq 'GulOSLaptopPlan') {
     & powercfg.exe /setdcvalueindex $existingGuid 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 1 | Out-Null
 
     & powercfg.exe /setactive $existingGuid | Out-Null
-    Write-GulOSLog -Level OK -Component 'power' -Message ("Activated power plan '{0}' ({1}). Existing plans untouched." -f $planName, $existingGuid)
+    if (((& powercfg.exe /getactivescheme) -join ' ') -match $existingGuid) {
+        Write-GulOSLog -Level OK -Component 'power' -Message ("Activated power plan '{0}' ({1}). Existing plans untouched." -f $planName, $existingGuid)
+    } else {
+        Write-GulOSLog -Level WARN -Component 'power' -Message ("Power plan '{0}' ({1}) could not be activated." -f $planName, $existingGuid)
+    }
 
     # Modern Standby (S0ix) Power Mode Overlay support (AC responsive, DC Better Battery)
-    $sleepStates = (& powercfg.exe /a) -join ' '
-    if ($sleepStates -match 'S0') {
+    if (Test-ModernStandbyAvailable -PowercfgOutput (& powercfg.exe /a)) {
         $pmKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes'
         if (Test-Path -LiteralPath $pmKey) {
             New-ItemProperty -LiteralPath $pmKey -Name 'ActiveOverlayAcPowerScheme' -PropertyType String -Value 'ded574b5-45a0-4f42-8737-46345c09c238' -Force -ErrorAction SilentlyContinue | Out-Null

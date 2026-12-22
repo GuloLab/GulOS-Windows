@@ -352,9 +352,17 @@ function New-ThemedModal {
         Timer = $null
         Proc = $null
         Mutated = $false
+        Writing = $false
     })
 
     $win.Add_Closing({
+        param($src, $e)
+        # Closing kills the running script: never do that silently halfway through a change
+        if ($state.Running -and $state.Writing -and
+            -not (Confirm-ModalAction -Owner $win -Strings $Strings -Message $Strings.dlg_confirm_close_running)) {
+            $e.Cancel = $true
+            return
+        }
         if ($null -ne $state.Timer) { try { $state.Timer.Stop() } catch { } }
         if ($null -ne $state.Proc -and -not $state.Proc.HasExited) {
             try { $state.Proc.Kill() } catch { }
@@ -390,6 +398,7 @@ function Invoke-ModalScript {
     }
     if (-not $AppendLog) { $Modal.Log.Clear() }
     $Modal.State.Running = $true
+    $Modal.State.Writing = [bool]$MarksMutated
     if ($MarksMutated) { $Modal.State.Mutated = $true }
     $Modal.Progress.Visibility = 'Visible'
     $Modal.Status.Text = $Modal.Strings.dlg_status_running
@@ -644,11 +653,11 @@ function Show-WinBrandingDialog {
     $bAll = New-ModalStyleButton -Text $Strings.dlg_act_brand_apply -Theme $Theme -Kind 'Primary'
     $bWp  = New-ModalStyleButton -Text $Strings.dlg_act_brand_wp -Theme $Theme -Kind 'Normal'
     $bClr = New-ModalStyleButton -Text $Strings.dlg_act_brand_clear -Theme $Theme -Kind 'Warn'
-    $bAll.Add_Click({ Invoke-ModalScript -Modal $m -ScriptPath $scriptPath -Arguments ('-Action Apply -Preset {0} -NoPrompt' -f [string]$cmbRes.SelectedItem) }.GetNewClosure())
-    $bWp.Add_Click({ Invoke-ModalScript -Modal $m -ScriptPath $scriptPath -Arguments ('-Action ApplyWallpaper -Preset {0} -NoPrompt' -f [string]$cmbRes.SelectedItem) }.GetNewClosure())
+    $bAll.Add_Click({ Invoke-ModalScript -Modal $m -ScriptPath $scriptPath -Arguments ('-Action Apply -Preset {0} -NoPrompt' -f [string]$cmbRes.SelectedItem) -MarksMutated }.GetNewClosure())
+    $bWp.Add_Click({ Invoke-ModalScript -Modal $m -ScriptPath $scriptPath -Arguments ('-Action ApplyWallpaper -Preset {0} -NoPrompt' -f [string]$cmbRes.SelectedItem) -MarksMutated }.GetNewClosure())
     $bClr.Add_Click({
         if (-not (Confirm-ModalAction -Owner $m.Window -Strings $Strings -Message $Strings.dlg_confirm_brand_clear)) { return }
-        Invoke-ModalScript -Modal $m -ScriptPath $scriptPath -Arguments '-Action ClearLockscreen -NoPrompt'
+        Invoke-ModalScript -Modal $m -ScriptPath $scriptPath -Arguments '-Action ClearLockscreen -NoPrompt' -MarksMutated
     }.GetNewClosure())
     foreach ($b in @($bAll, $bWp, $bClr)) { [void]$r2.Children.Add($b); [void]$m.State.ActionButtons.Add($b) }
     [void]$m.Controls.Children.Add($r2)

@@ -30,14 +30,14 @@ try {
     # ------------------------------------------------------------
     # Group 1: Repository validation
     # ------------------------------------------------------------
-    Write-Host "`n[1/6] Repository validation (validate-playbook.ps1)"
+    Write-Host "`n[1/7] Repository validation (validate-playbook.ps1)"
     & (Join-Path $repoRoot 'scripts\validate-playbook.ps1') -RepoRoot $repoRoot
     Assert-True ($LASTEXITCODE -eq 0) 'validate-playbook.ps1 exits with code 0'
 
     # ------------------------------------------------------------
     # Group 2: Color & DWord conversion math
     # ------------------------------------------------------------
-    Write-Host "`n[2/6] Color & REG_DWORD conversion math"
+    Write-Host "`n[2/7] Color & REG_DWORD conversion math"
     $abgrInt = [BitConverter]::ToInt32([byte[]](0xFF, 0x7A, 0x2F, 0xFF), 0)
     $abgrHex = ('0x{0:X8}' -f [BitConverter]::ToUInt32([BitConverter]::GetBytes($abgrInt), 0))
     Assert-True ($abgrHex -eq '0xFF2F7AFF') ("Horizon Orange ABGR conversion equals 0xFF2F7AFF (got {0})" -f $abgrHex)
@@ -86,7 +86,7 @@ try {
     # ------------------------------------------------------------
     # Group 3: Bloatware safety invariants
     # ------------------------------------------------------------
-    Write-Host "`n[3/6] Bloatware removal safety invariants"
+    Write-Host "`n[3/7] Bloatware removal safety invariants"
     $bloatText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\04-remove-bloatware.ps1') -Raw -Encoding ASCII
     Assert-True ($bloatText -notmatch 'Remove-Appx(?:Provisioned)?Package[^\r\n]*\*') 'No wildcard used in Remove-AppxPackage / Remove-AppxProvisionedPackage'
     $listMatch = [regex]::Match($bloatText, '(?s)\$packageLists\s*=\s*@\{(.*?)\n\}')
@@ -112,7 +112,7 @@ try {
     # ------------------------------------------------------------
     # Group 4: VPN / Virtual adapter exclusion regex
     # ------------------------------------------------------------
-    Write-Host "`n[4/6] VPN / Virtual adapter exclusion regex"
+    Write-Host "`n[4/7] VPN / Virtual adapter exclusion regex"
     $commonText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\common.ps1') -Raw -Encoding ASCII
     $rxMatch = [regex]::Match($commonText, "\`$excludePattern\s*=\s*'([^']+)'")
     Assert-True $rxMatch.Success 'Loaded $excludePattern from common.ps1'
@@ -147,7 +147,7 @@ try {
     # ------------------------------------------------------------
     # Group 5: End-to-end APBX build & archive integrity
     # ------------------------------------------------------------
-    Write-Host "`n[5/6] End-to-end APBX build & archive integrity"
+    Write-Host "`n[5/7] End-to-end APBX build & archive integrity"
     & (Join-Path $repoRoot 'scripts\build-apbx.ps1') -SkipValidation
     Assert-True ($LASTEXITCODE -eq 0) 'build-apbx.ps1 exits with code 0'
 
@@ -183,6 +183,7 @@ try {
             'Executables\scripts\07-install-everything-toolbar.ps1',
             'Executables\GulOS-Toolkit\Check-Drift.ps1',
             'Executables\GulOS-Toolkit\Manage-Apps.ps1',
+            'Executables\GulOS-Toolkit\Registry-State.ps1',
             'Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1',
             'Executables\GulOS-Toolkit\Toolkit-Dialogs.ps1',
             'Executables\GulOS-Toolkit\Launch-Toolkit.vbs',
@@ -232,7 +233,7 @@ try {
     # ------------------------------------------------------------
     # Group 6: Read-only Audit-System JSON contract & GUI SelfTest
     # ------------------------------------------------------------
-    Write-Host "`n[6/6] Read-only Audit-System JSON contract & GUI SelfTest"
+    Write-Host "`n[6/7] Read-only Audit-System JSON contract & GUI SelfTest"
     & (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1') -SelfTest
     Assert-True ($LASTEXITCODE -eq 0) 'GulOS-Toolkit-GUI.ps1 -SelfTest exits with code 0'
     $auditJson = Join-Path $tmpRoot 'audit.json'
@@ -261,10 +262,7 @@ try {
     Assert-True (($etText -notmatch 'Set-Service[^\r\n]*WSearch') -and ($etText -notmatch 'WSearch[^\r\n]*Disabled')) '07-install-everything-toolbar.ps1 does not disable WSearch'
 
     $pfText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\00-preflight-backup.ps1') -Raw -Encoding ASCII
-    $rbText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Restore-Baseline.ps1') -Raw -Encoding ASCII
-    Assert-True (($pfText -match 'TaskbarEndTask') -and ($pfText -match 'SearchboxTaskbarMode')) '00-preflight-backup.ps1 backs up TaskbarEndTask & SearchboxTaskbarMode'
-    Assert-True (($rbText -match 'TaskbarEndTask') -and ($rbText -match 'SearchboxTaskbarMode')) 'Restore-Baseline.ps1 restores TaskbarEndTask & SearchboxTaskbarMode'
-    Assert-True ($pfText -match 'ConvertTo-Json -InputObject @\(\$dnsBackup\)') '00-preflight-backup.ps1 uses ConvertTo-Json -InputObject for empty-safe dns.json'
+    Assert-True ($pfText -match 'ConvertTo-Json -InputObject @\(\$Items\)') '00-preflight-backup.ps1 uses ConvertTo-Json -InputObject for empty-safe JSON lists'
     $piText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\08-postinstall.ps1') -Raw -Encoding ASCII
     Assert-True ($piText -match 'UTF8Encoding') '08-postinstall.ps1 writes install-report.txt as UTF-8'
     Assert-True ($piText -match 'wscript\.exe' -and $piText -match 'Launch-Toolkit\.vbs') '08-postinstall.ps1 creates silent NoConsole VBS shortcut'
@@ -384,6 +382,12 @@ try {
         $snippet = Format-WingetSnippet -Lines @('-', '\', '|', '/', 'Failed when opening source(s)')
         Assert-True ($snippet -eq 'Failed when opening source(s)') ("Format-WingetSnippet strips spinner noise (got '{0}')" -f $snippet)
     }
+
+    # ------------------------------------------------------------
+    # Group 7: Backup, restore & honest success reporting
+    # ------------------------------------------------------------
+    Write-Host "`n[7/7] Backup, restore & honest success reporting"
+    . (Join-Path $testsDir 'Restore-Tests.ps1')
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) {
         Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue

@@ -95,42 +95,50 @@ function Test-AlternativeBrowserInstalled {
     return $null
 }
 
-$altBrowser = Test-AlternativeBrowserInstalled
-if ([string]::IsNullOrWhiteSpace($altBrowser)) {
-    $msg = 'No alternative browser detected. Aborting Microsoft Edge uninstall to keep the system usable. Applying debloat policies instead.'
+function Set-EdgeFallback {
+    # Edge stays installed: tell the user (flag read by 08-postinstall.ps1) and apply the debloat policies instead
+    param([string]$Reason)
+    $msg = "$Reason Edge debloat policies were applied instead."
+    try {
+        $edgePol = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
+        if (-not (Test-Path -LiteralPath $edgePol)) { New-Item -Path $edgePol -Force -ErrorAction Stop | Out-Null }
+        $defaults = @{
+            'DiagnosticData'                                = 0
+            'PersonalizationReportingEnabled'               = 0
+            'HubsSidebarEnabled'                            = 0
+            'ShoppingAssistantEnabled'                      = 0
+            'StartupBoostEnabled'                           = 0
+            'BackgroundModeEnabled'                         = 0
+            'EdgeCollectionsEnabled'                        = 0
+            'NewTabPageHideDefaultTopSites'                 = 1
+            'ShowRecommendationsEnabled'                    = 0
+            'SpotlightExperiencesAndRecommendationsEnabled' = 0
+            'HideFirstRunExperience'                        = 1
+        }
+        foreach ($name in $defaults.Keys) {
+            New-ItemProperty -LiteralPath $edgePol -Name $name -PropertyType DWord -Value $defaults[$name] -Force -ErrorAction Stop | Out-Null
+        }
+    } catch {
+        $msg = "$Reason Edge debloat policies could not be applied either: $($_.Exception.Message)"
+    }
     Write-GulOSLog -Level WARN -Component 'edge' -Message $msg
     Set-Content -LiteralPath $flagPath -Value $msg -Encoding ASCII
+}
 
-    # Safe fallback: apply core Edge debloat policies
-    $edgePol = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
-    if (-not (Test-Path -LiteralPath $edgePol)) {
-        New-Item -Path $edgePol -Force | Out-Null
-    }
-    $defaults = @{
-        'DiagnosticData'                  = 0
-        'PersonalizationReportingEnabled' = 0
-        'HubsSidebarEnabled'              = 0
-        'ShoppingAssistantEnabled'        = 0
-        'StartupBoostEnabled'             = 0
-        'BackgroundModeEnabled'           = 0
-        'EdgeCollectionsEnabled'          = 0
-        'NewTabPageHideDefaultTopSites'   = 1
-        'ShowRecommendationsEnabled'      = 0
-        'HideFirstRunExperience'          = 1
-    }
-    foreach ($name in $defaults.Keys) {
-        New-ItemProperty -LiteralPath $edgePol -Name $name -PropertyType DWord -Value $defaults[$name] -Force -ErrorAction SilentlyContinue | Out-Null
-    }
+$edgeAppDir = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application"
+$edgeExe = Join-Path $edgeAppDir 'msedge.exe'
+if (-not (Test-Path -LiteralPath $edgeExe)) {
+    Write-GulOSLog -Level INFO -Component 'edge' -Message 'Microsoft Edge is not installed.'
+    exit 0
+}
+
+$altBrowser = Test-AlternativeBrowserInstalled
+if ([string]::IsNullOrWhiteSpace($altBrowser)) {
+    Set-EdgeFallback 'No alternative browser detected: Microsoft Edge was kept so the system stays usable.'
     exit 0
 }
 
 Write-GulOSLog -Component 'edge' -Message ("Alternative browser detected: {0}. Proceeding with Edge uninstall (WebView2 preserved)." -f $altBrowser)
-
-$edgeAppDir = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application"
-if (-not (Test-Path -LiteralPath $edgeAppDir)) {
-    Write-GulOSLog -Level INFO -Component 'edge' -Message 'Microsoft Edge is not installed.'
-    exit 0
-}
 
 $setupExe = Get-ChildItem -Path $edgeAppDir -Filter 'setup.exe' -Recurse -ErrorAction SilentlyContinue |
     Where-Object { $_.Directory.Name -eq 'Installer' } |
@@ -138,15 +146,23 @@ $setupExe = Get-ChildItem -Path $edgeAppDir -Filter 'setup.exe' -Recurse -ErrorA
     Select-Object -First 1
 
 if ($null -eq $setupExe) {
-    Write-GulOSLog -Level WARN -Component 'edge' -Message 'Edge Installer setup.exe not found. Skipping uninstall.'
+    Set-EdgeFallback 'The Edge uninstaller (setup.exe) was not found: Microsoft Edge is still installed.'
     exit 0
 }
 
 try {
-    $proc = Start-Process -FilePath $setupExe.FullName -ArgumentList '--uninstall', '--system-level', '--verbose-logging', '--force-uninstall' -Wait -PassThru -WindowStyle Hidden
-    Write-GulOSLog -Level OK -Component 'edge' -Message ("Edge uninstall exited with code {0}. WebView2 left untouched." -f $proc.ExitCode)
+    $proc = Start-Process -FilePath $setupExe.FullName -ArgumentList '--uninstall', '--system-level', '--verbose-logging', '--force-uninstall' -Wait -PassThru -WindowStyle Hidden -ErrorAction Stop
+    $detail = "exit code $($proc.ExitCode)"
 } catch {
-    Write-GulOSLog -Level WARN -Component 'edge' -Message ("Edge uninstall failed: {0}" -f $_.Exception.Message)
+    $detail = $_.Exception.Message
+}
+
+# The exit code alone proves nothing: only a missing msedge.exe means that Edge is gone
+for ($i = 0; $i -lt 10 -and (Test-Path -LiteralPath $edgeExe); $i++) { Start-Sleep -Seconds 1 }
+if (Test-Path -LiteralPath $edgeExe) {
+    Set-EdgeFallback ("Windows refused to uninstall Microsoft Edge ({0}): it is still installed." -f $detail)
+} else {
+    Write-GulOSLog -Level OK -Component 'edge' -Message ("Microsoft Edge uninstalled ({0}). WebView2 left untouched." -f $detail)
 }
 
 exit 0

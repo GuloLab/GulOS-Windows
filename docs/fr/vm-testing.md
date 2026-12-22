@@ -24,7 +24,11 @@ Exécutez ce protocole sur **deux** snapshots Windows 11 24H2/25H2/26H2 avant to
 
 ## Checklist de vérification post-application
 
-- [ ] `C:\ProgramData\GulOS\Backups\baseline\` contient `services.json`, `tasks.json`, `power.json`, `dns.json` et `registry\*.reg`.
+- [ ] `C:\ProgramData\GulOS\Backups\baseline\` contient `services.json`, `tasks.json`, `power.json`, `dns.json` et `registry-values.json`.
+- [ ] `icacls C:\ProgramData\GulOS` : aucun droit d'écriture pour `BUILTIN\Utilisateurs`.
+- [ ] Bloquez la sauvegarde (créez un **fichier** `C:\ProgramData\GulOS\Backups` en administrateur) puis lancez le playbook : AME s'arrête et aucun réglage n'est appliqué.
+- [ ] `Restore-Baseline` -> **Tout restaurer** se termine par `Restore finished and verified`, puis fond d'écran, couleurs et menu contextuel d'origine sont revenus après reconnexion.
+- [ ] Avec un second compte Windows, vérifiez quels réglages utilisateur GulOS lui applique et ce qui est restauré.
 - [ ] Une seconde exécution crée un dossier daté sous `Backups\snapshots\` sans écraser `baseline\`.
 - [ ] `C:\ProgramData\GulOS\Logs\install-report.txt` existe et affiche l'état réel de sécurité.
 - [ ] `sfc /scannow` ne rapporte aucune violation d'intégrité.

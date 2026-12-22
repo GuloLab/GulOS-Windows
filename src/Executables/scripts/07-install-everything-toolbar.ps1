@@ -151,9 +151,9 @@ if ($everythingOk) {
     $evSvc = Get-Service -Name 'Everything' -ErrorAction SilentlyContinue
     if ($null -ne $evSvc) {
         try {
-            Set-Service -Name 'Everything' -StartupType Automatic -ErrorAction SilentlyContinue
+            Set-Service -Name 'Everything' -StartupType Automatic -ErrorAction Stop
             if ($evSvc.Status -ne 'Running') {
-                Start-Service -Name 'Everything' -ErrorAction SilentlyContinue
+                Start-Service -Name 'Everything' -ErrorAction Stop
             }
             Write-GulOSLog -Level OK -Component 'everything' -Message 'Everything indexing service ensured Automatic and started.'
         } catch {

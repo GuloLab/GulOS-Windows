@@ -6,3 +6,5 @@ actions:
       command: '& ".\scripts\00-preflight-backup.ps1"'
       exeDir: true
       wait: true
+      # No valid baseline backup = no installation
+      handleExitCodes: {'!0': halt}

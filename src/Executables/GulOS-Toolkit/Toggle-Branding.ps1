@@ -7,7 +7,13 @@ param(
     [switch]$NoPrompt
 )
 
-$ErrorActionPreference = 'Continue'
+# A failed write stops here with exit code 1 instead of being followed by a success message
+$ErrorActionPreference = 'Stop'
+trap {
+    Write-Host ("FAILED: {0}" -f $_.Exception.Message) -ForegroundColor Red
+    if (-not $NoPrompt -and [string]::IsNullOrWhiteSpace($Action)) { Read-Host 'Press Enter to continue' | Out-Null }
+    exit 1
+}
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $p = New-Object Security.Principal.WindowsPrincipal($id)
 if ($Action -ne 'Status' -and -not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -402,8 +408,7 @@ function Set-GulOSWallpaper {
     $res = Ensure-AdaptedVisualAsset -AssetsDir $assetsDir -Kind 'wallpaper' -Preset $Preset -ScreenWidth $scr.Width -ScreenHeight $scr.Height -OutputDir $assetsDir
     $wpPath = $res.Path
     if (-not (Test-Path -LiteralPath $wpPath)) {
-        Write-Host ("Wallpaper asset not found: {0}" -f $wpPath) -ForegroundColor Yellow
-        return
+        throw ("Wallpaper asset not found: {0}" -f $wpPath)
     }
     Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name 'WallPaper' -Value $wpPath
     Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name 'WallpaperStyle' -Value '10'
@@ -422,8 +427,7 @@ function Set-GulOSLockscreen {
     $res = Ensure-AdaptedVisualAsset -AssetsDir $assetsDir -Kind 'lockscreen' -Preset $Preset -ScreenWidth $scr.Width -ScreenHeight $scr.Height -OutputDir $assetsDir
     $lsPath = $res.Path
     if (-not (Test-Path -LiteralPath $lsPath)) {
-        Write-Host ("Lockscreen asset not found: {0}" -f $lsPath) -ForegroundColor Yellow
-        return
+        throw ("Lockscreen asset not found: {0}" -f $lsPath)
     }
     $edId = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'EditionID' -ErrorAction SilentlyContinue).EditionID
     if ($edId -match '^(?i)Core') {
@@ -441,9 +445,10 @@ function Set-GulOSLockscreen {
 
 function Clear-GulOSLockscreen {
     if (Test-Path -LiteralPath $cspKey) {
-        Remove-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImagePath' -ErrorAction SilentlyContinue
-        Remove-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageUrl' -ErrorAction SilentlyContinue
-        Remove-ItemProperty -LiteralPath $cspKey -Name 'LockScreenImageStatus' -ErrorAction SilentlyContinue
+        $present = (Get-Item -LiteralPath $cspKey).GetValueNames()
+        foreach ($name in @('LockScreenImagePath', 'LockScreenImageUrl', 'LockScreenImageStatus')) {
+            if ($present -contains $name) { Remove-ItemProperty -LiteralPath $cspKey -Name $name }
+        }
     }
     Write-Host 'Cleared PersonalizationCSP lockscreen override. Windows Settings now controls lockscreen.' -ForegroundColor Green
 }

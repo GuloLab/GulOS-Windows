@@ -13,7 +13,7 @@ GulOS-Windows/
 │   │   ├── main.yml                  # Point d'entrée TrustedUninstaller (format AME moderne)
 │   │   ├── custom.yml                # Wrapper legacy déléguant à main.yml
 │   │   └── tweaks/
-│   │       ├── 00-preflight-backup/  # Vérif build, point de restauration, baseline + appearance.json, audit avant
+│   │       ├── 00-preflight-backup/  # Vérif build, point de restauration, baseline, audit avant
 │   │       ├── 01-telemetry/         # DataCollection, CEIP, AppCompat, tâches, pubs/suggestions
 │   │       ├── 02-privacy-network/   # ID pub, Bing Search OFF, LLMNR/WPAD, DoH/MAC optionnels
 │   │       ├── 03-security/          # SMBv1/AutoRun, hygiène WU, bascule VBS optionnelle
@@ -50,7 +50,7 @@ Les archives `.apbx` sont créées avec `7z.exe a -tzip -pmalte` (chiffrement Zi
 
 | Chemin | Rôle |
 | :--- | :--- |
-| `C:\ProgramData\GulOS\Backups\baseline\` | Sauvegarde initiale immuable (`services.json`, `tasks.json`, `power.json`, `dns.json`, `appearance.json`, `registry\*.reg`) |
+| `C:\ProgramData\GulOS\Backups\baseline\` | Sauvegarde initiale immuable (`services.json`, `tasks.json`, `power.json`, `dns.json`, `registry-values.json`) |
 | `C:\ProgramData\GulOS\Backups\snapshots\<timestamp>\` | Sauvegardes des ré-exécutions ultérieures (n'écrase jamais `baseline\`) |
 | `C:\ProgramData\GulOS\Assets\` | Assets DA (`icon.ico`, `wallpaper.png`, `lockscreen.png`) utilisés par le raccourci et `Toggle-Branding.ps1` |
 | `C:\ProgramData\GulOS\Logs\install.log` | Journal d'exécution horodaté |

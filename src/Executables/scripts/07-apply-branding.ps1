@@ -345,6 +345,13 @@ function Ensure-AdaptedVisualAsset {
     }
 }
 
+# From here on a failed write must never be followed by an OK line
+$ErrorActionPreference = 'Stop'
+trap {
+    Write-GulOSLog -Level WARN -Component 'branding' -Message ("Mode {0} failed: {1}" -f $Mode, $_.Exception.Message)
+    exit 0
+}
+
 if ($Mode -eq 'CopyAssets') {
     Copy-GulOSAssets
     exit 0

@@ -13,7 +13,7 @@ GulOS-Windows/
 │   │   ├── main.yml                  # TrustedUninstaller entry point (modern AME format)
 │   │   ├── custom.yml                # Legacy wrapper delegating to main.yml
 │   │   └── tweaks/
-│   │       ├── 00-preflight-backup/  # Build check, restore point, baseline + appearance.json, before audit
+│   │       ├── 00-preflight-backup/  # Build check, restore point, baseline, before audit
 │   │       ├── 01-telemetry/         # DataCollection, CEIP, AppCompat, tasks, ads/suggestions
 │   │       ├── 02-privacy-network/   # Privacy IDs, Bing Search off, LLMNR/WPAD, optional DoH/MAC
 │   │       ├── 03-security/          # SMBv1/AutoRun hardening, WU hygiene, optional VBS toggle
@@ -50,7 +50,7 @@ Archives are created with `7z.exe a -tzip -pmalte` (standard ZipCrypto encryptio
 
 | Path | Purpose |
 | :--- | :--- |
-| `C:\ProgramData\GulOS\Backups\baseline\` | Immutable first-run backup (`services.json`, `tasks.json`, `power.json`, `dns.json`, `appearance.json`, `registry\*.reg`) |
+| `C:\ProgramData\GulOS\Backups\baseline\` | Immutable first-run backup (`services.json`, `tasks.json`, `power.json`, `dns.json`, `registry-values.json`) |
 | `C:\ProgramData\GulOS\Backups\snapshots\<timestamp>\` | Subsequent run backups (never overwrite `baseline\`) |
 | `C:\ProgramData\GulOS\Assets\` | Brand assets (`icon.ico`, `wallpaper.png`, `lockscreen.png`) used by the shortcut and `Toggle-Branding.ps1` |
 | `C:\ProgramData\GulOS\Logs\install.log` | Timestamped execution log |

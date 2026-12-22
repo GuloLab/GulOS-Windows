@@ -91,7 +91,7 @@ foreach ($adapter in $adapters) {
             $globalV6 = @(Get-NetIPAddress -InterfaceIndex $adapter.ifIndex -AddressFamily IPv6 -ErrorAction SilentlyContinue |
                 Where-Object { $_.PrefixOrigin -ne 'WellKnown' -and $_.AddressState -eq 'Preferred' -and $_.IPAddress -notmatch '^fe80:' })
             if ($globalV6.Count -gt 0) {
-                Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses ($cfg.V4 + $cfg.V6) -ErrorAction SilentlyContinue
+                Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses ($cfg.V4 + $cfg.V6) -ErrorAction Stop
                 Write-GulOSLog -Level OK -Component 'doh' -Message ("Applied IPv6 DoH DNS ({0}) to: {1}" -f $Provider, $adapter.Name)
             } else {
                 Write-GulOSLog -Level INFO -Component 'doh' -Message ("No routable IPv6 address on {0}; IPv4-only DoH DNS configured." -f $adapter.Name)

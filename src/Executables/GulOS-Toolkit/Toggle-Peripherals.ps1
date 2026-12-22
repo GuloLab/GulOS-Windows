@@ -22,21 +22,30 @@ function Switch-ServiceState {
     $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
     if ($null -eq $svc) {
         Write-Host ("Service not found: {0}" -f $ServiceName) -ForegroundColor Yellow
-        return
+        return $false
     }
     $cim = Get-CimInstance -ClassName Win32_Service -Filter "Name='$ServiceName'" -ErrorAction SilentlyContinue
-    if ($cim.StartMode -eq 'Disabled') {
-        Set-Service -Name $ServiceName -StartupType $EnableStartup -ErrorAction SilentlyContinue
-        Start-Service -Name $ServiceName -ErrorAction SilentlyContinue
-        Write-Host ("Enabled and started {0} ({1})." -f $ServiceName, $EnableStartup) -ForegroundColor Green
-    } else {
-        Stop-Service -Name $ServiceName -Force -ErrorAction SilentlyContinue
-        Set-Service -Name $ServiceName -StartupType Disabled -ErrorAction SilentlyContinue
-        Write-Host ("Stopped and disabled {0}." -f $ServiceName) -ForegroundColor Yellow
+    try {
+        if ($cim.StartMode -eq 'Disabled') {
+            Set-Service -Name $ServiceName -StartupType $EnableStartup -ErrorAction Stop
+            Start-Service -Name $ServiceName -ErrorAction Stop
+            Write-Host ("Enabled and started {0} ({1})." -f $ServiceName, $EnableStartup) -ForegroundColor Green
+        } else {
+            # Disable first: a service that refuses to stop now will at least stay off after a reboot
+            Set-Service -Name $ServiceName -StartupType Disabled -ErrorAction Stop
+            Stop-Service -Name $ServiceName -Force -ErrorAction Stop
+            Write-Host ("Stopped and disabled {0}." -f $ServiceName) -ForegroundColor Yellow
+        }
+        return $true
+    } catch {
+        $now = (Get-CimInstance -ClassName Win32_Service -Filter "Name='$ServiceName'" -ErrorAction SilentlyContinue)
+        Write-Host ("FAILED on {0}: {1} Current state: {2} / {3}." -f $ServiceName, $_.Exception.Message, $now.StartMode, $now.State) -ForegroundColor Red
+        return $false
     }
 }
 
 if (-not [string]::IsNullOrWhiteSpace($Action)) {
+    $ok = $true
     switch ($Action) {
         'Status' {
             foreach ($pair in @(
@@ -49,10 +58,11 @@ if (-not [string]::IsNullOrWhiteSpace($Action)) {
                 Write-Output ("{0,-16} ({1}): {2}" -f $pair.Label, $pair.Name, $info)
             }
         }
-        'ToggleSpooler'   { Switch-ServiceState -ServiceName 'Spooler' -EnableStartup 'Automatic' }
-        'ToggleBluetooth' { Switch-ServiceState -ServiceName 'bthserv' -EnableStartup 'Manual' }
-        'ToggleSearch'    { Switch-ServiceState -ServiceName 'WSearch' -EnableStartup 'Automatic' }
+        'ToggleSpooler'   { $ok = Switch-ServiceState -ServiceName 'Spooler' -EnableStartup 'Automatic' }
+        'ToggleBluetooth' { $ok = Switch-ServiceState -ServiceName 'bthserv' -EnableStartup 'Manual' }
+        'ToggleSearch'    { $ok = Switch-ServiceState -ServiceName 'WSearch' -EnableStartup 'Automatic' }
     }
+    if (-not $ok) { exit 1 }
     exit 0
 }
 
@@ -72,9 +82,9 @@ while ($true) {
     $c = Read-Host 'Select'
 
     switch ($c) {
-        '1' { Switch-ServiceState -ServiceName 'Spooler' -EnableStartup 'Automatic' }
-        '2' { Switch-ServiceState -ServiceName 'bthserv' -EnableStartup 'Manual' }
-        '3' { Switch-ServiceState -ServiceName 'WSearch' -EnableStartup 'Automatic' }
+        '1' { $null = Switch-ServiceState -ServiceName 'Spooler' -EnableStartup 'Automatic' }
+        '2' { $null = Switch-ServiceState -ServiceName 'bthserv' -EnableStartup 'Manual' }
+        '3' { $null = Switch-ServiceState -ServiceName 'WSearch' -EnableStartup 'Automatic' }
         '0' { return }
         default { Write-Host 'Invalid choice.' -ForegroundColor Yellow }
     }
