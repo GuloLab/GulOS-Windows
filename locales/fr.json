@@ -3,7 +3,7 @@
   "description": "Le playbook GulOS FOR WINDOWS optimise Windows 11 (24H2/25H2/26H2, Home & Pro) tout en préservant Defender, le Pare-feu, SmartScreen, l'UAC, VBS/HVCI et les mises à jour de sécurité par défaut. Conçu pour être Safe In-Place sur un Windows ayant déjà du vécu, avec sauvegarde baseline automatique et GulOS Toolkit réversible.",
   "details": "Safe In-Place : crée un point de restauration système et une sauvegarde baseline immuable dans C:\\ProgramData\\GulOS\\Backups\\baseline avant toute modification. Préserve vos fichiers, OneDrive, le Store, WebView2, les pilotes OEM et vos DNS/VPN personnalisés. Pensez à réactiver la protection temps réel de Windows Defender après AME Wizard si elle est restée désactivée.",
 
-  "page_dns_description": "DNS chiffré (DoH) pour cartes physiques en DHCP uniquement.",
+  "page_dns_description": "DNS chiffré pour cartes physiques en DHCP ; en clair si le DoH échoue.",
   "opt_dns_keep": "Conserver le DNS actuel (recommandé)",
   "opt_dns_quad9": "Quad9 DoH (9.9.9.9 — anti-malware)",
   "opt_dns_cloudflare": "Cloudflare DoH (1.1.1.1 — rapide)",

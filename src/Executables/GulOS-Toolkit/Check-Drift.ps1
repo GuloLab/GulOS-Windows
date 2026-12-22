@@ -28,6 +28,12 @@ $expectedReg = @(
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters'; Name = 'SMB1'; Type = 'DWord'; Value = 0 }
 )
 
+# Toggle-WUDrivers writes an explicit 0 when the user allows driver updates: that is a choice, not a drift
+$driversAllowed = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name 'ExcludeWUDriversInQualityUpdate' -ErrorAction SilentlyContinue).ExcludeWUDriversInQualityUpdate -eq 0
+if ($driversAllowed) {
+    $expectedReg = @($expectedReg | Where-Object { @('ExcludeWUDriversInQualityUpdate', 'SearchOrderConfig') -notcontains $_.Name })
+}
+
 $expectedSvc = @(
     @{ Name = 'DiagTrack'; StartMode = 'Disabled'; StartupType = 'Disabled' },
     @{ Name = 'dmwappushservice'; StartMode = 'Disabled'; StartupType = 'Disabled' },
@@ -71,6 +77,7 @@ if (-not $Quiet) {
     Write-Host '--- GulOS Drift Check (Post-Windows Update) ---' -ForegroundColor Cyan
     Write-Host ("Registry checks : {0} ok / {1} drifted" -f ($expectedReg.Count - $regDrift.Count), $regDrift.Count)
     Write-Host ("Service checks  : {0} ok / {1} drifted" -f ($expectedSvc.Count - $svcDrift.Count), $svcDrift.Count)
+    if ($driversAllowed) { Write-Host 'Driver updates  : allowed by you in the Toolkit, not checked' }
     if ($regDrift.Count -gt 0) {
         Write-Host "`nDrifted registry values:" -ForegroundColor Yellow
         foreach ($d in $regDrift) {

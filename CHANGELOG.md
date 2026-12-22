@@ -27,12 +27,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Widgets and legacy AppCompat tasks are handled without errors on 26H2, where Windows protects or removes them.
 - DoH setup checks name resolution afterwards and rolls back to DHCP DNS when it fails.
 - Installers run in the signed-in user's context, and feature page texts respect AME Wizard 0.8.4 limits.
+- Driver updates allowed in the Toolkit are no longer reported as drift, nor blocked again by re-apply.
 - A release publishes only the packages of its own version, all listed in `SHA256SUMS.txt`; `playbook.conf`, Toolkit, logs and reports show the same version.
 
 ### Changed
 - CROW (GuloLab) replaces ShareX in the optional apps, installed after a SHA-256 check.
+- WPAD is turned off with `DisableWpad`, the value documented by Microsoft for WinHTTP; `WpadOverride` is not documented.
+- The DNS page says that Windows falls back to plain DNS when DoH fails.
 - The version is written only in `src\playbook.conf.template`; `build-apbx.ps1` no longer accepts `-Version`.
 - Sharper 1440p, 4K and ultra-wide wallpapers.
+
+### Removed
+- MMCSS `GPU Priority`, `SFIO Priority` and `Priority`: Microsoft documents the first two as unused, and the third as ignored when the category is High.
+- `NoAutoRebootWithLoggedOnUsers`: Microsoft says legacy restart policies do not apply to Windows 11 and may block update restarts.
 
 ## [0.2.0] - 2026-12-21
 

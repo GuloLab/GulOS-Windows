@@ -5,8 +5,9 @@ actions:
   # Disable LLMNR multicast name resolution (spoofing surface reduction)
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient', value: 'EnableMulticast', type: REG_DWORD, data: '0'}
 
-  # Disable WPAD auto-proxy discovery (does not alter manual proxy settings)
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad', value: 'WpadOverride', type: REG_DWORD, data: '1'}
+  # Disable WPAD auto-proxy discovery for WinHTTP clients (does not alter manual proxy settings)
+  # https://learn.microsoft.com/troubleshoot/windows-server/networking/disable-http-proxy-auth-features
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\WinHttp', value: 'DisableWpad', type: REG_DWORD, data: '1'}
 
   # Disable Wi-Fi Sense / hotspot reporting
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WcmSvc\wifinetworkmanager\config', value: 'AutoConnectAllowedOEM', type: REG_DWORD, data: '0'}

@@ -191,6 +191,8 @@ try {
             'Executables\GulOS-Toolkit\Manage-Apps.ps1',
             'Executables\GulOS-Toolkit\Registry-State.ps1',
             'Executables\GulOS-Toolkit\version.txt',
+            'Executables\GulOS-Toolkit\Visual-Assets.ps1',
+            'Executables\GulOS-Toolkit\Toolkit-Common.ps1',
             'Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1',
             'Executables\GulOS-Toolkit\Toolkit-Dialogs.ps1',
             'Executables\GulOS-Toolkit\Launch-Toolkit.vbs',
@@ -298,12 +300,8 @@ try {
         }
     }
     $brandPath = Join-Path $repoRoot 'src\Executables\scripts\07-apply-branding.ps1'
-    $bt = $null; $bp = $null
-    $bAst = [System.Management.Automation.Language.Parser]::ParseFile($brandPath, [ref]$bt, [ref]$bp)
-    $resFn = $bAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Resolve-GulOSVisualAsset' }, $true)
-    Assert-True ($null -ne $resFn) 'Resolve-GulOSVisualAsset found in 07-apply-branding.ps1'
-    if ($null -ne $resFn) {
-        Invoke-Expression $resFn.Extent.Text
+    . (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Visual-Assets.ps1')
+    & {
         $assetsReal = Join-Path $repoRoot 'src\Executables\GulOS-Assets'
         $resCases = @(
             @{ W = 1920; H = 1080; Exp = 'FHD' },
@@ -317,10 +315,7 @@ try {
             Assert-True ($got.Preset -eq $rc.Exp) ("Auto resolution {0}x{1} -> {2} (got {3})" -f $rc.W, $rc.H, $rc.Exp, $got.Preset)
         }
     }
-    $adaptFn = $bAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Ensure-AdaptedVisualAsset' }, $true)
-    Assert-True ($null -ne $adaptFn) 'Ensure-AdaptedVisualAsset found in 07-apply-branding.ps1'
-    if ($null -ne $resFn -and $null -ne $adaptFn) {
-        Invoke-Expression $adaptFn.Extent.Text
+    & {
         $assetsReal = Join-Path $repoRoot 'src\Executables\GulOS-Assets'
         $wpOut = Join-Path $tmpRoot 'wp-adapt'
         $exactRes = Ensure-AdaptedVisualAsset -AssetsDir $assetsReal -Kind 'wallpaper' -Preset 'Auto' -ScreenWidth 3440 -ScreenHeight 1440 -OutputDir $wpOut

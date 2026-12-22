@@ -42,6 +42,27 @@ foreach ($sf in (Get-ChildItem -Path $execDir -Filter '*.ps1' -Recurse)) {
 }
 Assert-True ($uncovered.Count -eq 0) ("All registry values written by scripts are backed up (missing: {0})" -f ($uncovered -join '; '))
 
+$placebos = @(Get-ChildItem -Path (Join-Path $repoRoot 'src\Configuration') -Filter '*.yml' -Recurse | Select-String -Pattern "value: '(GPU Priority|SFIO Priority|Priority|WpadOverride|NoAutoRebootWithLoggedOnUsers)'")
+Assert-True ($placebos.Count -eq 0) ("No setting that Microsoft documents as unused or inapplicable (found: {0})" -f $placebos.Count)
+
+# ---- No copy-pasted function: shared code goes to common.ps1 or a dot-sourced Toolkit file ----
+$copies = @(Get-ChildItem -Path $execDir -Filter '*.ps1' -Recurse | ForEach-Object {
+        $fAst = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$null)
+        $fAst.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $false)
+    } | Group-Object -Property { $_.Extent.Text -replace '\s+', ' ' } | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Group[0].Name })
+Assert-True ($copies.Count -eq 0) ("No function is copied between scripts (found: {0})" -f ($copies -join ', '))
+
+# ---- Drift check: driver updates allowed by the user are not a drift ----
+& {
+    function Test-Path { $true }
+    function Get-CimInstance { }
+    foreach ($case in @(@{ Exclude = 0; Drift = $false }, @{ Exclude = 1; Drift = $true })) {
+        function Get-ItemProperty { param($LiteralPath, $Name) [PSCustomObject]@{ $Name = $(if ($Name -eq 'ExcludeWUDriversInQualityUpdate') { $case.Exclude } else { 1 }) } }
+        $driftOut = (& (Join-Path $toolkitDir 'Check-Drift.ps1') -CheckOnly 6>&1) -join "`n"
+        Assert-True ($driftOut -match 'AllowTelemetry' -and ($driftOut -match 'SearchOrderConfig') -eq $case.Drift) ("Check-Drift with ExcludeWUDrivers={0}: driver search reported as drift = {1}" -f $case.Exclude, $case.Drift)
+    }
+}
+
 # ---- Registry round trip in a private hive ----
 Add-Type -Namespace GulOSTests -Name AppHive -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("advapi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]

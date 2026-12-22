@@ -39,6 +39,9 @@ Exécutez ce protocole sur **deux** snapshots Windows 11 24H2/25H2/26H2 avant to
   - `AllowTelemetry = 0`, `ExcludeWUDriversInQualityUpdate = 1`, `DODownloadMode = 0`.
   - Tâches télémétrie ciblées désactivées (`14 / 14` lorsqu'elles existent).
   - Nombre de processus et RAM au repos inférieurs ou égaux.
+- [ ] `DisableWpad = 1` sous `Internet Settings\WinHttp` ; Windows Update, le Store et `winget` se connectent toujours (tester derrière un proxy WPAD si possible).
+- [ ] Autorisez les pilotes dans le Toolkit, puis lancez la vérification de dérive : ils ne sont pas signalés, et « Réappliquer » ne les bloque pas de nouveau.
+- [ ] Fond d'écran, écran de verrouillage et Toolkit (interface et `--cli`) fonctionnent toujours après une installation complète.
 - [ ] Le Microsoft Store s'ouvre, Winget fonctionne, Calculatrice/Photos/Terminal s'ouvrent.
 - [ ] Lancez `GulOS Toolkit` depuis le Menu Démarrer et testez `Toggle-WUDrivers`, `Toggle-MPO`, `Toggle-Peripherals` et `Restore-Baseline` (sur un snapshot jetable).
 - [ ] Mesurez CPU/RAM au repos et, si pertinent, la latence DPC (LatencyMon) avant/après redémarrage.

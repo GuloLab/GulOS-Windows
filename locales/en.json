@@ -3,7 +3,7 @@
   "description": "GulOS FOR WINDOWS Playbook optimizes Windows 11 (24H2/25H2/26H2, Home & Pro) while preserving Defender, Firewall, SmartScreen, UAC, VBS/HVCI and Windows Update security by default. Built to be Safe In-Place on existing Windows installations with automatic baseline backups and the reversible GulOS Toolkit.",
   "details": "Safe In-Place: creates a System Restore point and an immutable baseline backup in C:\\ProgramData\\GulOS\\Backups\\baseline before changing anything. Preserves user files, OneDrive, Store, WebView2, OEM drivers and VPN/custom DNS settings. Remember to re-enable Windows Defender real-time protection after AME Wizard finishes if prompted.",
 
-  "page_dns_description": "Encrypted DNS (DoH) for active physical DHCP adapters.",
+  "page_dns_description": "Encrypted DNS for physical DHCP adapters; plain DNS if encryption fails.",
   "opt_dns_keep": "Keep current DNS (recommended)",
   "opt_dns_quad9": "Quad9 DoH (9.9.9.9 — anti-malware)",
   "opt_dns_cloudflare": "Cloudflare DoH (1.1.1.1 — fast)",

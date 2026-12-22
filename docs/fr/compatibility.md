@@ -22,9 +22,10 @@ GulOS maintient la sécurité noyau Windows intacte par défaut, évitant les co
 
 ## VPN, DNS personnalisés & résolveurs locaux
 
-- Le DoH optionnel (`dns-quad9`, `dns-cloudflare`, `dns-mullvad`) n'est appliqué **qu'aux interfaces physiques actives en DHCP sans DNS statique**.
+- Le DoH optionnel (`dns-quad9`, `dns-cloudflare`, `dns-mullvad`) n'est appliqué **qu'aux interfaces physiques actives en DHCP sans DNS statique**. Si le serveur DoH ne répond pas, Windows repasse en DNS classique, non chiffré.
 - Les adaptateurs correspondant à `TAP`, `TUN`, `Wintun`, `WireGuard`, `Tailscale`, `ZeroTier`, `OpenVPN`, `Hyper-V`, `vEthernet`, `WSL`, `Loopback`, `VMware`, `VirtualBox`, `Bluetooth`, `Cisco`, `Fortinet`, `AnyConnect`, `NordLynx`, `Proton` sont explicitement ignorés.
 - Les configurations Pi-hole / AdGuard Home / DNS d'entreprise restent intactes.
+- La découverte automatique de proxy WPAD est coupée pour les applications WinHTTP (`DisableWpad=1`). Sur un réseau d'entreprise qui en dépend, configurez le proxy à la main ou utilisez `Restore Baseline`.
 
 ## PC Windows ayant déjà du vécu
 

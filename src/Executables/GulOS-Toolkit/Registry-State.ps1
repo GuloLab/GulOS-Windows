@@ -4,6 +4,7 @@
 # Every registry value written by the playbook or a Toolkit toggle MUST be listed below:
 # it is the only thing that makes the change reversible (enforced by tests\Run-Tests.ps1).
 # HKCU entries are saved for every loaded user hive. '*' matches one existing subkey level.
+# Values marked 'legacy' are no longer written: they stay listed so installs made by v0.2.0 can be reverted.
 
 $script:GulOSRegistryTargets = @{
     Registry   = @{
@@ -27,7 +28,8 @@ $script:GulOSRegistryTargets = @{
         )
         # 02 Privacy & network
         'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient' = @('EnableMulticast')
-        'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad' = @('WpadOverride')
+        'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\WinHttp' = @('DisableWpad')
+        'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad' = @('WpadOverride') # legacy
         'HKLM\SOFTWARE\Microsoft\WcmSvc\wifinetworkmanager\config' = @('AutoConnectAllowedOEM')
         'HKLM\SOFTWARE\Microsoft\PolicyManager\default\WiFi\AllowWiFiHotSpotReporting' = @('value')
         'HKLM\SYSTEM\CurrentControlSet\Control\Remote Assistance' = @('fAllowToGetHelp')
@@ -47,7 +49,7 @@ $script:GulOSRegistryTargets = @{
         'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard' = @('EnableVirtualizationBasedSecurity')
         'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' = @('Enabled')
         'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' = @('ExcludeWUDriversInQualityUpdate')
-        'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' = @('NoAutoRebootWithLoggedOnUsers')
+        'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' = @('NoAutoRebootWithLoggedOnUsers') # legacy
         'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching' = @('SearchOrderConfig')
         'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata' = @('PreventDeviceMetadataFromNetwork')
         'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization' = @('DODownloadMode')
@@ -69,7 +71,7 @@ $script:GulOSRegistryTargets = @{
         'HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR' = @('AppCaptureEnabled')
         'HKCU\Software\Microsoft\DirectX\UserGpuPreferences' = @('DirectXUserGlobalSettings')
         'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' = @('SystemResponsiveness')
-        'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' = @('GPU Priority', 'Priority', 'Scheduling Category', 'SFIO Priority')
+        'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games' = @('Scheduling Category', 'GPU Priority', 'Priority', 'SFIO Priority') # legacy: all but the first
         'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power' = @('HiberbootEnabled')
         'HKLM\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes' = @('ActiveOverlayAcPowerScheme', 'ActiveOverlayDcPowerScheme')
         'HKLM\SOFTWARE\Microsoft\Windows\Dwm' = @('OverlayTestMode')

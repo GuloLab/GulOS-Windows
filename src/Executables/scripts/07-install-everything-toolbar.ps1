@@ -18,33 +18,6 @@ $installedFlag = Join-Path $script:GulOSLogsDir 'everything-toolbar-installed.fl
 if (Test-Path -LiteralPath $skippedFlag) { Remove-Item -LiteralPath $skippedFlag -Force -ErrorAction SilentlyContinue }
 if (Test-Path -LiteralPath $installedFlag) { Remove-Item -LiteralPath $installedFlag -Force -ErrorAction SilentlyContinue }
 
-function Find-WingetExe {
-    if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
-        $aliasPath = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
-        if (Test-Path -LiteralPath $aliasPath) { return $aliasPath }
-    }
-    $cmd = Get-Command -Name 'winget.exe' -ErrorAction SilentlyContinue
-    if ($null -ne $cmd -and -not [string]::IsNullOrWhiteSpace($cmd.Source)) {
-        return $cmd.Source
-    }
-    try {
-        Add-AppxPackage -RegisterByFamilyName -MainPackage 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe' -ErrorAction SilentlyContinue
-        if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
-            $aliasPath = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
-            if (Test-Path -LiteralPath $aliasPath) { return $aliasPath }
-        }
-    } catch { }
-    $appDirs = Get-ChildItem -Path "$env:ProgramFiles\WindowsApps" -Filter 'Microsoft.DesktopAppInstaller_*_x64__8wekyb3d8bbwe' -Directory -ErrorAction SilentlyContinue |
-        Sort-Object -Property Name -Descending
-    foreach ($d in $appDirs) {
-        $candidate = Join-Path $d.FullName 'winget.exe'
-        if (Test-Path -LiteralPath $candidate) {
-            return $candidate
-        }
-    }
-    return $null
-}
-
 function Get-InteractiveUserProfileDir {
     param([string]$UserSid)
     if (-not [string]::IsNullOrWhiteSpace($UserSid)) {

@@ -1,10 +1,7 @@
 ---
 title: Windows Update Hygiene
-description: Keeps all Windows security updates active, prevents forced reboots while logged in, disables P2P Delivery Optimization and blocks driver overwrites.
+description: Keeps all Windows security updates active, disables P2P Delivery Optimization and blocks driver overwrites.
 actions:
-  # No forced automatic reboot while a user is signed in
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', value: 'NoAutoRebootWithLoggedOnUsers', type: REG_DWORD, data: '1'}
-
   # Exclude drivers from Windows Update quality updates (Pro/Enterprise policy)
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', value: 'ExcludeWUDriversInQualityUpdate', type: REG_DWORD, data: '1'}
 

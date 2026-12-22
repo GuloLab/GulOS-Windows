@@ -34,5 +34,6 @@ sur des PC réels. Priorités : réversibilité, sécurité, puis performances.
 - Le pilote UCPD refuse à PowerShell d'écrire `TaskbarDa` et `Dsh\AllowNewsAndInterests`,
   même dans une ruche privée : ce refus n'est pas un bug du script.
 - AME ignore un code de sortie non nul, sauf avec `handleExitCodes` dans le YAML.
-- Le Toolkit installé n'a pas accès à `scripts/common.ps1`.
+- Le Toolkit installé n'a pas accès à `scripts/common.ps1` : le code partagé va dans
+  `GulOS-Toolkit/` (`Registry-State.ps1`, `Visual-Assets.ps1`).
 - Shell : chemins absolus, pas de `cd` dans des appels parallèles.

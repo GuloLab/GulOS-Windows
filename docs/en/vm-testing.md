@@ -39,6 +39,9 @@ Run this protocol against **two** Windows 11 24H2/25H2/26H2 snapshots before tag
   - `AllowTelemetry = 0`, `ExcludeWUDriversInQualityUpdate = 1`, `DODownloadMode = 0`.
   - Targeted telemetry tasks disabled (`14 / 14` where present).
   - Lower or equal idle process count and RAM footprint.
+- [ ] `DisableWpad = 1` under `Internet Settings\WinHttp`; Windows Update, Store and `winget` still connect (test behind a WPAD proxy if you have one).
+- [ ] Allow driver updates in the Toolkit, then run the drift check: they are not reported, and re-apply does not block them again.
+- [ ] Wallpaper, lockscreen and Toolkit (GUI and `--cli`) still work after a full install.
 - [ ] Microsoft Store opens, Winget updates work, Calculator/Photos/Terminal open.
 - [ ] Launch `GulOS Toolkit` from Start Menu and test `Toggle-WUDrivers`, `Toggle-MPO`, `Toggle-Peripherals` and `Restore-Baseline` (restore test on a disposable snapshot).
 - [ ] Measure idle CPU, RAM, and optional DPC latency (LatencyMon) before vs after reboot.
