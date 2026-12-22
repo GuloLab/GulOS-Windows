@@ -158,6 +158,25 @@ try {
     Assert-True ($hardcoded.Count -eq 0) ("Version {0} is written only in playbook.conf.template (also in: {1})" -f $version, ($hardcoded -join ', '))
     & (Join-Path $repoRoot 'scripts\check-release.ps1') -Tag 'v0.0.0' 6>$null
     Assert-True ($LASTEXITCODE -eq 1) 'check-release.ps1 refuses a tag that does not match the playbook version'
+
+    # Release notes, on a small fake repository
+    $fakeRepo = Join-Path $tmpRoot 'fake-repo'
+    foreach ($d in @('src', 'scripts')) { New-Item -ItemType Directory -Path (Join-Path $fakeRepo $d) -Force | Out-Null }
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'scripts\check-release.ps1') -Destination (Join-Path $fakeRepo 'scripts')
+    '<Playbook><Version>9.9.9</Version></Playbook>' | Set-Content -LiteralPath (Join-Path $fakeRepo 'src\playbook.conf.template') -Encoding UTF8
+    $eAcute = [string][char]0xE9
+    $notesPath = Join-Path $fakeRepo 'notes.md'
+    foreach ($case in @(
+        @{ Text = "# Changelog`n`n## [9.9.9] - 2030-01-02`n`n### Added`n- new $eAcute`n`n## [9.9.8] - 2030-01-01`n- old`n"; Code = 0; Notes = "### Added`n- new $eAcute`n" },
+        @{ Text = "# Changelog`n`n## [9.9.9] - 2030-01-02`n`n## [9.9.8] - 2030-01-01`n- old`n"; Code = 1; Notes = $null },
+        @{ Text = "# Changelog`n`n## [Unreleased]`n- new`n"; Code = 1; Notes = $null }
+    )) {
+        if (Test-Path -LiteralPath $notesPath) { Remove-Item -LiteralPath $notesPath }
+        [IO.File]::WriteAllText((Join-Path $fakeRepo 'CHANGELOG.md'), $case.Text)
+        & (Join-Path $fakeRepo 'scripts\check-release.ps1') -Tag 'v9.9.9' -NotesPath $notesPath 6>$null
+        $gotNotes = if (Test-Path -LiteralPath $notesPath) { [IO.File]::ReadAllText($notesPath) } else { $null }
+        Assert-True ($LASTEXITCODE -eq $case.Code -and $gotNotes -ceq $case.Notes) ("check-release.ps1 exits {0} and writes only the notes of the version" -f $case.Code)
+    }
     foreach ($lang in @('EN', 'FR')) {
         $apbx = Join-Path $repoRoot ("dist\GulOS-Playbook-{0}-{1}.apbx" -f $version, $lang)
         Assert-True (Test-Path -LiteralPath $apbx) ("Archive exists: {0}" -f (Split-Path $apbx -Leaf))
