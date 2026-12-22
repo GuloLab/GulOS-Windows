@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GulOS FOR WINDOWS — Guide &amp; Tutoriel (FR)</title>
+<style>
+  :root {
+    --bg: #120E1D;
+    --panel: #1F1830;
+    --card: #1B142A;
+    --card-hover: #2A1F42;
+    --border: #3B2C56;
+    --slate: #35274D;
+    --accent: #FF7A2F;
+    --accent2: #FFE2C4;
+    --text: #F8FAFC;
+    --muted: #FFB685;
+    --ok: #22C55E;
+    --warn: #F59E0B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; line-height: 1.55; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { background: #2A1E40; color: var(--accent2); padding: 2px 6px; border-radius: 5px; font-family: Consolas, "Cascadia Code", monospace; font-size: 0.9em; }
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+  .sidebar { background: var(--panel); border-right: 1px solid var(--border); padding: 22px 18px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .brand-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(255,122,47,.55); flex-shrink: 0; }
+  .brand h1 { font-size: 16px; margin: 0; }
+  .brand small { display: block; color: var(--muted); font-size: 11px; }
+  .lang-switch { display: inline-block; margin: 6px 0 18px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--slate); color: var(--text); font-size: 12px; font-weight: 600; }
+  .lang-switch:hover { border-color: var(--accent2); text-decoration: none; }
+  .toc-label { font-size: 10.5px; letter-spacing: 0.9px; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; font-weight: 700; }
+  .toc a { display: block; padding: 7px 10px; border-radius: 6px; color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  .toc a:hover { background: var(--card-hover); color: var(--accent2); text-decoration: none; }
+  .main { padding: 32px 40px 64px; max-width: 1080px; }
+  .hero { background: linear-gradient(135deg, #1F1830 0%, #171126 100%); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 12px; padding: 26px 28px; margin-bottom: 26px; }
+  .hero h2 { margin: 0 0 6px; font-size: 26px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .section { margin-bottom: 34px; }
+  .section h3 { font-size: 20px; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .check-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .check-box h4 { margin: 0 0 10px; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px; }
+  .check-item { display: flex; align-items: flex-start; gap: 8px; margin: 7px 0; font-size: 13px; cursor: pointer; }
+  .check-item input { accent-color: var(--accent); margin-top: 3px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .search { flex: 1; min-width: 220px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 9px 14px; font-size: 13.5px; outline: none; }
+  .search:focus { border-color: var(--accent); }
+  .pill-btn { background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 18px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .pill-btn.active, .pill-btn:hover { background: var(--slate); border-color: var(--accent); color: var(--accent2); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .tool-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .tool-card:hover { background: var(--card-hover); border-color: var(--accent); }
+  .tool-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .tool-title { font-weight: 700; font-size: 14.5px; }
+  .badge { font-size: 10.5px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--accent2); color: var(--accent2); background: #2A1E40; white-space: nowrap; font-weight: 600; }
+  .badge.ok { border-color: var(--ok); color: #86EFAC; }
+  .badge.warn { border-color: var(--warn); color: #FDE68A; }
+  .tool-desc { margin: 0; font-size: 12.8px; color: var(--text); }
+  .tool-meta { font-size: 11.8px; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 8px; margin-top: auto; }
+  .trouble { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; }
+  .trouble h4 { margin: 0 0 6px; font-size: 14px; color: var(--accent2); }
+  .trouble p { margin: 0; font-size: 13px; }
+  .hidden { display: none !important; }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .main { padding: 22px 18px 48px; }
+  }
+  @media print {
+    .sidebar, .toolbar { display: none; }
+    .layout { display: block; }
+    body { background: #fff; color: #111; }
+    .tool-card, .check-box, .trouble, .hero { border: 1px solid #ccc; background: #fff; color: #111; break-inside: avoid; }
+    .tool-meta, .hero p { color: #333; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>GulOS Windows</h1>
+        <small>Guide hors-ligne · v0.2.0</small>
+      </div>
+    </div>
+    <a class="lang-switch" href="help-en.html">English version (EN)</a>
+    <div class="toc-label">Navigation</div>
+    <nav class="toc">
+      <a href="#quickstart">1. Premiers pas (3 min)</a>
+      <a href="#tools">2. Fiches de tous les outils</a>
+      <a href="#glossary">3. Lexique simple (VBS / MPO)</a>
+      <a href="#troubleshooting">4. Dépannage &amp; Restauration</a>
+    </nav>
+    <div class="toc-label">Chemins utiles</div>
+    <p style="font-size:12px;color:var(--muted);margin:6px 0;">
+      Raccourcis :<br><code>Bureau &amp; Menu Démarrer : GulOS Toolkit</code><br><br>
+      Logs &amp; sauvegardes :<br><code>C:\ProgramData\GulOS</code><br><br>
+      Rapport d'installation :<br><code>Logs\install-report.txt</code>
+    </p>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <h2>Guide &amp; Tutoriel — Boîte à outils GulOS FOR WINDOWS</h2>
+      <p>Interface WPF <strong>NoConsole</strong> (zéro fenêtre CMD/PowerShell), modales sombres avec <em>Copier le journal</em>, bouton <em>Relancer en Admin</em>, confirmations sur les actions sensibles, raccourcis Bureau &amp; Menu Démarrer et documentation 100 % hors-ligne.</p>
+    </header>
+
+    <section id="quickstart" class="section">
+      <h3>1. Premiers pas après l'installation (3 minutes)</h3>
+      <div class="checklist">
+        <div class="check-box">
+          <h4>Vérifications de base</h4>
+          <label class="check-item"><input type="checkbox" data-k="win-1"> Redémarrer Windows une première fois.</label>
+          <label class="check-item"><input type="checkbox" data-k="win-2"> Vérifier que <strong>Defender</strong> affiche <em>Protégé</em> dans le bandeau.</label>
+          <label class="check-item"><input type="checkbox" data-k="win-3"> Lire <code>install-report.txt</code> dans <strong>Journaux &amp; sauvegardes</strong>.</label>
+        </div>
+        <div class="check-box">
+          <h4>Mesure &amp; logiciels</h4>
+          <label class="check-item"><input type="checkbox" data-k="win-4"> Cliquer sur <strong>Comparer Avant / Après</strong>.</label>
+          <label class="check-item"><input type="checkbox" data-k="win-5"> Ouvrir <strong>Installer / gérer les apps</strong> si un logiciel manque.</label>
+          <label class="check-item"><input type="checkbox" data-k="win-6"> Lancer l'assistant <em>EverythingToolbar</em> si cette option a été choisie.</label>
+        </div>
+        <div class="check-box">
+          <h4>Maintenance mensuelle</h4>
+          <label class="check-item"><input type="checkbox" data-k="win-7"> Après une mise à jour Windows, lancer <strong>Contrôler après Windows Update</strong>.</label>
+          <label class="check-item"><input type="checkbox" data-k="win-8"> Mettre à jour vos logiciels via <strong>Installer / gérer les apps</strong>.</label>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools" class="section">
+      <h3>2. Fiches complètes des outils</h3>
+      <div class="toolbar">
+        <input id="searchBox" class="search" type="search" placeholder="Rechercher un outil (ex : VBS, GPU, MPO, pilotes, CROW)...">
+        <button class="pill-btn active" data-filter="all">Tous</button>
+        <button class="pill-btn" data-filter="diag">Diagnostics &amp; Sauvegardes</button>
+        <button class="pill-btn" data-filter="toggles">Réglages système</button>
+        <button class="pill-btn" data-filter="tools">Logiciels &amp; Outils</button>
+      </div>
+      <div class="grid">
+        <article class="tool-card" data-cat="diag">
+          <div class="tool-head"><div class="tool-title">Auditer mon PC (lecture seule)</div><span class="badge ok">Lecture seule</span></div>
+          <p class="tool-desc">Prend une photo complète de la sécurité, des services, de la RAM et des réglages sans rien modifier.</p>
+          <div class="tool-meta">Script : <code>Audit-System.ps1</code> · Risque : nul</div>
+        </article>
+        <article class="tool-card" data-cat="diag">
+          <div class="tool-head"><div class="tool-title">Comparer Avant / Après</div><span class="badge ok">Lecture seule</span></div>
+          <p class="tool-desc">Compare l'état actuel avec <code>before.json</code> enregistré juste avant l'application du playbook.</p>
+          <div class="tool-meta">Script : <code>Audit-System.ps1 -CompareWith</code></div>
+        </article>
+        <article class="tool-card" data-cat="diag">
+          <div class="tool-head"><div class="tool-title">Contrôler après Windows Update</div><span class="badge">Admin</span></div>
+          <p class="tool-desc">Détecte les réglages réinitialisés par Windows Update et propose de les réappliquer proprement.</p>
+          <div class="tool-meta">Script : <code>Check-Drift.ps1</code></div>
+        </article>
+        <article class="tool-card" data-cat="diag">
+          <div class="tool-head"><div class="tool-title">Tout restaurer d'origine</div><span class="badge warn">Récupération</span></div>
+          <p class="tool-desc">Annule les réglages modifiés par le playbook à partir de la baseline (avec confirmation), ou ouvre la Restauration Windows.</p>
+          <div class="tool-meta">Script : <code>Restore-Baseline.ps1</code></div>
+        </article>
+        <article class="tool-card" data-cat="diag">
+          <div class="tool-head"><div class="tool-title">Journaux &amp; sauvegardes</div><span class="badge">Dossier</span></div>
+          <p class="tool-desc">Ouvre <code>C:\ProgramData\GulOS</code> (rapports, logs d'installation et sauvegardes registre).</p>
+          <div class="tool-meta">Utile pour diagnostiquer ou partager un log</div>
+        </article>
+        <article class="tool-card" data-cat="toggles">
+          <div class="tool-head"><div class="tool-title">Isolation noyau (VBS / HVCI)</div><span class="badge warn">Admin</span></div>
+          <p class="tool-desc">Active ou coupe la sécurité par virtualisation (confirmation demandée à la désactivation). La couper peut améliorer les FPS en jeu, mais réduit l'isolation.</p>
+          <div class="tool-meta">Script : <code>Toggle-VBS.ps1</code> · Redémarrage requis</div>
+        </article>
+        <article class="tool-card" data-cat="toggles">
+          <div class="tool-head"><div class="tool-title">Pilotes via Windows Update</div><span class="badge">Admin</span></div>
+          <p class="tool-desc">Empêche ou autorise Windows Update à remplacer automatiquement vos pilotes NVIDIA, AMD ou Intel.</p>
+          <div class="tool-meta">Script : <code>Toggle-WUDrivers.ps1</code> · Réversible</div>
+        </article>
+        <article class="tool-card" data-cat="toggles">
+          <div class="tool-head"><div class="tool-title">Dépannage écran / GPU (MPO)</div><span class="badge">Admin</span></div>
+          <p class="tool-desc">Désactive (avec confirmation) ou réactive Multi-Plane Overlay pour résoudre les scintillements, freezes ou écrans noirs alt-tab.</p>
+          <div class="tool-meta">Script : <code>Toggle-MPO.ps1</code> · Redémarrage conseillé</div>
+        </article>
+        <article class="tool-card" data-cat="toggles">
+          <div class="tool-head"><div class="tool-title">Imprimantes, Bluetooth &amp; Recherche</div><span class="badge">Admin</span></div>
+          <p class="tool-desc">Réactive ou suspend individuellement les services Spooler (imprimante), Bluetooth et indexation Windows Search.</p>
+          <div class="tool-meta">Script : <code>Toggle-Peripherals.ps1</code> · Réversible</div>
+        </article>
+        <article class="tool-card" data-cat="toggles">
+          <div class="tool-head"><div class="tool-title">Thème &amp; fonds d'écran GulOS</div><span class="badge">Apparence</span></div>
+          <p class="tool-desc">Active ou retire l'identité visuelle Orange Dawn / Dusk avec sélecteur de résolution sombre (FHD à 32:9) et confirmation avant retrait de l'écran de verrouillage.</p>
+          <div class="tool-meta">Script : <code>Toggle-Branding.ps1</code> · Esthétique uniquement</div>
+        </article>
+        <article class="tool-card" data-cat="tools">
+          <div class="tool-head"><div class="tool-title">Installer / gérer les apps</div><span class="badge">Logiciels</span></div>
+          <p class="tool-desc">Installe ou met à jour vos applications (Firefox, Brave, LibreWolf, NanaZip, PowerToys, VLC, KeePassXC, Notepad++, CROW).</p>
+          <div class="tool-meta">Script : <code>Manage-Apps.ps1</code> · winget + GitHub SHA-256</div>
+        </article>
+        <article class="tool-card" data-cat="tools">
+          <div class="tool-head"><div class="tool-title">Console avancée (CLI)</div><span class="badge">Avancé</span></div>
+          <p class="tool-desc">Ouvre l'interface texte complète dans un terminal PowerShell pour piloter toutes les actions au clavier.</p>
+          <div class="tool-meta">Script : <code>GulOS-Toolkit.ps1</code></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="glossary" class="section">
+      <h3>3. Lexique simple</h3>
+      <div class="trouble">
+        <h4>VBS / HVCI (Isolation noyau)</h4>
+        <p>Protection mémoire Windows basée sur la virtualisation. Recommandée par défaut pour la sécurité ; désactivable si vous jouez à des titres compétitifs souffrant de latence CPU.</p>
+      </div>
+      <div class="trouble">
+        <h4>MPO (Multi-Plane Overlay)</h4>
+        <p>Fonction de composition graphique Windows 11. Utile normalement, mais provoque parfois des clignotements ou écrans noirs sur certaines cartes NVIDIA/AMD lors d'un Alt-Tab.</p>
+      </div>
+      <div class="trouble">
+        <h4>CROW (GuloLab/CROW)</h4>
+        <p>Logiciel de capture proposé en alternative à ShareX, téléchargé directement depuis les releases officielles GitHub avec vérification SHA-256 obligatoire.</p>
+      </div>
+      <div class="trouble">
+        <h4>Code visuel des tuiles dans l'interface</h4>
+        <p>Les tuiles entourées d'une bordure <strong>orange</strong> indiquent les actions principales recommandées pour démarrer rapidement (Audit, Comparer Avant/Après, Logiciels) — ce n'est pas un état actif/inactif. L'état réel du système est affiché dans les pilules du bandeau supérieur.</p>
+      </div>
+    </section>
+
+    <section id="troubleshooting" class="section">
+      <h3>4. Dépannage &amp; Restauration</h3>
+      <div class="trouble">
+        <h4>Ma protection temps réel Defender est désactivée</h4>
+        <p>AME Wizard demande de la couper pendant l'application du playbook. Réactivez-la immédiatement dans <em>Sécurité Windows → Protection contre les virus et menaces → Gérer les paramètres</em>.</p>
+      </div>
+      <div class="trouble">
+        <h4>Une imprimante ou un casque Bluetooth ne répond plus</h4>
+        <p>Ouvrez <strong>Imprimantes, Bluetooth &amp; Recherche</strong> dans le Toolkit pour réactiver le service concerné en un clic.</p>
+      </div>
+      <div class="trouble">
+        <h4>Un logiciel sélectionné ne s'est pas installé</h4>
+        <p>Ouvrez <strong>Journaux &amp; sauvegardes</strong> (<code>Logs\install.log</code>) pour vérifier la cause, puis lancez <strong>Installer / gérer les apps</strong>.</p>
+      </div>
+      <div class="trouble">
+        <h4>Revenir à l'état d'origine</h4>
+        <p>Lancez <strong>Tout restaurer d'origine</strong> (<code>Restore-Baseline.ps1</code>) pour restaurer la baseline complète ou un point de restauration Windows.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var searchBox = document.getElementById('searchBox');
+  var pills = document.querySelectorAll('.pill-btn');
+  var cards = document.querySelectorAll('.tool-card');
+  var currentFilter = 'all';
+
+  function applyFilter() {
+    var q = (searchBox.value || '').toLowerCase().trim();
+    cards.forEach(function (card) {
+      var cat = card.getAttribute('data-cat');
+      var okCat = (currentFilter === 'all' || cat === currentFilter);
+      var okText = (!q || card.textContent.toLowerCase().indexOf(q) !== -1);
+      card.classList.toggle('hidden', !(okCat && okText));
+    });
+  }
+
+  searchBox.addEventListener('input', applyFilter);
+  pills.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      pills.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      currentFilter = btn.getAttribute('data-filter');
+      applyFilter();
+    });
+  });
+
+  document.querySelectorAll('.check-item input[type="checkbox"]').forEach(function (cb) {
+    var key = 'gulos-win-chk-' + cb.getAttribute('data-k');
+    try { cb.checked = (localStorage.getItem(key) === '1'); } catch (e) {}
+    cb.addEventListener('change', function () {
+      try { localStorage.setItem(key, cb.checked ? '1' : '0'); } catch (e) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

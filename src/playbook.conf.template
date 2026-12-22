@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Playbook>
-    <Name>GulOS Playbook</Name>
+    <Name>GulOS Win</Name>
     <Username>GuloLab</Username>
     <Title>GulOS FOR WINDOWS</Title>
     <ShortDescription>{{short_description}}</ShortDescription>
@@ -22,7 +22,6 @@
     <Git>https://github.com/GuloLab/GulOS-Windows</Git>
     <FeaturePages>
         <RadioPage DefaultOption="dns-keep" Description="{{page_dns_description}}">
-            <TopLine Text="{{page_dns_topline}}" />
             <Options>
                 <RadioOption>
                     <Text>{{opt_dns_keep}}</Text>
@@ -41,11 +40,9 @@
                     <Name>dns-mullvad</Name>
                 </RadioOption>
             </Options>
-            <BottomLine Text="{{page_dns_bottomline}}" />
         </RadioPage>
 
         <RadioPage DefaultOption="onedrive-keep" Description="{{page_onedrive_description}}">
-            <TopLine Text="{{page_onedrive_topline}}" />
             <Options>
                 <RadioOption>
                     <Text>{{opt_onedrive_keep}}</Text>
@@ -94,7 +91,6 @@
         </RadioPage>
 
         <CheckboxPage Description="{{page_browsers_description}}">
-            <TopLine Text="{{page_browsers_topline}}" />
             <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_install_firefox}}</Text>
@@ -127,8 +123,7 @@
             <BottomLine Text="{{page_xbox_bottomline}}" />
         </RadioPage>
 
-        <CheckboxPage Description="{{page_optapps_description}}">
-            <TopLine Text="{{page_optapps_topline}}" />
+        <CheckboxPage Description="{{page_optapps1_description}}">
             <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_remove_clipchamp}}</Text>
@@ -146,6 +141,11 @@
                     <Text>{{opt_remove_phonelink}}</Text>
                     <Name>remove-phonelink</Name>
                 </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_optapps2_description}}">
+            <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_remove_todos}}</Text>
                     <Name>remove-todos</Name>
@@ -163,11 +163,9 @@
                     <Name>remove-quickassist</Name>
                 </CheckboxOption>
             </Options>
-            <BottomLine Text="{{page_optapps_bottomline}}" />
         </CheckboxPage>
 
-        <CheckboxPage Description="{{page_essentials_description}}">
-            <TopLine Text="{{page_essentials_topline}}" />
+        <CheckboxPage Description="{{page_essentials1_description}}">
             <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_app_gaming_runtimes}}</Text>
@@ -185,6 +183,11 @@
                     <Text>{{opt_app_eartrumpet}}</Text>
                     <Name>app-eartrumpet</Name>
                 </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_essentials2_description}}">
+            <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_app_vlc}}</Text>
                     <Name>app-vlc</Name>
@@ -198,15 +201,13 @@
                     <Name>app-notepadpp</Name>
                 </CheckboxOption>
                 <CheckboxOption IsChecked="false">
-                    <Text>{{opt_app_sharex}}</Text>
-                    <Name>app-sharex</Name>
+                    <Text>{{opt_app_crow}}</Text>
+                    <Name>app-crow</Name>
                 </CheckboxOption>
             </Options>
-            <BottomLine Text="{{page_essentials_bottomline}}" />
         </CheckboxPage>
 
         <RadioPage DefaultOption="power-keep" Description="{{page_power_description}}">
-            <TopLine Text="{{page_power_topline}}" />
             <Options>
                 <RadioOption>
                     <Text>{{opt_power_keep}}</Text>
@@ -235,6 +236,12 @@
                     <Text>{{opt_visuals_optimize}}</Text>
                     <Name>visuals-optimize</Name>
                 </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_tuning_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_periph_description}}">
+            <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_disable_printing}}</Text>
                     <Name>disable-printing</Name>
@@ -248,11 +255,10 @@
                     <Name>disable-wsearch</Name>
                 </CheckboxOption>
             </Options>
-            <BottomLine Text="{{page_tuning_bottomline}}" />
+            <BottomLine Text="{{page_periph_bottomline}}" />
         </CheckboxPage>
 
-        <CheckboxPage Description="{{page_ui_description}}">
-            <TopLine Text="{{page_ui_topline}}" />
+        <CheckboxPage Description="{{page_taskbar_description}}">
             <Options>
                 <CheckboxOption IsChecked="true">
                     <Text>{{opt_ui_taskbar_end_task}}</Text>
@@ -263,6 +269,17 @@
                     <Name>ui-everything-toolbar</Name>
                 </CheckboxOption>
                 <CheckboxOption IsChecked="false">
+                    <Text>{{opt_ui_clean_taskbar}}</Text>
+                    <Name>ui-clean-taskbar</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_taskbar_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_explorer_description}}">
+            <TopLine Text="{{page_explorer_topline}}" />
+            <Options>
+                <CheckboxOption IsChecked="false">
                     <Text>{{opt_ui_classic_context}}</Text>
                     <Name>ui-classic-context</Name>
                 </CheckboxOption>
@@ -270,16 +287,11 @@
                     <Text>{{opt_ui_show_extensions}}</Text>
                     <Name>ui-show-extensions</Name>
                 </CheckboxOption>
-                <CheckboxOption IsChecked="false">
-                    <Text>{{opt_ui_clean_taskbar}}</Text>
-                    <Name>ui-clean-taskbar</Name>
-                </CheckboxOption>
             </Options>
-            <BottomLine Text="{{page_ui_bottomline}}" />
+            <BottomLine Text="{{page_explorer_bottomline}}" />
         </CheckboxPage>
 
         <CheckboxPage Description="{{page_brand_description}}">
-            <TopLine Text="{{page_brand_topline}}" />
             <Options>
                 <CheckboxOption IsChecked="false">
                     <Text>{{opt_brand_wallpaper}}</Text>

@@ -1,12 +1,17 @@
 # GulOS Toolkit - Toggle VBS / HVCI (Core Isolation)
 # Requires Administrator and a reboot to take effect.
 
+param(
+    [ValidateSet('', 'Status', 'Enable', 'Disable')][string]$Action = '',
+    [switch]$NoPrompt
+)
+
 $ErrorActionPreference = 'Continue'
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $p = New-Object Security.Principal.WindowsPrincipal($id)
-if (-not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Host 'Administrator privileges required.' -ForegroundColor Red
-    Read-Host 'Press Enter to continue' | Out-Null
+if ($Action -ne 'Status' -and -not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Output 'Administrator privileges required.'
+    if (-not $NoPrompt) { Read-Host 'Press Enter to continue' | Out-Null }
     exit 1
 }
 
@@ -21,6 +26,27 @@ Write-Host '--- VBS / HVCI (Core Isolation) ---' -ForegroundColor Cyan
 Write-Host ("Current registry: VBS={0}, HVCI={1}" -f $vbsCur, $hvciCur)
 Write-Host 'Note: Keeping VBS/HVCI ENABLED is recommended for kernel security and'
 Write-Host '      anti-cheat compatibility (Riot Vanguard, FACEIT, etc.).'
+if ($Action -eq 'Status') {
+    Write-Output ("Registry VBS={0}, HVCI={1}" -f $vbsCur, $hvciCur)
+    exit 0
+}
+if ($Action -eq 'Enable') {
+    if (-not (Test-Path -LiteralPath $dgKey))   { New-Item -Path $dgKey -Force | Out-Null }
+    if (-not (Test-Path -LiteralPath $hvciKey)) { New-Item -Path $hvciKey -Force | Out-Null }
+    New-ItemProperty -LiteralPath $dgKey -Name 'EnableVirtualizationBasedSecurity' -PropertyType DWord -Value 1 -Force | Out-Null
+    New-ItemProperty -LiteralPath $hvciKey -Name 'Enabled' -PropertyType DWord -Value 1 -Force | Out-Null
+    Write-Output 'VBS + HVCI enabled. Reboot Windows to apply.'
+    exit 0
+}
+if ($Action -eq 'Disable') {
+    if (-not (Test-Path -LiteralPath $dgKey))   { New-Item -Path $dgKey -Force | Out-Null }
+    if (-not (Test-Path -LiteralPath $hvciKey)) { New-Item -Path $hvciKey -Force | Out-Null }
+    New-ItemProperty -LiteralPath $dgKey -Name 'EnableVirtualizationBasedSecurity' -PropertyType DWord -Value 0 -Force | Out-Null
+    New-ItemProperty -LiteralPath $hvciKey -Name 'Enabled' -PropertyType DWord -Value 0 -Force | Out-Null
+    Write-Output 'VBS + HVCI disabled. Reboot Windows to apply.'
+    exit 0
+}
+
 Write-Host ''
 Write-Host '  1. Enable VBS + HVCI (recommended)'
 Write-Host '  2. Disable VBS + HVCI (less secure; reboot required)'

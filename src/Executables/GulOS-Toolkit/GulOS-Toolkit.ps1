@@ -62,6 +62,7 @@ while ($true) {
     Write-Host ("  9. {0}" -f $str.btn_logs)
     Write-Host ("  A. {0}" -f $str.btn_apps)
     Write-Host ("  D. {0}" -f $str.btn_drift)
+    Write-Host ("  H. {0}" -f $str.btn_help)
     Write-Host ("  L. {0} [{1}]" -f $str.btn_lang, $currentLang.ToUpperInvariant())
     Write-Host ("  0. {0}" -f $str.btn_exit)
     Write-Host ''
@@ -94,6 +95,15 @@ while ($true) {
         }
         'A' { & (Join-Path $toolkitDir 'Manage-Apps.ps1') }
         'D' { & (Join-Path $toolkitDir 'Check-Drift.ps1') }
+        'H' {
+            $hp = Join-Path (Join-Path $toolkitDir 'docs') ("help-{0}.html" -f $currentLang)
+            if (-not (Test-Path -LiteralPath $hp)) { $hp = Join-Path (Join-Path $toolkitDir 'docs') 'help-en.html' }
+            if (Test-Path -LiteralPath $hp) { Start-Process -FilePath $hp }
+            else {
+                Write-Host ("{0} {1}" -f $str.msg_help_missing, $hp) -ForegroundColor Yellow
+                Read-Host $str.msg_press_enter | Out-Null
+            }
+        }
         'L' {
             $currentLang = if ($currentLang -eq 'fr') { 'en' } else { 'fr' }
             $str = Load-ToolkitStrings -Lang $currentLang

@@ -1,12 +1,18 @@
 # GulOS Toolkit - Toggle GulOS FOR WINDOWS Visual Identity (Orange Dawn / Dusk)
 # Safe In-Place: uses assets in C:\ProgramData\GulOS\Assets\ and allows full reset.
 
+param(
+    [ValidateSet('', 'Status', 'Apply', 'ApplyWallpaper', 'ApplyLockscreen', 'ClearLockscreen', 'ApplyAccent', 'Remove')][string]$Action = '',
+    [ValidateSet('Auto', 'FHD', '2K', '4K', 'Wide', 'UltraWide')][string]$Preset = 'Auto',
+    [switch]$NoPrompt
+)
+
 $ErrorActionPreference = 'Continue'
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $p = New-Object Security.Principal.WindowsPrincipal($id)
-if (-not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Host 'Administrator privileges required.' -ForegroundColor Red
-    Read-Host 'Press Enter to continue' | Out-Null
+if ($Action -ne 'Status' -and -not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Output 'Administrator privileges required.'
+    if (-not $NoPrompt) { Read-Host 'Press Enter to continue' | Out-Null }
     exit 1
 }
 
@@ -176,6 +182,23 @@ function Set-GulOSAccent {
     New-ItemProperty -LiteralPath $accentKey -Name 'AccentPalette' -PropertyType Binary -Value $paletteBytes -Force | Out-Null
 
     Write-Host 'Applied dark mode and Horizon Orange (#FF7A2F) accent color. Sign out/in to refresh all shell elements.' -ForegroundColor Green
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Action)) {
+    switch ($Action) {
+        'Status' {
+            $scr = Get-PrimaryScreenResolution
+            Write-Output ("Detected primary display: {0}x{1} ({2})" -f $scr.Width, $scr.Height, $scr.Source)
+            Write-Output ("Assets directory: {0}" -f $assetsDir)
+        }
+        'Apply'           { Set-GulOSWallpaper -Preset $Preset; Set-GulOSLockscreen -Preset $Preset; Set-GulOSAccent }
+        'ApplyWallpaper'  { Set-GulOSWallpaper -Preset $Preset }
+        'ApplyLockscreen' { Set-GulOSLockscreen -Preset $Preset }
+        'ClearLockscreen' { Clear-GulOSLockscreen }
+        'ApplyAccent'     { Set-GulOSAccent }
+        'Remove'          { Clear-GulOSLockscreen; Write-Output 'Cleared lockscreen override. Use Restore Baseline -> Appearance for full theme revert.' }
+    }
+    exit 0
 }
 
 while ($true) {

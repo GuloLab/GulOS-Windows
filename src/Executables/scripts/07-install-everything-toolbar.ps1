@@ -8,6 +8,7 @@ $scriptDir = Split-Path -Path $MyInvocation.MyCommand.Path -Parent
 . (Join-Path $scriptDir 'common.ps1')
 
 Initialize-GulOSDirs
+Repair-CurrentUserEnvironment
 
 $everythingId = 'voidtools.Everything'
 $toolbarId = 'srwi.EverythingToolbar.Launcher'
@@ -18,10 +19,21 @@ if (Test-Path -LiteralPath $skippedFlag) { Remove-Item -LiteralPath $skippedFlag
 if (Test-Path -LiteralPath $installedFlag) { Remove-Item -LiteralPath $installedFlag -Force -ErrorAction SilentlyContinue }
 
 function Find-WingetExe {
+    if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+        $aliasPath = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
+        if (Test-Path -LiteralPath $aliasPath) { return $aliasPath }
+    }
     $cmd = Get-Command -Name 'winget.exe' -ErrorAction SilentlyContinue
     if ($null -ne $cmd -and -not [string]::IsNullOrWhiteSpace($cmd.Source)) {
         return $cmd.Source
     }
+    try {
+        Add-AppxPackage -RegisterByFamilyName -MainPackage 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe' -ErrorAction SilentlyContinue
+        if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+            $aliasPath = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
+            if (Test-Path -LiteralPath $aliasPath) { return $aliasPath }
+        }
+    } catch { }
     $appDirs = Get-ChildItem -Path "$env:ProgramFiles\WindowsApps" -Filter 'Microsoft.DesktopAppInstaller_*_x64__8wekyb3d8bbwe' -Directory -ErrorAction SilentlyContinue |
         Sort-Object -Property Name -Descending
     foreach ($d in $appDirs) {
@@ -59,7 +71,7 @@ function Test-AppInstalled {
         }
     }
     if (-not [string]::IsNullOrWhiteSpace($WingetExe)) {
-        $listOut = (& $WingetExe list --id $PackageId --exact --accept-source-agreements 2>&1) -join "`n"
+        $listOut = (& $WingetExe list --id $PackageId --exact --source winget --accept-source-agreements --disable-interactivity 2>&1) -join ' | '
         if ($LASTEXITCODE -eq 0 -and $listOut -match [regex]::Escape($PackageId)) {
             return $true
         }
@@ -79,31 +91,44 @@ function Install-WingetPackage {
         return $true
     }
     if ([string]::IsNullOrWhiteSpace($WingetExe)) {
-        Write-GulOSLog -Level WARN -Component 'everything' -Message ("winget.exe not found; cannot install {0}." -f $PackageId)
+        Write-GulOSLog -Level WARN -Component 'everything' -Message ("winget.exe not found (user={0}); cannot install {1}." -f $env:USERNAME, $PackageId)
         return $false
     }
 
-    Write-GulOSLog -Component 'everything' -Message ("Installing {0} (scope={1}) via winget..." -f $PackageId, $PreferredScope)
-    try {
-        & $WingetExe install --id $PackageId --exact --silent --accept-package-agreements --accept-source-agreements --scope $PreferredScope 2>&1 | Out-Null
-        if ($LASTEXITCODE -eq 0 -or (Test-AppInstalled -WingetExe $WingetExe -PackageId $PackageId -ExePaths $ExePaths)) {
-            Write-GulOSLog -Level OK -Component 'everything' -Message ("Installed {0} [{1} scope]." -f $PackageId, $PreferredScope)
-            return $true
+    $attempts = @($PreferredScope, 'default')
+    $lastCode = -1
+    $lastMsg = ''
+    for ($round = 1; $round -le 2; $round++) {
+        foreach ($mode in $attempts) {
+            try {
+                $wArgs = @('install', '--id', $PackageId, '--exact', '--source', 'winget', '--silent', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
+                if ($mode -ne 'default') { $wArgs += @('--scope', $mode) }
+                $rawOut = @(& $WingetExe @wArgs 2>&1)
+                $lastCode = $LASTEXITCODE
+                $lastMsg = Format-WingetSnippet $rawOut
+                if ($lastCode -eq 0 -or (Test-AppInstalled -WingetExe $WingetExe -PackageId $PackageId -ExePaths $ExePaths)) {
+                    Write-GulOSLog -Level OK -Component 'everything' -Message ("Installed {0} [{1} scope, user={2}]." -f $PackageId, $mode, $env:USERNAME)
+                    return $true
+                }
+                if ($lastCode -eq -1978335189) {
+                    Write-GulOSLog -Level INFO -Component 'everything' -Message ("{0} is already installed / no applicable update." -f $PackageId)
+                    return $true
+                }
+            } catch {
+                $lastCode = -1
+                $lastMsg = Format-WingetSnippet $_.Exception.Message
+            }
         }
-
-        # Single fallback without explicit --scope
-        & $WingetExe install --id $PackageId --exact --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-Null
-        if ($LASTEXITCODE -eq 0 -or (Test-AppInstalled -WingetExe $WingetExe -PackageId $PackageId -ExePaths $ExePaths)) {
-            Write-GulOSLog -Level OK -Component 'everything' -Message ("Installed {0} [default scope]." -f $PackageId)
-            return $true
+        if ($round -eq 1) {
+            Write-GulOSLog -Level INFO -Component 'everything' -Message ("Retrying {0} in 5s (exit={1}: {2})" -f $PackageId, $lastCode, $lastMsg)
+            if ($lastCode -eq -1978335217) {
+                & $WingetExe source update --name winget --disable-interactivity 2>&1 | Out-Null
+            }
+            Start-Sleep -Seconds 5
         }
-
-        Write-GulOSLog -Level WARN -Component 'everything' -Message ("winget install for {0} exited with code {1}." -f $PackageId, $LASTEXITCODE)
-        return $false
-    } catch {
-        Write-GulOSLog -Level WARN -Component 'everything' -Message ("Failed to install {0}: {1}" -f $PackageId, $_.Exception.Message)
-        return $false
     }
+    Write-GulOSLog -Level WARN -Component 'everything' -Message ("winget install failed for {0} (user={1}, exit={2}): {3}" -f $PackageId, $env:USERNAME, $lastCode, $lastMsg)
+    return $false
 }
 
 $wingetExe = Find-WingetExe

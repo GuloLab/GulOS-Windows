@@ -1,11 +1,16 @@
 # GulOS Toolkit - Toggle Peripherals (Printers, Bluetooth, Windows Search)
 
+param(
+    [ValidateSet('', 'Status', 'ToggleSpooler', 'ToggleBluetooth', 'ToggleSearch')][string]$Action = '',
+    [switch]$NoPrompt
+)
+
 $ErrorActionPreference = 'Continue'
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $p = New-Object Security.Principal.WindowsPrincipal($id)
-if (-not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Write-Host 'Administrator privileges required.' -ForegroundColor Red
-    Read-Host 'Press Enter to continue' | Out-Null
+if ($Action -ne 'Status' -and -not $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Output 'Administrator privileges required.'
+    if (-not $NoPrompt) { Read-Host 'Press Enter to continue' | Out-Null }
     exit 1
 }
 
@@ -29,6 +34,26 @@ function Switch-ServiceState {
         Set-Service -Name $ServiceName -StartupType Disabled -ErrorAction SilentlyContinue
         Write-Host ("Stopped and disabled {0}." -f $ServiceName) -ForegroundColor Yellow
     }
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Action)) {
+    switch ($Action) {
+        'Status' {
+            foreach ($pair in @(
+                @{ Name = 'Spooler'; Label = 'Print Spooler' },
+                @{ Name = 'bthserv'; Label = 'Bluetooth' },
+                @{ Name = 'WSearch'; Label = 'Windows Search' }
+            )) {
+                $cim = Get-CimInstance -ClassName Win32_Service -Filter ("Name='{0}'" -f $pair.Name) -ErrorAction SilentlyContinue
+                $info = if ($null -ne $cim) { "{0} / {1}" -f $cim.StartMode, $cim.State } else { 'Missing' }
+                Write-Output ("{0,-16} ({1}): {2}" -f $pair.Label, $pair.Name, $info)
+            }
+        }
+        'ToggleSpooler'   { Switch-ServiceState -ServiceName 'Spooler' -EnableStartup 'Automatic' }
+        'ToggleBluetooth' { Switch-ServiceState -ServiceName 'bthserv' -EnableStartup 'Manual' }
+        'ToggleSearch'    { Switch-ServiceState -ServiceName 'WSearch' -EnableStartup 'Automatic' }
+    }
+    exit 0
 }
 
 while ($true) {

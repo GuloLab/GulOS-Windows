@@ -32,25 +32,38 @@ if (Test-Path -LiteralPath $toolkitSrc) {
     Write-GulOSLog -Level WARN -Component 'postinstall' -Message ("Toolkit source folder not found: {0}" -f $toolkitSrc)
 }
 
-# Create Start Menu shortcut (no Desktop clutter)
+# Create Start Menu and Public Desktop shortcuts (silent VBS launcher)
 try {
     $startMenuDir = 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\GulOS Toolkit'
     if (-not (Test-Path -LiteralPath $startMenuDir)) {
         New-Item -ItemType Directory -Path $startMenuDir -Force | Out-Null
     }
-    $shortcutPath = Join-Path $startMenuDir 'GulOS Toolkit.lnk'
-    $targetPath = Join-Path $script:GulOSToolkitDir 'Launch-Toolkit.cmd'
-    $wsh = New-Object -ComObject WScript.Shell
-    $sc = $wsh.CreateShortcut($shortcutPath)
-    $sc.TargetPath = $targetPath
-    $sc.WorkingDirectory = $script:GulOSToolkitDir
-    $sc.Description = 'GulOS FOR WINDOWS reversible toggles, audit and baseline restore'
-    $iconPath = Join-Path $assetsDest 'icon.ico'
-    if (Test-Path -LiteralPath $iconPath) {
-        $sc.IconLocation = ("{0},0" -f $iconPath)
+    $desktopDir = [Environment]::GetFolderPath('CommonDesktopDirectory')
+    if ([string]::IsNullOrWhiteSpace($desktopDir)) {
+        $desktopDir = 'C:\Users\Public\Desktop'
     }
-    $sc.Save()
-    Write-GulOSLog -Level OK -Component 'postinstall' -Message ("Start Menu shortcut created: {0}" -f $shortcutPath)
+    if (-not (Test-Path -LiteralPath $desktopDir)) {
+        New-Item -ItemType Directory -Path $desktopDir -Force | Out-Null
+    }
+    $vbsPath = Join-Path $script:GulOSToolkitDir 'Launch-Toolkit.vbs'
+    $wscriptPath = Join-Path $env:SystemRoot 'System32\wscript.exe'
+    $iconPath = Join-Path $assetsDest 'icon.ico'
+    $wsh = New-Object -ComObject WScript.Shell
+    foreach ($shortcutPath in @(
+        (Join-Path $startMenuDir 'GulOS Toolkit.lnk'),
+        (Join-Path $desktopDir 'GulOS Toolkit.lnk')
+    )) {
+        $sc = $wsh.CreateShortcut($shortcutPath)
+        $sc.TargetPath = $wscriptPath
+        $sc.Arguments = ('//B //NoLogo "{0}"' -f $vbsPath)
+        $sc.WorkingDirectory = $script:GulOSToolkitDir
+        $sc.Description = 'GulOS FOR WINDOWS reversible toggles, audit and baseline restore'
+        if (Test-Path -LiteralPath $iconPath) {
+            $sc.IconLocation = ("{0},0" -f $iconPath)
+        }
+        $sc.Save()
+        Write-GulOSLog -Level OK -Component 'postinstall' -Message ("Shortcut created: {0}" -f $shortcutPath)
+    }
 } catch {
     Write-GulOSLog -Level WARN -Component 'postinstall' -Message ("Shortcut creation failed: {0}" -f $_.Exception.Message)
 }
@@ -160,7 +173,7 @@ if ($null -ne $afterData) {
 $lines.Add('Next steps:')
 $lines.Add('  1. Restart Windows once after AME Wizard finishes.')
 $lines.Add('  2. Verify Windows Defender Real-Time Protection is ON.')
-$lines.Add('  3. Launch "GulOS Toolkit" from the Start Menu for audit or reversible toggles.')
+$lines.Add('  3. Launch "GulOS Toolkit" from the Desktop or Start Menu for audit or reversible toggles.')
 
 [System.IO.File]::WriteAllText($reportPath, ($lines -join "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
 Write-GulOSLog -Level OK -Component 'postinstall' -Message ("Install report written: {0}" -f $reportPath)

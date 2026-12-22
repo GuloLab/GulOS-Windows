@@ -40,6 +40,24 @@ if ($null -eq $adapters -or @($adapters).Count -eq 0) {
     exit 0
 }
 
+function Test-DnsResolutionHealthy {
+    param([int]$WaitSeconds = 0)
+    if ($WaitSeconds -gt 0) {
+        Clear-DnsClientCache -ErrorAction SilentlyContinue
+        Start-Sleep -Seconds $WaitSeconds
+    }
+    foreach ($hostName in @('github.com', 'one.one.one.one')) {
+        try {
+            $res = @(Resolve-DnsName -Name $hostName -Type A -ErrorAction Stop |
+                Where-Object { $_.Type -eq 'A' -and -not [string]::IsNullOrWhiteSpace($_.IPAddress) })
+            if ($res.Count -gt 0) { return $true }
+        } catch { }
+    }
+    return $false
+}
+
+$dnsWasHealthy = Test-DnsResolutionHealthy -WaitSeconds 0
+
 # Register DoH server templates (Windows 11 native DoH cmdlets)
 if ($null -ne (Get-Command -Name 'Add-DnsClientDohServerAddress' -ErrorAction SilentlyContinue)) {
     foreach ($addr in ($cfg.V4 + $cfg.V6)) {
@@ -81,6 +99,16 @@ foreach ($adapter in $adapters) {
         }
     } catch {
         Write-GulOSLog -Level WARN -Component 'doh' -Message ("Skipped IPv6 DNS on {0}: {1}" -f $adapter.Name, $_.Exception.Message)
+    }
+
+    if ($dnsWasHealthy) {
+        if (-not (Test-DnsResolutionHealthy -WaitSeconds 2)) {
+            Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ResetServerAddresses -ErrorAction SilentlyContinue
+            Clear-DnsClientCache -ErrorAction SilentlyContinue
+            Write-GulOSLog -Level WARN -Component 'doh' -Message ("DNS verification failed after applying {0} on {1}; rolled back to DHCP DNS to preserve connectivity." -f $Provider, $adapter.Name)
+        }
+    } else {
+        Write-GulOSLog -Level INFO -Component 'doh' -Message ("System appears offline before DoH change; skipping live DNS verification for {0}." -f $adapter.Name)
     }
 }
 

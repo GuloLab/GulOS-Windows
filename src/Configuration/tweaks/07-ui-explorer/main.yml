@@ -16,6 +16,7 @@ actions:
       command: '& ".\scripts\07-install-everything-toolbar.ps1"'
       exeDir: true
       wait: true
+      runas: currentUserElevated
       option: 'ui-everything-toolbar'
 
   # Classic Windows 10 right-click context menu

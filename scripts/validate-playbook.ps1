@@ -72,18 +72,23 @@ try {
     if ($unresolvedEn.Count -gt 0) { Add-CheckError ("Unresolved placeholders in en.json: {0}" -f ($unresolvedEn -join ', ')) }
     if ($unresolvedFr.Count -gt 0) { Add-CheckError ("Unresolved placeholders in fr.json: {0}" -f ($unresolvedFr -join ', ')) }
 
-    # AME Labs recommends FeaturePage Description <= 85 characters to avoid UI truncation
+    # AME Wizard 0.8.4 UI anti-truncation limits: Description <= 78, Top/BottomLine <= 64, Option Text <= 46
     foreach ($pair in @(@{ Lang = 'en'; Obj = $enObj }, @{ Lang = 'fr'; Obj = $frObj })) {
         $tooLong = @()
         foreach ($prop in $pair.Obj.PSObject.Properties) {
-            if ($prop.Name -like 'page_*_description' -and ([string]$prop.Value).Length -gt 85) {
-                $tooLong += ("{0} ({1} chars)" -f $prop.Name, ([string]$prop.Value).Length)
+            $valLen = ([string]$prop.Value).Length
+            if ($prop.Name -like 'page_*_description' -and $valLen -gt 78) {
+                $tooLong += ("{0} ({1}>78)" -f $prop.Name, $valLen)
+            } elseif (($prop.Name -like 'page_*_topline' -or $prop.Name -like 'page_*_bottomline') -and $valLen -gt 64) {
+                $tooLong += ("{0} ({1}>64)" -f $prop.Name, $valLen)
+            } elseif ($prop.Name -like 'opt_*' -and $valLen -gt 46) {
+                $tooLong += ("{0} ({1}>46)" -f $prop.Name, $valLen)
             }
         }
         if ($tooLong.Count -gt 0) {
-            Add-CheckError ("FeaturePage description exceeds 85 chars in {0}.json: {1}" -f $pair.Lang, ($tooLong -join ', '))
+            Add-CheckError ("UI text length exceeded in {0}.json: {1}" -f $pair.Lang, ($tooLong -join ', '))
         } else {
-            Add-CheckPass ("FeaturePage descriptions <= 85 chars in '{0}'" -f $pair.Lang)
+            Add-CheckPass ("UI text limits OK (desc<=78, line<=64, opt<=46) in '{0}'" -f $pair.Lang)
         }
     }
 
@@ -117,6 +122,79 @@ try {
     }
     if ($radioErrors -eq 0) {
         Add-CheckPass ("All RadioPage DefaultOption attributes match valid options ({0} pages)" -f $radioPages.Count)
+    }
+
+    # AME Wizard 0.8.4 FeaturePages layout & naming rules
+    $ameErrors = 0
+    $pbName = [string]$xmlTemplateCheck.Playbook.Name
+    if ($pbName -match '[\\/:*?"<>|]') {
+        Add-CheckError ("Playbook Name contains invalid filename character: '{0}'" -f $pbName)
+        $ameErrors++
+    }
+    # AME Wizard 0.8.4 Playbook.Validate pixel-width limits (Segoe UI)
+    Add-Type -AssemblyName PresentationCore
+    $pbTypeface = New-Object System.Windows.Media.Typeface('Segoe UI')
+    $pbNameFt = New-Object System.Windows.Media.FormattedText(
+        $pbName,
+        [System.Globalization.CultureInfo]::CurrentCulture,
+        [System.Windows.FlowDirection]::LeftToRight,
+        $pbTypeface,
+        14.5,
+        [System.Windows.Media.Brushes]::Black,
+        1.0
+    )
+    if ($pbNameFt.Width -gt 97.0) {
+        Add-CheckError ("AME 0.8.4 rule: Playbook Name '{0}' width {1:F2}px exceeds 97.0px at Segoe UI 14.5" -f $pbName, $pbNameFt.Width)
+        $ameErrors++
+    }
+    $pbUser = [string]$xmlTemplateCheck.Playbook.Username
+    $pbUserFt = New-Object System.Windows.Media.FormattedText(
+        $pbUser,
+        [System.Globalization.CultureInfo]::CurrentCulture,
+        [System.Windows.FlowDirection]::LeftToRight,
+        $pbTypeface,
+        13.0,
+        [System.Windows.Media.Brushes]::Black,
+        1.0
+    )
+    if ($pbUserFt.Width -gt 100.0) {
+        Add-CheckError ("AME 0.8.4 rule: Playbook Username '{0}' width {1:F2}px exceeds 100.0px at Segoe UI 13.0" -f $pbUser, $pbUserFt.Width)
+        $ameErrors++
+    }
+    $fpNodes = $xmlTemplateCheck.SelectNodes('//FeaturePages/*')
+    $pageIdx = 0
+    foreach ($fp in $fpNodes) {
+        $pageIdx++
+        if ($fp.LocalName -notin @('RadioPage', 'CheckboxPage', 'RadioImagePage')) {
+            Add-CheckError ("FeaturePage #{0} uses unsupported tag <{1}>" -f $pageIdx, $fp.LocalName)
+            $ameErrors++
+            continue
+        }
+        $hasTop = ($null -ne $fp.SelectSingleNode('TopLine'))
+        $hasBot = ($null -ne $fp.SelectSingleNode('BottomLine'))
+        $optNodes = @($fp.SelectNodes('Options/*'))
+        $optNames = @($fp.SelectNodes('Options/*/Name') | ForEach-Object { $_.InnerText })
+        if ($fp.LocalName -eq 'RadioImagePage') {
+            $maxOpts = 4
+        } elseif ($hasTop -and $hasBot) {
+            $maxOpts = 2
+        } elseif ($hasTop -or $hasBot) {
+            $maxOpts = 3
+        } else {
+            $maxOpts = 4
+        }
+        if ($optNodes.Count -gt $maxOpts) {
+            Add-CheckError ("AME 0.8.4 rule: Page #{0} ({1}, top={2}, bot={3}) has {4} options (max {5})" -f $pageIdx, $fp.LocalName, $hasTop, $hasBot, $optNodes.Count, $maxOpts)
+            $ameErrors++
+        }
+        $dups = @($optNames | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Name })
+        if ($dups.Count -gt 0) {
+            Add-CheckError ("AME 0.8.4 rule: Page #{0} ({1}) has duplicate option(s): {2}" -f $pageIdx, $fp.LocalName, ($dups -join ', '))
+            $ameErrors++
+        }
+    }
+    if ($ameErrors -eq 0) {
+        Add-CheckPass ("AME Wizard 0.8.4 FeaturePages layout rules verified ({0} pages)" -f $fpNodes.Count)
     }
 
     # Verify Toolkit bilingual string parity

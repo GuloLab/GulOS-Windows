@@ -170,6 +170,78 @@ function Get-ActivePhysicalDhcpAdapters {
     return $result
 }
 
+function Repair-CurrentUserEnvironment {
+    try {
+        $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+        if ($null -eq $id -or $null -eq $id.User) { return }
+        $sid = $id.User.Value
+        if ($sid -notmatch '^S-1-5-21-\d+-\d+-\d+-\d+$') { return }
+
+        $profileKey = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid"
+        if (-not (Test-Path -LiteralPath $profileKey)) { return }
+        $profilePath = [string](Get-ItemProperty -LiteralPath $profileKey -Name 'ProfileImagePath' -ErrorAction SilentlyContinue).ProfileImagePath
+        if ([string]::IsNullOrWhiteSpace($profilePath) -or -not (Test-Path -LiteralPath $profilePath)) { return }
+
+        $needsRepair = (
+            ($env:USERNAME -like '*$') -or
+            [string]::IsNullOrWhiteSpace($env:USERPROFILE) -or
+            ($env:USERPROFILE -ne $profilePath) -or
+            ($env:LOCALAPPDATA -match 'systemprofile')
+        )
+        if (-not $needsRepair) { return }
+
+        $env:USERNAME = ($id.Name -split '\\')[-1]
+        $env:USERPROFILE = $profilePath
+        $env:HOMEDRIVE = $profilePath.Substring(0, 2)
+        $env:HOMEPATH = $profilePath.Substring(2)
+        $env:LOCALAPPDATA = Join-Path $profilePath 'AppData\Local'
+        $env:APPDATA = Join-Path $profilePath 'AppData\Roaming'
+        $userTemp = Join-Path $env:LOCALAPPDATA 'Temp'
+        if (-not (Test-Path -LiteralPath $userTemp)) {
+            New-Item -ItemType Directory -Path $userTemp -Force -ErrorAction SilentlyContinue | Out-Null
+        }
+        $env:TEMP = $userTemp
+        $env:TMP = $userTemp
+
+        $winApps = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps'
+        if (Test-Path -LiteralPath $winApps) {
+            $pathParts = @($env:PATH -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+            $already = $false
+            foreach ($p in $pathParts) {
+                if ($p.TrimEnd('\').Equals($winApps.TrimEnd('\'), [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $already = $true
+                    break
+                }
+            }
+            if (-not $already) {
+                $env:PATH = "$winApps;$env:PATH"
+            }
+        }
+    } catch { }
+}
+
+function Format-WingetSnippet {
+    param([object[]]$Lines)
+    if ($null -eq $Lines) { return '(empty output)' }
+    $kept = New-Object System.Collections.Generic.List[string]
+    foreach ($item in @($Lines)) {
+        if ($null -eq $item) { continue }
+        $raw = [string]$item
+        foreach ($part in ($raw -split '[\r\n]+')) {
+            $line = ($part -replace '[\x00-\x1F]+', ' ').Trim()
+            if ([string]::IsNullOrWhiteSpace($line)) { continue }
+            if ($line -match '^[\-\/\\\|\s]+$') { continue }
+            if ($line -match '^\s*\d+(\.\d+)?\s*(B|KB|MB|GB)\s*/\s*\d+') { continue }
+            $kept.Add($line) | Out-Null
+        }
+    }
+    if ($kept.Count -eq 0) { return '(empty output)' }
+    $clean = ($kept -join ' | ').Trim()
+    if ([string]::IsNullOrWhiteSpace($clean)) { return '(empty output)' }
+    if ($clean.Length -gt 280) { return $clean.Substring(0, 280) + '...' }
+    return $clean
+}
+
 function Test-IsAdmin {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = New-Object Security.Principal.WindowsPrincipal($identity)

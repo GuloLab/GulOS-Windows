@@ -1,6 +1,11 @@
 # GulOS Toolkit - Restore from Baseline Backup
 # Reads C:\ProgramData\GulOS\Backups\baseline\ and restores selected items.
 
+param(
+    [ValidateSet('', 'All', 'Services', 'Tasks', 'Power', 'Dns', 'Registry', 'Appearance', 'SystemRestore')][string]$Action = '',
+    [switch]$NoPrompt
+)
+
 $ErrorActionPreference = 'Continue'
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $p = New-Object Security.Principal.WindowsPrincipal($id)
@@ -266,6 +271,28 @@ function Restore-Appearance {
     }
 
     Write-Host '  Appearance baseline restore finished (sign out/in to refresh).' -ForegroundColor Green
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Action)) {
+    switch ($Action) {
+        'All' {
+            Restore-Services
+            Restore-Tasks
+            Restore-Power
+            Restore-Dns
+            Restore-Registry
+            Restore-Appearance
+            Write-Output 'Full baseline restore finished. Reboot Windows to apply all changes.'
+        }
+        'Services'      { Restore-Services }
+        'Tasks'         { Restore-Tasks }
+        'Power'         { Restore-Power }
+        'Dns'           { Restore-Dns }
+        'Registry'      { Restore-Registry }
+        'Appearance'    { Restore-Appearance }
+        'SystemRestore' { Start-Process rstrui.exe; Write-Output 'Launched Windows System Restore (rstrui.exe).' }
+    }
+    exit 0
 }
 
 Write-Host ''

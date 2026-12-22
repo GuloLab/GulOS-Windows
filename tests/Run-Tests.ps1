@@ -184,6 +184,10 @@ try {
             'Executables\GulOS-Toolkit\Check-Drift.ps1',
             'Executables\GulOS-Toolkit\Manage-Apps.ps1',
             'Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1',
+            'Executables\GulOS-Toolkit\Toolkit-Dialogs.ps1',
+            'Executables\GulOS-Toolkit\Launch-Toolkit.vbs',
+            'Executables\GulOS-Toolkit\docs\help-fr.html',
+            'Executables\GulOS-Toolkit\docs\help-en.html',
             'Executables\GulOS-Toolkit\strings-en.json',
             'Executables\GulOS-Toolkit\strings-fr.json',
             'Executables\GulOS-Toolkit\Toggle-Branding.ps1'
@@ -263,6 +267,12 @@ try {
     Assert-True ($pfText -match 'ConvertTo-Json -InputObject @\(\$dnsBackup\)') '00-preflight-backup.ps1 uses ConvertTo-Json -InputObject for empty-safe dns.json'
     $piText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\08-postinstall.ps1') -Raw -Encoding ASCII
     Assert-True ($piText -match 'UTF8Encoding') '08-postinstall.ps1 writes install-report.txt as UTF-8'
+    Assert-True ($piText -match 'wscript\.exe' -and $piText -match 'Launch-Toolkit\.vbs') '08-postinstall.ps1 creates silent NoConsole VBS shortcut'
+    Assert-True ($piText -match 'WScript\.Shell' -and $piText -match 'CreateShortcut' -and $piText -match 'CommonDesktopDirectory') '08-postinstall.ps1 initializes WScript.Shell and creates Desktop shortcut'
+    $guiTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\GulOS-Toolkit-GUI.ps1') -Raw -Encoding ASCII
+    $dlgTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Toolkit-Dialogs.ps1') -Raw -Encoding ASCII
+    Assert-True ($guiTxt -match 'BtnElevate') 'GulOS-Toolkit-GUI.ps1 includes BtnElevate button'
+    Assert-True ($dlgTxt -match 'Confirm-ModalAction' -and $dlgTxt -match 'TargetType="ComboBox"') 'Toolkit-Dialogs.ps1 includes Confirm-ModalAction and dark ComboBox template'
 
     # Multi-resolution wallpapers & auto-selection checks
     Add-Type -AssemblyName System.Drawing
@@ -308,6 +318,32 @@ try {
     }
     & (Join-Path $repoRoot 'src\Executables\GulOS-Toolkit\Manage-Apps.ps1') -ListOnly | Out-Null
     Assert-True ($LASTEXITCODE -eq 0) 'Manage-Apps.ps1 -ListOnly exits with code 0'
+    $appsTxt = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\04-install-apps.ps1') -Raw -Encoding ASCII
+    foreach ($tok in @('GuloLab/CROW', 'SHA256SUMS.txt', 'Get-FileHash', '/VERYSILENT', '--source', 'winget')) {
+        Assert-True ($appsTxt -match [regex]::Escape($tok)) ("04-install-apps.ps1 includes '{0}'" -f $tok)
+    }
+    foreach ($ymlRel in @('src\Configuration\tweaks\04-ai-bloatware\browsers.yml', 'src\Configuration\tweaks\04-ai-bloatware\essentials.yml', 'src\Configuration\tweaks\07-ui-explorer\main.yml')) {
+        $yt = Get-Content -LiteralPath (Join-Path $repoRoot $ymlRel) -Raw -Encoding UTF8
+        Assert-True ($yt -match 'runas:\s*currentUserElevated') ("{0} runs software installers with currentUserElevated" -f $ymlRel)
+    }
+
+    # Live-VM regression checks: user env repair, DoH DNS verification/rollback, spinner stripping
+    Assert-True ($commonText -match 'function Repair-CurrentUserEnvironment' -and $commonText -match 'function Format-WingetSnippet') 'common.ps1 defines Repair-CurrentUserEnvironment and Format-WingetSnippet'
+    foreach ($instRel in @('src\Executables\scripts\04-install-browsers.ps1', 'src\Executables\scripts\04-install-apps.ps1', 'src\Executables\scripts\07-install-everything-toolbar.ps1')) {
+        $it = Get-Content -LiteralPath (Join-Path $repoRoot $instRel) -Raw -Encoding ASCII
+        Assert-True ($it -match 'Repair-CurrentUserEnvironment') ("{0} calls Repair-CurrentUserEnvironment" -f $instRel)
+    }
+    $dohText = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Executables\scripts\02-configure-doh.ps1') -Raw -Encoding ASCII
+    Assert-True ($dohText -match 'Resolve-DnsName' -and $dohText -match '-ResetServerAddresses') '02-configure-doh.ps1 verifies DNS and rolls back with -ResetServerAddresses'
+    $ct2 = $null; $cp2 = $null
+    $cAst = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $repoRoot 'src\Executables\scripts\common.ps1'), [ref]$ct2, [ref]$cp2)
+    $fmtFn = $cAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Format-WingetSnippet' }, $true)
+    Assert-True ($null -ne $fmtFn) 'Format-WingetSnippet found in common.ps1'
+    if ($null -ne $fmtFn) {
+        Invoke-Expression $fmtFn.Extent.Text
+        $snippet = Format-WingetSnippet -Lines @('-', '\', '|', '/', 'Failed when opening source(s)')
+        Assert-True ($snippet -eq 'Failed when opening source(s)') ("Format-WingetSnippet strips spinner noise (got '{0}')" -f $snippet)
+    }
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) {
         Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue
