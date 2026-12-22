@@ -35,6 +35,7 @@ actions:
       command: '& ".\scripts\07-apply-branding.ps1" -Mode Wallpaper'
       exeDir: true
       wait: true
+      runas: currentUserElevated
       option: 'brand-wallpaper'
   - !powerShell:
       command: '& ".\scripts\07-apply-branding.ps1" -Mode Lockscreen'

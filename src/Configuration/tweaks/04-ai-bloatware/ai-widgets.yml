@@ -11,5 +11,8 @@ actions:
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableAIDataAnalysis', type: REG_DWORD, data: '1'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'AllowRecallEnablement', type: REG_DWORD, data: '0'}
 
-  # Widgets / News and Interests
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Dsh', value: 'AllowNewsAndInterests', type: REG_DWORD, data: '0'}
+  # Widgets / News and Interests (26H2 UCPD-safe)
+  - !powerShell:
+      command: '& ".\scripts\04-disable-widgets.ps1"'
+      exeDir: true
+      wait: true

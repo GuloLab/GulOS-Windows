@@ -2,8 +2,10 @@
 title: Telemetry Scheduled Tasks
 description: Disables explicitly named Microsoft telemetry, CEIP, feedback and compatibility tasks.
 actions:
-  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser', operation: disable}
-  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\ProgramDataUpdater', operation: disable}
+  - !powerShell:
+      command: '& ".\scripts\01-telemetry-compat-tasks.ps1"'
+      exeDir: true
+      wait: true
   - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\StartupAppTask', operation: disable}
   - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\PcaPatchDbTask', operation: disable}
   - !scheduledTask: {path: '\Microsoft\Windows\Autochk\Proxy', operation: disable}
