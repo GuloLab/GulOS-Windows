@@ -18,4 +18,4 @@ powershell -STA -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
 
 ## Important
 - Après l'application via AME Wizard, réactivez la protection en temps réel Windows Defender (AME exige sa désactivation temporaire uniquement pendant l'installation).
-- Direction artistique provisoire : **Ardoise & Vert Menthe/Émeraude** (`#0F1419`, `#182028`, `#34D399`, `#A7F3D0`), remplaçable ultérieurement via `scripts\generate-brand-assets.py`.
+- Direction artistique officielle : **Ardoise & Vert Menthe/Émeraude** (`#0F1419`, `#182028`, `#34D399`, `#A7F3D0`), régénérable via `scripts\generate-brand-assets.py`.

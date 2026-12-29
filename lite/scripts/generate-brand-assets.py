@@ -1,4 +1,4 @@
-"""Generate crisp provisional Slate & Mint/Emerald brand assets for GulOS Lite.
+"""Generate official studio-grade Slate & Mint/Emerald brand assets for GulOS Lite.
 
 Produces:
 - assets/brand/icon.png (512x512 PNG)
@@ -24,7 +24,7 @@ WP_OUT_DIR = BRAND_DIR / "wallpapers"
 SRC_DIR = REPO_ROOT / "src"
 ASSETS_DIR = SRC_DIR / "Executables" / "GulOS-Lite-Assets"
 
-# Provisional DA: Slate & Mint/Emerald
+# Official DA: Slate & Mint/Emerald
 BG_NIGHT = (15, 20, 25)       # #0F1419
 BG_DEEP = (11, 15, 20)        # #0B0F14
 PANEL_SLATE = (24, 32, 40)    # #182028
