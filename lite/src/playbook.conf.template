@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Playbook>
+    <Name>GulOS Lite</Name>
+    <Username>GuloLab</Username>
+    <Title>GulOS LITE (WIN 10 / 11)</Title>
+    <ShortDescription>{{short_description}}</ShortDescription>
+    <Description>{{description}}</Description>
+    <Details>{{details}}</Details>
+    <ProgressText>Applying GulOS Lite Playbook (Safe In-Place)...</ProgressText>
+    <Version>0.1.0</Version>
+    <UniqueId>d4e8f310-7b2a-4c91-a6e5-93f0b81c42d7</UniqueId>
+    <SupportedBuilds>
+        <string>19045</string>
+        <string>22621</string>
+        <string>22631</string>
+        <string>26100</string>
+        <string>26200</string>
+        <string>26300</string>
+    </SupportedBuilds>
+    <Requirements>
+        <Requirement>DefenderToggled</Requirement>
+        <Requirement>NoPendingUpdates</Requirement>
+    </Requirements>
+    <Website>https://github.com/GuloLab/GulOS-Windows</Website>
+    <Git>https://github.com/GuloLab/GulOS-Windows</Git>
+    <FeaturePages>
+        <RadioPage DefaultOption="dns-keep" Description="{{page_dns_description}}">
+            <Options>
+                <RadioOption>
+                    <Text>{{opt_dns_keep}}</Text>
+                    <Name>dns-keep</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_dns_quad9}}</Text>
+                    <Name>dns-quad9</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_dns_cloudflare}}</Text>
+                    <Name>dns-cloudflare</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_dns_mullvad}}</Text>
+                    <Name>dns-mullvad</Name>
+                </RadioOption>
+            </Options>
+        </RadioPage>
+
+        <RadioPage DefaultOption="onedrive-no-autostart" Description="{{page_onedrive_description}}">
+            <Options>
+                <RadioOption>
+                    <Text>{{opt_onedrive_keep}}</Text>
+                    <Name>onedrive-keep</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_onedrive_no_autostart}}</Text>
+                    <Name>onedrive-no-autostart</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_onedrive_remove}}</Text>
+                    <Name>onedrive-remove</Name>
+                </RadioOption>
+            </Options>
+            <BottomLine Text="{{page_onedrive_bottomline}}" />
+        </RadioPage>
+
+        <RadioPage DefaultOption="visuals-lite" Description="{{page_visuals_description}}">
+            <Options>
+                <RadioOption>
+                    <Text>{{opt_visuals_lite}}</Text>
+                    <Name>visuals-lite</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_visuals_ultra}}</Text>
+                    <Name>visuals-ultra</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_visuals_keep}}</Text>
+                    <Name>visuals-keep</Name>
+                </RadioOption>
+            </Options>
+            <BottomLine Text="{{page_visuals_bottomline}}" />
+        </RadioPage>
+
+        <CheckboxPage Description="{{page_storage_description}}">
+            <Options>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_storage_compactos}}</Text>
+                    <Name>storage-compactos</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_storage_hibernation_off}}</Text>
+                    <Name>storage-hibernation-off</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_fast_startup_off}}</Text>
+                    <Name>fast-startup-off</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_storage_bottomline}}" />
+        </CheckboxPage>
+
+        <RadioPage DefaultOption="power-lite" Description="{{page_power_description}}">
+            <Options>
+                <RadioOption>
+                    <Text>{{opt_power_lite}}</Text>
+                    <Name>power-lite</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_power_keep}}</Text>
+                    <Name>power-keep</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_power_high}}</Text>
+                    <Name>power-high</Name>
+                </RadioOption>
+            </Options>
+            <BottomLine Text="{{page_power_bottomline}}" />
+        </RadioPage>
+
+        <CheckboxPage Description="{{page_services_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_wsearch}}</Text>
+                    <Name>disable-wsearch</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_sysmain}}</Text>
+                    <Name>disable-sysmain</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_printing}}</Text>
+                    <Name>disable-printing</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_bluetooth}}</Text>
+                    <Name>disable-bluetooth</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <RadioPage DefaultOption="edge-debloat" Description="{{page_edge_description}}">
+            <TopLine Text="{{page_edge_topline}}" />
+            <Options>
+                <RadioOption>
+                    <Text>{{opt_edge_debloat}}</Text>
+                    <Name>edge-debloat</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_edge_remove}}</Text>
+                    <Name>edge-remove</Name>
+                </RadioOption>
+            </Options>
+            <BottomLine Text="{{page_edge_bottomline}}" />
+        </RadioPage>
+
+        <CheckboxPage Description="{{page_browsers_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_install_firefox}}</Text>
+                    <Name>install-firefox</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_install_brave}}</Text>
+                    <Name>install-brave</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_install_librewolf}}</Text>
+                    <Name>install-librewolf</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_browsers_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_optapps1_description}}">
+            <Options>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_remove_clipchamp}}</Text>
+                    <Name>remove-clipchamp</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_remove_teams}}</Text>
+                    <Name>remove-teams</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_outlook}}</Text>
+                    <Name>remove-outlook</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_remove_phonelink}}</Text>
+                    <Name>remove-phonelink</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_optapps2_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_xbox_apps}}</Text>
+                    <Name>remove-xbox-apps</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_remove_powerautomate}}</Text>
+                    <Name>remove-powerautomate</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_remove_devhome}}</Text>
+                    <Name>remove-devhome</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_quickassist}}</Text>
+                    <Name>remove-quickassist</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_essentials1_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_7zip}}</Text>
+                    <Name>app-7zip</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_sumatrapdf}}</Text>
+                    <Name>app-sumatrapdf</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_notepadpp}}</Text>
+                    <Name>app-notepadpp</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_wiztree}}</Text>
+                    <Name>app-wiztree</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_essentials2_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_vlc}}</Text>
+                    <Name>app-vlc</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_mpv}}</Text>
+                    <Name>app-mpv</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_app_crow}}</Text>
+                    <Name>app-crow</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_essentials2_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_ui_description}}">
+            <Options>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_ui_taskbar_end_task}}</Text>
+                    <Name>ui-taskbar-end-task</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_ui_everything_toolbar}}</Text>
+                    <Name>ui-everything-toolbar</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_ui_classic_context}}</Text>
+                    <Name>ui-classic-context</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_ui_show_extensions}}</Text>
+                    <Name>ui-show-extensions</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_brand_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_brand_wallpaper}}</Text>
+                    <Name>brand-wallpaper</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_brand_lockscreen}}</Text>
+                    <Name>brand-lockscreen</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_brand_accent}}</Text>
+                    <Name>brand-accent</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_wu_exclude_drivers}}</Text>
+                    <Name>wu-exclude-drivers</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+    </FeaturePages>
+</Playbook>

@@ -1,0 +1,6 @@
+---
+title: Post-Install and Toolkit Deployment
+description: Deploys GulOS Lite Toolkit, creates Start Menu and Desktop shortcuts and writes before/after report.
+privilege: TrustedInstaller
+actions:
+  - !powerShell: {command: '.\scripts\08-postinstall.ps1', exeDir: true}

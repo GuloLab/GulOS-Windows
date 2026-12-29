@@ -1,0 +1,8 @@
+---
+title: Optional Alternative Browsers
+description: Installs user-selected browsers via winget before Edge removal checks.
+privilege: TrustedInstaller
+actions:
+  - !powerShell: {command: '.\scripts\04-install-browsers.ps1 -Browser Firefox', exeDir: true, runas: currentUserElevated, option: 'install-firefox'}
+  - !powerShell: {command: '.\scripts\04-install-browsers.ps1 -Browser Brave', exeDir: true, runas: currentUserElevated, option: 'install-brave'}
+  - !powerShell: {command: '.\scripts\04-install-browsers.ps1 -Browser LibreWolf', exeDir: true, runas: currentUserElevated, option: 'install-librewolf'}

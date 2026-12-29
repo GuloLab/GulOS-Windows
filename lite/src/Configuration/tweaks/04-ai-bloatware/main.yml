@@ -1,0 +1,10 @@
+---
+title: AI, Browsers, Edge, Bloatware and Essentials
+description: Disables AI/widgets, installs browsers before optional Edge removal, cleans bloatware and installs lightweight tools.
+privilege: TrustedInstaller
+actions:
+  - !task: {path: 'tweaks\04-ai-bloatware\ai-copilot.yml'}
+  - !task: {path: 'tweaks\04-ai-bloatware\browsers.yml'}
+  - !task: {path: 'tweaks\04-ai-bloatware\edge-debloat.yml'}
+  - !task: {path: 'tweaks\04-ai-bloatware\bloatware.yml'}
+  - !task: {path: 'tweaks\04-ai-bloatware\essentials.yml'}

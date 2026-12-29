@@ -9,6 +9,10 @@ on:
 jobs:
   validate-test-build:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [ windows, lite, osint ]
 
     steps:
       - name: Checkout repository
@@ -23,15 +27,15 @@ jobs:
           }
           Write-Host "Using 7-Zip: $($sz.Source)"
 
-      - name: Run automated test suite (includes validation & APBX build)
+      - name: Run automated test suite (${{ matrix.edition }})
         shell: powershell
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
+        run: powershell -STA -NoProfile -ExecutionPolicy Bypass -File .\${{ matrix.edition }}\tests\Run-Tests.ps1
 
       - name: Upload built APBX packages and checksums
         uses: actions/upload-artifact@v7
         with:
-          name: gulos-playbook-apbx
+          name: gulos-${{ matrix.edition }}-apbx
           path: |
-            dist/*.apbx
-            dist/SHA256SUMS.txt
+            ${{ matrix.edition }}/dist/*.apbx
+            ${{ matrix.edition }}/dist/SHA256SUMS.txt
           if-no-files-found: error

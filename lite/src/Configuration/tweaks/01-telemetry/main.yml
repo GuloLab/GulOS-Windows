@@ -1,0 +1,8 @@
+---
+title: Telemetry and Suggestions
+description: Disables telemetry policies, CEIP/AppCompat tasks and Start/Explorer ads.
+privilege: TrustedInstaller
+actions:
+  - !task: {path: 'tweaks\01-telemetry\telemetry-reg.yml'}
+  - !task: {path: 'tweaks\01-telemetry\telemetry-tasks.yml'}
+  - !task: {path: 'tweaks\01-telemetry\ads-suggestions.yml'}

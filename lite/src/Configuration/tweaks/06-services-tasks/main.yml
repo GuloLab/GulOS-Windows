@@ -1,0 +1,10 @@
+---
+title: Non-Security Services Optimization
+description: Disables core telemetry/demo services and optional reversible background services.
+privilege: TrustedInstaller
+actions:
+  - !powerShell: {command: '.\scripts\06-configure-services.ps1 -Group Core', exeDir: true}
+  - !powerShell: {command: '.\scripts\06-configure-services.ps1 -Group WSearch', exeDir: true, option: 'disable-wsearch'}
+  - !powerShell: {command: '.\scripts\06-configure-services.ps1 -Group SysMain', exeDir: true, option: 'disable-sysmain'}
+  - !powerShell: {command: '.\scripts\06-configure-services.ps1 -Group Spooler', exeDir: true, option: 'disable-printing'}
+  - !powerShell: {command: '.\scripts\06-configure-services.ps1 -Group Bluetooth', exeDir: true, option: 'disable-bluetooth'}

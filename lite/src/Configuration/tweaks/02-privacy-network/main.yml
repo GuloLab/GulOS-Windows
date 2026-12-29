@@ -1,0 +1,10 @@
+---
+title: Privacy and Network
+description: Hardens network protocols, reduces privacy exposure and configures optional DNS/DoH.
+privilege: TrustedInstaller
+actions:
+  - !task: {path: 'tweaks\02-privacy-network\network-hardening.yml'}
+  - !task: {path: 'tweaks\02-privacy-network\privacy-settings.yml'}
+  - !powerShell: {command: '.\scripts\02-configure-doh.ps1 -Provider Quad9', exeDir: true, option: 'dns-quad9'}
+  - !powerShell: {command: '.\scripts\02-configure-doh.ps1 -Provider Cloudflare', exeDir: true, option: 'dns-cloudflare'}
+  - !powerShell: {command: '.\scripts\02-configure-doh.ps1 -Provider Mullvad', exeDir: true, option: 'dns-mullvad'}

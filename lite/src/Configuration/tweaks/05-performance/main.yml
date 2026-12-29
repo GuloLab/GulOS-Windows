@@ -1,0 +1,16 @@
+---
+title: Lightweight Performance, Visuals, Storage and Power
+description: Disables GameDVR background capture, optimizes visual effects (keeping ClearType), storage and power plan.
+privilege: TrustedInstaller
+actions:
+  - !registryValue: {path: 'HKCU\System\GameConfigStore', value: 'GameDVR_Enabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR', value: 'AllowGameDVR', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR', value: 'AppCaptureEnabled', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'SystemResponsiveness', type: REG_DWORD, data: '10'}
+  - !powerShell: {command: '.\scripts\05-configure-visuals.ps1 -Profile Lite', exeDir: true, option: 'visuals-lite'}
+  - !powerShell: {command: '.\scripts\05-configure-visuals.ps1 -Profile Ultra', exeDir: true, option: 'visuals-ultra'}
+  - !powerShell: {command: '.\scripts\05-optimize-storage.ps1 -CompactOS -CleanCaches', exeDir: true, option: 'storage-compactos'}
+  - !powerShell: {command: '.\scripts\05-optimize-storage.ps1 -HibernationOff', exeDir: true, option: 'storage-hibernation-off'}
+  - !powerShell: {command: '.\scripts\05-optimize-storage.ps1 -FastStartupOff', exeDir: true, option: 'fast-startup-off'}
+  - !powerShell: {command: '.\scripts\05-configure-power.ps1 -Profile Lite', exeDir: true, option: 'power-lite'}
+  - !powerShell: {command: '.\scripts\05-configure-power.ps1 -Profile High', exeDir: true, option: 'power-high'}

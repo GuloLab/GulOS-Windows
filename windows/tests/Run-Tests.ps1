@@ -153,7 +153,11 @@ try {
 
     $sevenZip = (Get-Command -Name '7z.exe' -ErrorAction Stop).Source
     $version = ([xml](Get-Content -LiteralPath (Join-Path $repoRoot 'src\playbook.conf.template') -Raw -Encoding UTF8)).Playbook.Version
-    $hardcoded = @(Get-ChildItem -Path @('src', 'scripts', 'tests', 'docs', 'locales', '.github', 'README.md', 'README.fr.md' | ForEach-Object { Join-Path $repoRoot $_ }) -Recurse -File -Include '*.ps1', '*.json', '*.yml', '*.md', '*.html', '*.cmd', '*.vbs' |
+    $scanPaths = @('src', 'scripts', 'tests', 'docs', 'locales', 'README.md', 'README.fr.md' | ForEach-Object { Join-Path $repoRoot $_ })
+    $rootGithub = Join-Path (Split-Path -Path $repoRoot -Parent) '.github'
+    if (Test-Path -LiteralPath $rootGithub) { $scanPaths += $rootGithub }
+    elseif (Test-Path -LiteralPath (Join-Path $repoRoot '.github')) { $scanPaths += (Join-Path $repoRoot '.github') }
+    $hardcoded = @(Get-ChildItem -Path $scanPaths -Recurse -File -Include '*.ps1', '*.json', '*.yml', '*.md', '*.html', '*.cmd', '*.vbs' |
         Where-Object { [IO.File]::ReadAllText($_.FullName) -match ('(?<![\d.])' + [regex]::Escape($version) + '(?![\d.])') } | ForEach-Object { $_.Name })
     Assert-True ($hardcoded.Count -eq 0) ("Version {0} is written only in playbook.conf.template (also in: {1})" -f $version, ($hardcoded -join ', '))
     & (Join-Path $repoRoot 'scripts\check-release.ps1') -Tag 'v0.0.0' 6>$null

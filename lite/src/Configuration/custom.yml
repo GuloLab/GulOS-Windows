@@ -1,0 +1,6 @@
+---
+title: GulOS Lite Legacy Wrapper
+description: Delegates legacy custom.yml entry point to main.yml.
+privilege: TrustedInstaller
+actions:
+  - !task: {path: 'main.yml'}

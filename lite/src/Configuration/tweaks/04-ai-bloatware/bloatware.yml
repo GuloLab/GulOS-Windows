@@ -1,0 +1,16 @@
+---
+title: Bloatware and OneDrive Management
+description: Removes exact-name UWP bloatware (Win10 + Win11) and manages OneDrive safely.
+privilege: TrustedInstaller
+actions:
+  - !powerShell: {command: '.\scripts\04-remove-bloatware.ps1 -Group Core', exeDir: true}
+  - !powerShell: {command: '.\scripts\04-remove-bloatware.ps1 -Group Clipchamp', exeDir: true, option: 'remove-clipchamp'}
+  - !powerShell: {command: '.\scripts\04-remove-bloatware.ps1 -Group Teams', exeDir: true, option: 'remove-teams'}
+  - !powerShell: {command: '.\scripts\04-remove-bloatware.ps1 -Group Outlook', exeDir: true, option: 'remove-outlook'}
+  - !powerShell: {command: '.\scripts\04-remove-bloatware.ps1 -Group PhoneLink', exeDir: true, option: 'remove-phonelink'}
+  - !powerShell: {command: '.\scripts\04-remove-bloatware.ps1 -Group XboxApps', exeDir: true, option: 'remove-xbox-apps'}
+  - !powerShell: {command: '.\scripts\04-remove-bloatware.ps1 -Group PowerAutomate', exeDir: true, option: 'remove-powerautomate'}
+  - !powerShell: {command: '.\scripts\04-remove-bloatware.ps1 -Group DevHome', exeDir: true, option: 'remove-devhome'}
+  - !powerShell: {command: '.\scripts\04-remove-bloatware.ps1 -Group QuickAssist', exeDir: true, option: 'remove-quickassist'}
+  - !powerShell: {command: '.\scripts\04-manage-onedrive.ps1 -Mode NoAutostart', exeDir: true, option: 'onedrive-no-autostart'}
+  - !powerShell: {command: '.\scripts\04-manage-onedrive.ps1 -Mode Remove', exeDir: true, option: 'onedrive-remove'}

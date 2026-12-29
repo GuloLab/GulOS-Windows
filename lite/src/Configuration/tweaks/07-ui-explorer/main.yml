@@ -1,0 +1,13 @@
+---
+title: Taskbar, Explorer and Branding
+description: Configures Win10/11-safe taskbar and Explorer options, EverythingToolbar and optional Slate & Mint branding.
+privilege: TrustedInstaller
+actions:
+  - !powerShell: {command: '.\scripts\07-configure-ui.ps1 -EndTask', exeDir: true, option: 'ui-taskbar-end-task'}
+  - !powerShell: {command: '.\scripts\07-configure-ui.ps1 -ClassicContext', exeDir: true, option: 'ui-classic-context'}
+  - !powerShell: {command: '.\scripts\07-configure-ui.ps1 -ShowExtensions', exeDir: true, option: 'ui-show-extensions'}
+  - !powerShell: {command: '.\scripts\07-install-everything-toolbar.ps1', exeDir: true, runas: currentUserElevated, option: 'ui-everything-toolbar'}
+  - !powerShell: {command: '.\scripts\07-apply-branding.ps1 -Mode CopyAssets', exeDir: true}
+  - !powerShell: {command: '.\scripts\07-apply-branding.ps1 -Mode Wallpaper', exeDir: true, runas: currentUserElevated, option: 'brand-wallpaper'}
+  - !powerShell: {command: '.\scripts\07-apply-branding.ps1 -Mode Lockscreen', exeDir: true, option: 'brand-lockscreen'}
+  - !powerShell: {command: '.\scripts\07-apply-branding.ps1 -Mode Accent', exeDir: true, option: 'brand-accent'}

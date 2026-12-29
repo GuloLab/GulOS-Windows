@@ -1,0 +1,31 @@
+---
+title: GulOS Lite Playbook
+description: Safe In-Place Windows 10/11 lightweight optimization playbook for low-spec hardware with zero security compromises.
+privilege: TrustedInstaller
+actions:
+  - !writeStatus: {status: 'Running preflight checks and creating baseline backup...'}
+  - !task: {path: 'tweaks\00-preflight-backup\main.yml'}
+
+  - !writeStatus: {status: 'Disabling telemetry, CEIP, ads and suggestions...'}
+  - !task: {path: 'tweaks\01-telemetry\main.yml'}
+
+  - !writeStatus: {status: 'Applying privacy and network hardening...'}
+  - !task: {path: 'tweaks\02-privacy-network\main.yml'}
+
+  - !writeStatus: {status: 'Preserving security and configuring Windows Update...'}
+  - !task: {path: 'tweaks\03-security\main.yml'}
+
+  - !writeStatus: {status: 'Blocking AI bloatware and removing selected apps...'}
+  - !task: {path: 'tweaks\04-ai-bloatware\main.yml'}
+
+  - !writeStatus: {status: 'Optimizing visuals, storage and power plan...'}
+  - !task: {path: 'tweaks\05-performance\main.yml'}
+
+  - !writeStatus: {status: 'Configuring non-security services...'}
+  - !task: {path: 'tweaks\06-services-tasks\main.yml'}
+
+  - !writeStatus: {status: 'Applying taskbar, Explorer and branding options...'}
+  - !task: {path: 'tweaks\07-ui-explorer\main.yml'}
+
+  - !writeStatus: {status: 'Installing GulOS Lite Toolkit and generating report...'}
+  - !task: {path: 'tweaks\08-postinstall\main.yml'}

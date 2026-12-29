@@ -1,5 +1,6 @@
-# Build artifacts
+# Build artifacts (root and edition subfolders)
 dist/
+*/dist/
 *.apbx
 *.tmp
 
@@ -18,3 +19,7 @@ tools/*
 !tools/AME-Wizard/
 tools/AME-Wizard/*
 !tools/AME-Wizard/README.txt
+*/tools/*
+!*/tools/AME-Wizard/
+*/tools/AME-Wizard/*
+!*/tools/AME-Wizard/README.txt

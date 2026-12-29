@@ -1,0 +1,6 @@
+---
+title: Preflight and Baseline Backup
+description: Verifies environment, hardens C:\ProgramData\GulOS-Lite ACLs and creates atomic baseline backup.
+privilege: TrustedInstaller
+actions:
+  - !powerShell: {command: '.\scripts\00-preflight-backup.ps1', exeDir: true, handleExitCodes: {'!0': halt}}

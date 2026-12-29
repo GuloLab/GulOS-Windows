@@ -1,0 +1,6 @@
+---
+title: Telemetry Scheduled Tasks
+description: Disables telemetry and CEIP scheduled tasks safely across Windows 10 and Windows 11 26H2.
+privilege: TrustedInstaller
+actions:
+  - !powerShell: {command: '.\scripts\01-telemetry-compat-tasks.ps1', exeDir: true}

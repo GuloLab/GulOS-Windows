@@ -18,8 +18,8 @@
         <Requirement>DefenderToggled</Requirement>
         <Requirement>NoPendingUpdates</Requirement>
     </Requirements>
-    <Website>https://github.com/GuloLab/GulOS-OSINT</Website>
-    <Git>https://github.com/GuloLab/GulOS-OSINT</Git>
+    <Website>https://github.com/GuloLab/GulOS-Windows</Website>
+    <Git>https://github.com/GuloLab/GulOS-Windows</Git>
     <FeaturePages>
         <RadioPage DefaultOption="dns-keep" Description="{{page_dns_description}}">
             <Options>

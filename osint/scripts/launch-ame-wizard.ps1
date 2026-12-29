@@ -58,6 +58,13 @@ function Find-AmeWizardBinary {
         return [pscustomobject]@{ File = $hit; Source = 'tools' }
     }
 
+    # 2b. monorepo shared tools\AME-Wizard (parent directory)
+    $sharedToolsDir = Join-Path (Split-Path -Path $repoRoot -Parent) 'tools\AME-Wizard'
+    $hit = Find-MatchingExe -Directory $sharedToolsDir -Patterns $primaryPatterns -Recurse
+    if ($null -ne $hit) {
+        return [pscustomobject]@{ File = $hit; Source = '..\tools\AME-Wizard' }
+    }
+
     # 3. %USERPROFILE%\Downloads (top-level + 1 level inside *AME* folders)
     $downloadsDir = Join-Path $env:USERPROFILE 'Downloads'
     if (Test-Path -LiteralPath $downloadsDir) {

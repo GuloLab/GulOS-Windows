@@ -1,0 +1,12 @@
+---
+title: Optional Lightweight Essentials
+description: Installs user-selected lightweight utilities via winget or SHA-256 verified GitHub release.
+privilege: TrustedInstaller
+actions:
+  - !powerShell: {command: '.\scripts\04-install-apps.ps1 -App 7Zip', exeDir: true, runas: currentUserElevated, option: 'app-7zip'}
+  - !powerShell: {command: '.\scripts\04-install-apps.ps1 -App SumatraPDF', exeDir: true, runas: currentUserElevated, option: 'app-sumatrapdf'}
+  - !powerShell: {command: '.\scripts\04-install-apps.ps1 -App NotepadPP', exeDir: true, runas: currentUserElevated, option: 'app-notepadpp'}
+  - !powerShell: {command: '.\scripts\04-install-apps.ps1 -App WizTree', exeDir: true, runas: currentUserElevated, option: 'app-wiztree'}
+  - !powerShell: {command: '.\scripts\04-install-apps.ps1 -App VLC', exeDir: true, runas: currentUserElevated, option: 'app-vlc'}
+  - !powerShell: {command: '.\scripts\04-install-apps.ps1 -App mpv', exeDir: true, runas: currentUserElevated, option: 'app-mpv'}
+  - !powerShell: {command: '.\scripts\04-install-apps.ps1 -App CROW', exeDir: true, runas: currentUserElevated, option: 'app-crow'}
