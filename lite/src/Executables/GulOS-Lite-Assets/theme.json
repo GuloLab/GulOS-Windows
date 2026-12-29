@@ -1,0 +1,12 @@
+{
+  "name": "GulOS LITE — Ardoise & Vert Menthe",
+  "status": "official-DA-prop3-vigilance-legere",
+  "bgNight": "#0F1419",
+  "panelDark": "#182028",
+  "btnSlate": "#22303C",
+  "btnHover": "#3B5164",
+  "accent": "#34D399",
+  "accentSecondary": "#6EE7B7",
+  "textPrimary": "#F8FAFC",
+  "textMuted": "#99EACB"
+}

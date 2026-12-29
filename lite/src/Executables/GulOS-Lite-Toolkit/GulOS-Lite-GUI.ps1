@@ -70,17 +70,20 @@ $xaml = @'
 
     <!-- Header -->
     <DockPanel Grid.Row="0" Margin="0,0,0,14">
-      <StackPanel Orientation="Vertical" DockPanel.Dock="Left">
-        <StackPanel Orientation="Horizontal">
-          <TextBlock x:Name="TxtTitle" Text="GulOS Lite Toolkit" FontSize="22" FontWeight="Bold" Foreground="#F1F5F9"/>
-          <Border Background="#182028" BorderBrush="#34D399" BorderThickness="1" CornerRadius="4" Padding="7,2" Margin="10,4,0,4" VerticalAlignment="Center">
-            <TextBlock x:Name="TxtVersion" Text="v0.1.0" FontSize="11" FontWeight="SemiBold" Foreground="#34D399"/>
-          </Border>
-          <Border x:Name="BadgeAdmin" Background="#163026" BorderBrush="#34D399" BorderThickness="1" CornerRadius="4" Padding="7,2" Margin="8,4,0,4" VerticalAlignment="Center">
-            <TextBlock x:Name="TxtAdminBadge" Text="ADMIN" FontSize="10.5" FontWeight="Bold" Foreground="#A7F3D0"/>
-          </Border>
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+        <Image x:Name="ImgBrandIcon" Width="42" Height="42" Margin="0,0,12,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Visibility="Collapsed"/>
+        <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="TxtTitle" Text="GulOS Lite Toolkit" FontSize="22" FontWeight="Bold" Foreground="#F1F5F9"/>
+            <Border Background="#182028" BorderBrush="#34D399" BorderThickness="1" CornerRadius="4" Padding="7,2" Margin="10,4,0,4" VerticalAlignment="Center">
+              <TextBlock x:Name="TxtVersion" Text="v0.1.0" FontSize="11" FontWeight="SemiBold" Foreground="#34D399"/>
+            </Border>
+            <Border x:Name="BadgeAdmin" Background="#163026" BorderBrush="#34D399" BorderThickness="1" CornerRadius="4" Padding="7,2" Margin="8,4,0,4" VerticalAlignment="Center">
+              <TextBlock x:Name="TxtAdminBadge" Text="ADMIN" FontSize="10.5" FontWeight="Bold" Foreground="#A7F3D0"/>
+            </Border>
+          </StackPanel>
+          <TextBlock x:Name="TxtSubtitle" Text="" FontSize="12.5" Foreground="#94A3B8" Margin="0,2,0,0"/>
         </StackPanel>
-        <TextBlock x:Name="TxtSubtitle" Text="" FontSize="12.5" Foreground="#94A3B8" Margin="0,2,0,0"/>
       </StackPanel>
 
       <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -159,6 +162,7 @@ $xaml = @'
 $reader = New-Object System.Xml.XmlNodeReader([xml]$xaml)
 $window = [Windows.Markup.XamlReader]::Load($reader)
 
+$ImgBrandIcon  = $window.FindName('ImgBrandIcon')
 $TxtTitle      = $window.FindName('TxtTitle')
 $TxtVersion    = $window.FindName('TxtVersion')
 $BadgeAdmin    = $window.FindName('BadgeAdmin')
@@ -191,6 +195,26 @@ $PanelApps     = $window.FindName('PanelApps')
 
 $window.Title = $script:str.app_title
 $TxtTitle.Text = $script:str.app_title
+try {
+    $icoPath = Join-Path (Get-LiteAssetsPath) 'icon.ico'
+    if (Test-Path -LiteralPath $icoPath) {
+        $icoUri = New-Object System.Uri($icoPath)
+        $decoder = [System.Windows.Media.Imaging.BitmapDecoder]::Create(
+            $icoUri,
+            [System.Windows.Media.Imaging.BitmapCreateOptions]::None,
+            [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+        )
+        $bestFrame = $decoder.Frames | Sort-Object -Property PixelWidth -Descending | Select-Object -First 1
+        if ($null -ne $bestFrame) {
+            $bestFrame.Freeze()
+            $window.Icon = $bestFrame
+            if ($null -ne $ImgBrandIcon) {
+                $ImgBrandIcon.Source = $bestFrame
+                $ImgBrandIcon.Visibility = [System.Windows.Visibility]::Visible
+            }
+        }
+    }
+} catch { }
 $TxtVersion.Text = ("v{0}" -f $script:ver)
 $TxtSubtitle.Text = $script:str.app_subtitle
 $BtnElevate.Content = $script:str.btn_elevate
