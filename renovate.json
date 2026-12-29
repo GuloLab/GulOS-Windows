@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>GuloLab/GuloLab//renovate/default"],
+  "packageRules": [
+    {
+      "description": "Utilisée seulement par release.yml, que la CI de PR n'exerce pas",
+      "matchPackageNames": ["softprops/action-gh-release"],
+      "automerge": false
+    }
+  ]
+}
