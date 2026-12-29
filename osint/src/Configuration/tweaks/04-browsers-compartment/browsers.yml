@@ -1,0 +1,28 @@
+---
+title: OSINT Browsers (winget)
+description: Installs opt-in compartmented browsers before Edge removal checks.
+actions:
+  - !powerShell:
+      command: '& ".\scripts\04-install-tools.ps1" -Package MullvadBrowser'
+      exeDir: true
+      wait: true
+      runas: currentUserElevated
+      option: 'install-mullvad'
+  - !powerShell:
+      command: '& ".\scripts\04-install-tools.ps1" -Package TorBrowser'
+      exeDir: true
+      wait: true
+      runas: currentUserElevated
+      option: 'install-tor'
+  - !powerShell:
+      command: '& ".\scripts\04-install-tools.ps1" -Package LibreWolf'
+      exeDir: true
+      wait: true
+      runas: currentUserElevated
+      option: 'install-librewolf'
+  - !powerShell:
+      command: '& ".\scripts\04-install-tools.ps1" -Package Firefox'
+      exeDir: true
+      wait: true
+      runas: currentUserElevated
+      option: 'install-firefox'

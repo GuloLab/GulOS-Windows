@@ -1,0 +1,19 @@
+---
+title: Microsoft Edge Management
+description: Debloats Edge via official policies or uninstalls safely if another browser exists. WebView2 preserved.
+actions:
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'DiagnosticData', type: REG_DWORD, data: '0', option: 'edge-debloat'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'PersonalizationReportingEnabled', type: REG_DWORD, data: '0', option: 'edge-debloat'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'HubsSidebarEnabled', type: REG_DWORD, data: '0', option: 'edge-debloat'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'ShoppingAssistantEnabled', type: REG_DWORD, data: '0', option: 'edge-debloat'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'StartupBoostEnabled', type: REG_DWORD, data: '0', option: 'edge-debloat'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'BackgroundModeEnabled', type: REG_DWORD, data: '0', option: 'edge-debloat'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'EdgeCollectionsEnabled', type: REG_DWORD, data: '0', option: 'edge-debloat'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'ShowRecommendationsEnabled', type: REG_DWORD, data: '0', option: 'edge-debloat'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'HideFirstRunExperience', type: REG_DWORD, data: '1', option: 'edge-debloat'}
+
+  - !powerShell:
+      command: '& ".\scripts\04-manage-edge.ps1" -Action Remove'
+      exeDir: true
+      wait: true
+      option: 'edge-remove'

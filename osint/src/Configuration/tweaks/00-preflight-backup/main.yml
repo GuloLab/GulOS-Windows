@@ -1,0 +1,8 @@
+---
+title: Preflight & Baseline Backup
+description: Saves baseline (services, tasks, DNS, MAC, timezone, network profiles, registry) and runs offline audit.
+actions:
+  - !powerShell:
+      command: '& ".\scripts\00-preflight-backup.ps1"'
+      exeDir: true
+      wait: true

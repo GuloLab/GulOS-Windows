@@ -1,0 +1,7 @@
+---
+title: Telemetry & AI Removal
+description: Removes non-essential Windows telemetry, CEIP, ads, suggestions, Copilot, Recall and Widgets.
+actions:
+  - !task: {path: 'tweaks\01-telemetry\policies.yml'}
+  - !task: {path: 'tweaks\01-telemetry\tasks.yml'}
+  - !task: {path: 'tweaks\01-telemetry\ads-ai.yml'}

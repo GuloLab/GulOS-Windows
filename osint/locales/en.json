@@ -1,0 +1,95 @@
+{
+  "short_description": "Legal OSINT & OPSEC Win11 24H2-26H2 playbook with full toolkit.",
+  "description": "GulOS OSINT hardens Windows 11 (24H2/25H2/26H2, Home & Pro) for lawful open-source intelligence and privacy research. Keeps Defender, Firewall, SmartScreen, UAC and VBS active by default, adds anti-leak network options, optional OSINT tools via winget, and a comprehensive reversible GulOS OSINT Toolkit.",
+  "details": "Honest OPSEC: reduces local OS noise and accidental leaks, but does not replace Whonix, Tails or disposable Linux VMs against high-tier threats. Creates an immutable baseline backup in C:\\ProgramData\\GulOS-OSINT\\Backups\\baseline before changing anything. MAC spoofing and VPN Kill-Switch are never forced at install; toggle them safely anytime in the Toolkit.",
+
+  "page_dns_description": "Encrypted DNS (DoH) for active physical DHCP.",
+  "opt_dns_keep": "Keep current DNS (recommended)",
+  "opt_dns_mullvad": "Mullvad DoH (no logs, ad-blocking)",
+  "opt_dns_quad9": "Quad9 DoH (9.9.9.9 — anti-malware)",
+  "opt_dns_cloudflare": "Cloudflare DoH (1.1.1.1 — fast)",
+
+  "page_netopsec1_description": "Local network & Wi-Fi hardening (opt-in).",
+  "opt_net_profile_public": "Set network profiles to Public",
+  "opt_wifi_mac_random": "Enable Wi-Fi MAC randomization",
+  "opt_disable_netbios": "Disable NetBIOS over TCP/IP",
+  "opt_disable_mdns": "Disable Windows mDNS resolution",
+
+  "page_netopsec2_description": "IPv6, UTC timezone and local privacy options.",
+  "page_netopsec2_bottomline": "MAC spoof & Kill-Switch are toggled in Toolkit.",
+  "opt_disable_ipv6": "Disable IPv6 (IPv4-only VPNs)",
+  "opt_tz_utc": "Set system timezone to UTC",
+  "opt_disable_location_sync": "Disable location & cloud sync",
+
+  "page_browsers_description": "OSINT browsers via winget (before Edge check).",
+  "opt_install_mullvad": "Mullvad Browser (anti-fingerprint)",
+  "opt_install_tor": "Tor Browser (official Tor Project)",
+  "opt_install_librewolf": "LibreWolf (hardened Firefox)",
+  "opt_install_firefox": "Mozilla Firefox (isolated profiles)",
+
+  "page_edge_description": "Microsoft Edge — WebView2 Runtime is preserved.",
+  "page_edge_topline": "Microsoft Edge handling",
+  "page_edge_bottomline": "Aborts if no other browser is installed.",
+  "opt_edge_debloat": "Keep & debloat Edge (recommended)",
+  "opt_edge_remove": "Uninstall Edge (if other browser)",
+
+  "page_onedrive_description": "OneDrive handling — personal files stay safe.",
+  "page_onedrive_bottomline": "Keep untouched if your folders are synced.",
+  "opt_onedrive_keep": "Keep OneDrive untouched (recommended)",
+  "opt_onedrive_no_autostart": "Disable OneDrive autostart only",
+  "opt_onedrive_remove": "Uninstall OneDrive (keep files)",
+
+  "page_nettools1_description": "VPN clients & encrypted containers (winget).",
+  "opt_tool_wireguard": "WireGuard (open-source VPN client)",
+  "opt_tool_mullvadvpn": "Mullvad VPN client",
+  "opt_tool_protonvpn": "Proton VPN client (open-source)",
+  "opt_tool_veracrypt": "VeraCrypt (encrypted containers)",
+
+  "page_nettools2_description": "PGP, password vault & network tools (winget).",
+  "opt_tool_gpg4win": "Gpg4win / Kleopatra (PGP)",
+  "opt_tool_keepassxc": "KeePassXC (local encrypted vault)",
+  "opt_tool_wireshark": "Wireshark (packet capture)",
+  "opt_tool_nmap": "Nmap (authorized diagnostics)",
+
+  "page_invtools1_description": "Metadata, notes & archives (1/3, winget).",
+  "page_invtools1_bottomline": "Isolated Python venv is inside the Toolkit.",
+  "opt_tool_exiftool": "ExifTool (metadata audit)",
+  "opt_tool_obsidian": "Obsidian (local Markdown notes)",
+  "opt_tool_7zip": "7-Zip (encrypted archives)",
+
+  "page_invtools2_description": "Capture, Python/Git & media (2/3, opt-in).",
+  "page_invtools2_bottomline": "Requires internet (skipped if offline).",
+  "opt_tool_crow": "CROW (capture & redact — GuloLab)",
+  "opt_tool_python_git": "Python 3.12 + Git (OSINT venv)",
+  "opt_tool_ytdlp_ffmpeg": "yt-dlp + FFmpeg (media archiving)",
+
+  "page_invtools3_description": "CLI search, hex editor & diff (3/3, winget).",
+  "page_invtools3_bottomline": "Lawful offline analysis. Managed in Toolkit.",
+  "opt_tool_jq_ripgrep": "jq + ripgrep (JSON/log search)",
+  "opt_tool_hxd": "HxD (hex editor)",
+  "opt_tool_winmerge": "WinMerge (visual diff)",
+
+  "page_optapps_description": "Optional Microsoft apps to remove (opt-in).",
+  "opt_remove_clipchamp": "Remove Clipchamp",
+  "opt_remove_teams": "Remove Microsoft Teams",
+  "opt_remove_outlook": "Remove New Outlook for Windows",
+  "opt_remove_phonelink": "Remove Phone Link & Cross-Device",
+
+  "page_sysui_description": "Fast Startup & taskbar tweaks (enabled).",
+  "page_sysui_topline": "Recommended system settings",
+  "page_sysui_bottomline": "Backed up & reversible anytime in Toolkit.",
+  "opt_fast_startup_off": "Disable Fast Startup (clean boot)",
+  "opt_ui_taskbar_end_task": "Right-click 'End task' (native Win11)",
+
+  "page_services_description": "Optional peripheral services (reversible).",
+  "page_services_bottomline": "Keep enabled if you use these features.",
+  "opt_disable_printing": "Disable Print Spooler (Spooler)",
+  "opt_disable_bluetooth": "Disable Bluetooth Support (bthserv)",
+  "opt_disable_wsearch": "Disable Windows Search (WSearch)",
+
+  "page_brand_description": "Optional GulOS OSINT theme (Cobalt & Cyan).",
+  "page_brand_bottomline": "Reversible via Toolkit or Restore Baseline.",
+  "opt_brand_wallpaper": "OSINT wallpaper (Auto FHD→32:9)",
+  "opt_brand_lockscreen": "OSINT lockscreen (Auto FHD→32:9)",
+  "opt_brand_accent": "Dark mode + Cyan-Glacier (#18E8F5)"
+}

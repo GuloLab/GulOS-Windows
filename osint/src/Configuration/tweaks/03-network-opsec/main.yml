@@ -1,0 +1,46 @@
+---
+title: Network Anti-Leak Hardening
+description: LLMNR, WPAD, Wi-Fi Sense, Remote Assistance off by default; optional Public profile, NetBIOS, mDNS, IPv6, Wi-Fi MAC randomization and DoH.
+actions:
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient', value: 'EnableMulticast', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad', value: 'WpadOverride', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WcmSvc\wifinetworkmanager\config', value: 'AutoConnectAllowedOEM', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Remote Assistance', value: 'fAllowToGetHelp', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters', value: 'EnableMDNS', type: REG_DWORD, data: '0', option: 'disable-mdns'}
+
+  - !powerShell:
+      command: '& ".\scripts\03-network-opsec.ps1" -Mode PublicProfile'
+      exeDir: true
+      wait: true
+      option: 'net-profile-public'
+  - !powerShell:
+      command: '& ".\scripts\03-network-opsec.ps1" -Mode WifiMacRandom'
+      exeDir: true
+      wait: true
+      option: 'wifi-mac-random'
+  - !powerShell:
+      command: '& ".\scripts\03-network-opsec.ps1" -Mode DisableNetBIOS'
+      exeDir: true
+      wait: true
+      option: 'disable-netbios'
+  - !powerShell:
+      command: '& ".\scripts\03-network-opsec.ps1" -Mode DisableIPv6'
+      exeDir: true
+      wait: true
+      option: 'disable-ipv6'
+
+  - !powerShell:
+      command: '& ".\scripts\03-network-opsec.ps1" -Mode DoH -Provider Mullvad'
+      exeDir: true
+      wait: true
+      option: 'dns-mullvad'
+  - !powerShell:
+      command: '& ".\scripts\03-network-opsec.ps1" -Mode DoH -Provider Quad9'
+      exeDir: true
+      wait: true
+      option: 'dns-quad9'
+  - !powerShell:
+      command: '& ".\scripts\03-network-opsec.ps1" -Mode DoH -Provider Cloudflare'
+      exeDir: true
+      wait: true
+      option: 'dns-cloudflare'

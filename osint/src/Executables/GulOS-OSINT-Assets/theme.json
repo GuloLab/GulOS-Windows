@@ -1,0 +1,12 @@
+{
+  "name": "GulOS OSINT — Cobalt-Petrole & Cyan-Glacier",
+  "status": "official-DA-prop5-optique-polaire",
+  "bgNight": "#071118",
+  "panelDark": "#0D2536",
+  "btnSlate": "#1B3F59",
+  "btnHover": "#37607A",
+  "accent": "#18E8F5",
+  "accentSecondary": "#6FF7FF",
+  "textPrimary": "#F8FAFC",
+  "textMuted": "#91F2F9"
+}

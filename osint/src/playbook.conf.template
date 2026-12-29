@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Playbook>
+    <Name>GulOS OSINT</Name>
+    <Username>GuloLab</Username>
+    <Title>GulOS OSINT</Title>
+    <ShortDescription>{{short_description}}</ShortDescription>
+    <Description>{{description}}</Description>
+    <Details>{{details}}</Details>
+    <ProgressText>Applying GulOS OSINT Playbook...</ProgressText>
+    <Version>0.2.0</Version>
+    <UniqueId>9e4f2c18-7b3a-4d92-8e15-3c6a9f0d42b1</UniqueId>
+    <SupportedBuilds>
+        <string>26100</string>
+        <string>26200</string>
+        <string>26300</string>
+    </SupportedBuilds>
+    <Requirements>
+        <Requirement>DefenderToggled</Requirement>
+        <Requirement>NoPendingUpdates</Requirement>
+    </Requirements>
+    <Website>https://github.com/GuloLab/GulOS-OSINT</Website>
+    <Git>https://github.com/GuloLab/GulOS-OSINT</Git>
+    <FeaturePages>
+        <RadioPage DefaultOption="dns-keep" Description="{{page_dns_description}}">
+            <Options>
+                <RadioOption>
+                    <Text>{{opt_dns_keep}}</Text>
+                    <Name>dns-keep</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_dns_mullvad}}</Text>
+                    <Name>dns-mullvad</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_dns_quad9}}</Text>
+                    <Name>dns-quad9</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_dns_cloudflare}}</Text>
+                    <Name>dns-cloudflare</Name>
+                </RadioOption>
+            </Options>
+        </RadioPage>
+
+        <CheckboxPage Description="{{page_netopsec1_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_net_profile_public}}</Text>
+                    <Name>net-profile-public</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_wifi_mac_random}}</Text>
+                    <Name>wifi-mac-random</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_netbios}}</Text>
+                    <Name>disable-netbios</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_mdns}}</Text>
+                    <Name>disable-mdns</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_netopsec2_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_ipv6}}</Text>
+                    <Name>disable-ipv6</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tz_utc}}</Text>
+                    <Name>tz-utc</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_location_sync}}</Text>
+                    <Name>disable-location-sync</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_netopsec2_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_browsers_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_install_mullvad}}</Text>
+                    <Name>install-mullvad</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_install_tor}}</Text>
+                    <Name>install-tor</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_install_librewolf}}</Text>
+                    <Name>install-librewolf</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_install_firefox}}</Text>
+                    <Name>install-firefox</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <RadioPage DefaultOption="edge-debloat" Description="{{page_edge_description}}">
+            <TopLine Text="{{page_edge_topline}}" />
+            <Options>
+                <RadioOption>
+                    <Text>{{opt_edge_debloat}}</Text>
+                    <Name>edge-debloat</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_edge_remove}}</Text>
+                    <Name>edge-remove</Name>
+                </RadioOption>
+            </Options>
+            <BottomLine Text="{{page_edge_bottomline}}" />
+        </RadioPage>
+
+        <RadioPage DefaultOption="onedrive-keep" Description="{{page_onedrive_description}}">
+            <Options>
+                <RadioOption>
+                    <Text>{{opt_onedrive_keep}}</Text>
+                    <Name>onedrive-keep</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_onedrive_no_autostart}}</Text>
+                    <Name>onedrive-no-autostart</Name>
+                </RadioOption>
+                <RadioOption>
+                    <Text>{{opt_onedrive_remove}}</Text>
+                    <Name>onedrive-remove</Name>
+                </RadioOption>
+            </Options>
+            <BottomLine Text="{{page_onedrive_bottomline}}" />
+        </RadioPage>
+
+        <CheckboxPage Description="{{page_nettools1_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_wireguard}}</Text>
+                    <Name>tool-wireguard</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_mullvadvpn}}</Text>
+                    <Name>tool-mullvadvpn</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_protonvpn}}</Text>
+                    <Name>tool-protonvpn</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_veracrypt}}</Text>
+                    <Name>tool-veracrypt</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_nettools2_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_gpg4win}}</Text>
+                    <Name>tool-gpg4win</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_keepassxc}}</Text>
+                    <Name>tool-keepassxc</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_wireshark}}</Text>
+                    <Name>tool-wireshark</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_nmap}}</Text>
+                    <Name>tool-nmap</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_invtools1_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_exiftool}}</Text>
+                    <Name>tool-exiftool</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_obsidian}}</Text>
+                    <Name>tool-obsidian</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_7zip}}</Text>
+                    <Name>tool-7zip</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_invtools1_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_invtools2_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_crow}}</Text>
+                    <Name>tool-crow</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_python_git}}</Text>
+                    <Name>tool-python-git</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_ytdlp_ffmpeg}}</Text>
+                    <Name>tool-ytdlp-ffmpeg</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_invtools2_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_invtools3_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_jq_ripgrep}}</Text>
+                    <Name>tool-jq-ripgrep</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_hxd}}</Text>
+                    <Name>tool-hxd</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_tool_winmerge}}</Text>
+                    <Name>tool-winmerge</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_invtools3_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_optapps_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_clipchamp}}</Text>
+                    <Name>remove-clipchamp</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_teams}}</Text>
+                    <Name>remove-teams</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_outlook}}</Text>
+                    <Name>remove-outlook</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_remove_phonelink}}</Text>
+                    <Name>remove-phonelink</Name>
+                </CheckboxOption>
+            </Options>
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_sysui_description}}">
+            <TopLine Text="{{page_sysui_topline}}" />
+            <Options>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_fast_startup_off}}</Text>
+                    <Name>fast-startup-off</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="true">
+                    <Text>{{opt_ui_taskbar_end_task}}</Text>
+                    <Name>ui-taskbar-end-task</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_sysui_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_services_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_printing}}</Text>
+                    <Name>disable-printing</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_bluetooth}}</Text>
+                    <Name>disable-bluetooth</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_disable_wsearch}}</Text>
+                    <Name>disable-wsearch</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_services_bottomline}}" />
+        </CheckboxPage>
+
+        <CheckboxPage Description="{{page_brand_description}}">
+            <Options>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_brand_wallpaper}}</Text>
+                    <Name>brand-wallpaper</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_brand_lockscreen}}</Text>
+                    <Name>brand-lockscreen</Name>
+                </CheckboxOption>
+                <CheckboxOption IsChecked="false">
+                    <Text>{{opt_brand_accent}}</Text>
+                    <Name>brand-accent</Name>
+                </CheckboxOption>
+            </Options>
+            <BottomLine Text="{{page_brand_bottomline}}" />
+        </CheckboxPage>
+    </FeaturePages>
+</Playbook>
