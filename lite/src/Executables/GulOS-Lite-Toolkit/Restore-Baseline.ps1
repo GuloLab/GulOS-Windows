@@ -23,6 +23,17 @@ function ConvertTo-RegDWordInt32 {
     return [BitConverter]::ToInt32($bytes, 0)
 }
 
+function Read-GulOSJsonArray {
+    param([Parameter(Mandatory = $true)][string]$Path)
+    $raw = Get-Content -LiteralPath $Path -Raw -Encoding UTF8
+    if ([string]::IsNullOrWhiteSpace($raw)) { return }
+    $parsed = $raw | ConvertFrom-Json
+    if ($null -eq $parsed) { return }
+    foreach ($item in $parsed) {
+        if ($null -ne $item) { $item }
+    }
+}
+
 function Restore-RegistryGroup {
     param([Parameter(Mandatory = $true)][ValidateSet('Registry', 'Appearance')][string]$Group)
     $jsonFile = Join-Path $baselineDir 'registry-values.json'
@@ -30,7 +41,7 @@ function Restore-RegistryGroup {
         $problems.Add("Missing baseline file: $jsonFile") | Out-Null
         return
     }
-    $items = @(Get-Content -LiteralPath $jsonFile -Raw -Encoding UTF8 | ConvertFrom-Json)
+    $items = @(Read-GulOSJsonArray -Path $jsonFile)
     $restored = 0
     foreach ($it in $items) {
         if ((Get-GulOSRegistryTargetGroup -Path ([string]$it.Path) -Name ([string]$it.Name)) -ne $Group) { continue }
@@ -46,7 +57,7 @@ function Restore-RegistryGroup {
 function Restore-Services {
     $file = Join-Path $baselineDir 'services.json'
     if (-not (Test-Path -LiteralPath $file)) { $problems.Add("Missing $file") | Out-Null; return }
-    $svcs = @(Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json)
+    $svcs = @(Read-GulOSJsonArray -Path $file)
     foreach ($s in $svcs) {
         if (-not (Get-Service -Name $s.Name -ErrorAction SilentlyContinue)) { continue }
         $mode = switch ($s.StartMode) {
@@ -72,7 +83,7 @@ function Restore-Services {
 function Restore-Tasks {
     $file = Join-Path $baselineDir 'tasks.json'
     if (-not (Test-Path -LiteralPath $file)) { return }
-    $tasks = @(Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json)
+    $tasks = @(Read-GulOSJsonArray -Path $file)
     foreach ($t in $tasks) {
         try {
             if ($t.State -eq 'Ready') {
@@ -90,7 +101,7 @@ function Restore-Tasks {
 function Restore-Dns {
     $file = Join-Path $baselineDir 'dns.json'
     if (-not (Test-Path -LiteralPath $file)) { return }
-    $entries = @(Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json)
+    $entries = @(Read-GulOSJsonArray -Path $file)
     $adapters = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue)
     foreach ($e in $entries) {
         $ad = $adapters | Where-Object { $_.InterfaceGuid -eq $e.InterfaceGuid } | Select-Object -First 1

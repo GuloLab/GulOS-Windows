@@ -113,10 +113,32 @@ $script:GulOSInstallLog = Join-Path $script:GulOSLogsDir 'install.log'
     Assert-True ($ok -and $sum -is [string] -and -not (Test-Path -LiteralPath "$goodDir.partial")) 'Atomic backup writes 5 valid JSON files and removes .partial'
 }
 
-# 5. Pure ASCII check across all .ps1 and .vbs files
+# 7. Regression tests for PowerShell 5.1 ConvertFrom-Json array unwrapping
+& {
+    Invoke-Expression (Get-ScriptFunctionText -Path (Join-Path $toolkitDir 'Restore-Baseline.ps1') -Name 'Read-GulOSJsonArray')
+    $jsonCases = @(
+        @{ Name = 'empty';  Content = '[]';                                           ExpectedCount = 0; Check = $null },
+        @{ Name = 'one';    Content = '[{"Name":"DiagTrack"}]';                       ExpectedCount = 1; Check = 'DiagTrack' },
+        @{ Name = 'two';    Content = '[{"Name":"DiagTrack"},{"Name":"WSearch"}]';    ExpectedCount = 2; Check = 'WSearch' },
+        @{ Name = 'single'; Content = '{"Name":"Single"}';                            ExpectedCount = 1; Check = 'Single' }
+    )
+    foreach ($jc in $jsonCases) {
+        $jf = Join-Path $tmpRoot ("json-case-{0}.json" -f $jc.Name)
+        [IO.File]::WriteAllText($jf, $jc.Content, (New-Object System.Text.UTF8Encoding($false)))
+        $res = @(Read-GulOSJsonArray -Path $jf)
+        $valOk = ($null -eq $jc.Check) -or ($res.Count -eq $jc.ExpectedCount -and $res[$jc.ExpectedCount - 1].Name -eq $jc.Check)
+        Assert-True ($res.Count -eq $jc.ExpectedCount -and $valOk) ("Read-GulOSJsonArray handles '{0}' JSON (count={1})" -f $jc.Name, $res.Count)
+    }
+}
+$wrappedJsonHits = @(Get-ChildItem -Path (Join-Path $repoRoot 'src') -Filter '*.ps1' -Recurse | Where-Object {
+    [IO.File]::ReadAllText($_.FullName) -match '@\([^\r\n]*ConvertFrom-Json'
+} | ForEach-Object { $_.Name })
+Assert-True ($wrappedJsonHits.Count -eq 0) ("No @(... ConvertFrom-Json) double-wrap in lite/src (offenders: {0})" -f ($wrappedJsonHits -join ', '))
+
+# 8. Pure ASCII check across all .ps1 and .vbs files
 $nonAscii = @(Get-ChildItem -Path $repoRoot -Include '*.ps1', '*.vbs' -Recurse | Where-Object { [IO.File]::ReadAllText($_.FullName) -match '[^\x00-\x7F]' } | ForEach-Object { $_.Name })
 Assert-True ($nonAscii.Count -eq 0) ("All .ps1 and .vbs files are pure ASCII (offenders: {0})" -f ($nonAscii -join ', '))
 
-# 6. Preflight halt check
+# 9. Preflight halt check
 $pfYml = Get-Content -LiteralPath (Join-Path $repoRoot 'src\Configuration\tweaks\00-preflight-backup\main.yml') -Raw
 Assert-True ($pfYml -match "handleExitCodes:\s*\{'!0':\s*halt\}") 'Preflight failure halts the playbook'

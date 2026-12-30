@@ -267,6 +267,27 @@ try {
     $idxTools = $mainYml.IndexOf('tweaks\05-osint-suite\main.yml')
     $idxNet = $mainYml.IndexOf('tweaks\03-network-opsec\main.yml')
     Assert-True ($idxBrowsers -ge 0 -and $idxTools -gt $idxBrowsers -and $idxNet -gt $idxTools) 'main.yml runs browsers and OSINT suite before network hardening'
+
+    # PowerShell 5.1 ConvertFrom-Json array unwrapping regression checks
+    $dt3 = $null; $dp3 = $null
+    $dAst = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $repoRoot 'src\Executables\GulOS-OSINT-Toolkit\Toolkit-Dialogs.ps1'), [ref]$dt3, [ref]$dp3)
+    $arrFn = $dAst.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'ConvertFrom-JsonArray' }, $true)
+    Assert-True ($null -ne $arrFn) 'ConvertFrom-JsonArray found in Toolkit-Dialogs.ps1'
+    if ($null -ne $arrFn) {
+        Invoke-Expression $arrFn.Extent.Text
+        $rEmpty = @(ConvertFrom-JsonArray -Json '[]')
+        $rOne = @(ConvertFrom-JsonArray -Json '["Mullvad"]')
+        $rTwo = @(ConvertFrom-JsonArray -Json '["Mullvad","Tor"]')
+        $rObj = @(ConvertFrom-JsonArray -Json '{"Name":"Eth0"}')
+        Assert-True ($rEmpty.Count -eq 0) ("ConvertFrom-JsonArray handles '[]' (count={0})" -f $rEmpty.Count)
+        Assert-True ($rOne.Count -eq 1 -and $rOne[0] -eq 'Mullvad') ("ConvertFrom-JsonArray handles single-item array (count={0})" -f $rOne.Count)
+        Assert-True ($rTwo.Count -eq 2 -and $rTwo[0] -eq 'Mullvad' -and $rTwo[1] -eq 'Tor') ("ConvertFrom-JsonArray handles multi-item array (count={0})" -f $rTwo.Count)
+        Assert-True ($rObj.Count -eq 1 -and $rObj[0].Name -eq 'Eth0') ("ConvertFrom-JsonArray handles single object (count={0})" -f $rObj.Count)
+    }
+    $wrappedHits = @(Get-ChildItem -Path (Join-Path $repoRoot 'src') -Filter '*.ps1' -Recurse | Where-Object {
+        [IO.File]::ReadAllText($_.FullName) -match '@\([^\r\n]*ConvertFrom-Json\b'
+    } | ForEach-Object { $_.Name })
+    Assert-True ($wrappedHits.Count -eq 0) ("No @(... ConvertFrom-Json) double-wrap in osint/src (offenders: {0})" -f ($wrappedHits -join ', '))
 } finally {
     if (Test-Path -LiteralPath $tmpRoot) { Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }
 }
