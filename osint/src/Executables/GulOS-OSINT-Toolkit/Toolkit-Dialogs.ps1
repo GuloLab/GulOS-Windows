@@ -13,6 +13,16 @@ function Remove-ConsoleNoise {
     return $clean
 }
 
+function ConvertFrom-JsonArray {
+    param([string]$Json)
+    if ([string]::IsNullOrWhiteSpace($Json)) { return }
+    $parsed = $Json | ConvertFrom-Json
+    if ($null -eq $parsed) { return }
+    foreach ($item in $parsed) {
+        if ($null -ne $item) { $item }
+    }
+}
+
 function New-ModalStyleButton {
     param(
         [string]$Text,
@@ -703,7 +713,7 @@ function Show-OsintMacDialog {
     if ([string]::IsNullOrWhiteSpace($PreviewPath)) {
         $json = Invoke-SilentScriptSync -ScriptPath $scriptPath -Arguments '-Action ListAdapters -NoPrompt'
         try {
-            $rows = @($json | ConvertFrom-Json)
+            $rows = @(ConvertFrom-JsonArray -Json $json)
             foreach ($r in $rows) {
                 [void]$cmbAd.Items.Add([string]$r.Name)
                 $m.Log.AppendText(("{0,-14} Status={1,-6} Current={2}  Origin={3}`r`n" -f $r.Name, $r.Status, $r.Current, $r.Origin))
@@ -983,7 +993,7 @@ function Show-OsintBrowserDialog {
     if ([string]::IsNullOrWhiteSpace($PreviewPath)) {
         $json = Invoke-SilentScriptSync -ScriptPath $scriptPath -Arguments '-ListBrowsers -NoPrompt'
         try {
-            foreach ($bn in @($json | ConvertFrom-Json)) { [void]$cmbBr.Items.Add([string]$bn) }
+            foreach ($bn in @(ConvertFrom-JsonArray -Json $json)) { [void]$cmbBr.Items.Add([string]$bn) }
             if ($cmbBr.Items.Count -gt 0) { $cmbBr.SelectedIndex = 0 }
             else { $m.Log.Text = $Strings.dlg_msg_no_browser }
         } catch { }
