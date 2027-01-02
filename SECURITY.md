@@ -18,3 +18,4 @@ AME Wizard's TrustedUninstaller engine requires temporarily disabling **Windows 
 If you discover a security weakness, unsafe registry change, privilege issue, or destructive edge case in GulOS FOR WINDOWS Playbook:
 - Please open a private security advisory on GitHub (`GuloLab/GulOS-Windows` -> **Security** -> **Report a vulnerability**) when possible.
 - Otherwise, open an issue without posting sensitive personal credentials or exploit material.
+- You can also write directly to [gulos@gulolab.fr](mailto:gulos@gulolab.fr).

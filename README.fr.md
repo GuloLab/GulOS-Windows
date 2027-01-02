@@ -27,5 +27,8 @@ powershell -STA -NoProfile -ExecutionPolicy Bypass -File .\osint\tests\Run-Tests
 
 Les archives `.apbx` (EN et FR) ainsi que `SHA256SUMS.txt` sont générés dans `<edition>\dist\`.
 
+## Assistance
+Une question, un problème ? Écrivez à [gulos@gulolab.fr](mailto:gulos@gulolab.fr) ou [ouvrez un ticket](https://github.com/GuloLab/GulOS-Windows/issues).
+
 ## Licence
 MIT — voir [LICENSE](LICENSE).

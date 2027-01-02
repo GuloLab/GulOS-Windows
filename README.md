@@ -30,5 +30,8 @@ Each suite outputs EN and FR `.apbx` archives + `SHA256SUMS.txt` into `<edition>
 ## Third-Party Binaries
 AME Wizard / AME Beta is **not** redistributed in this repository. Place your local executable inside `tools\AME-Wizard\` (gitignored) and download it only from the official Ameliorated website.
 
+## Support
+A question or a problem? Write to [gulos@gulolab.fr](mailto:gulos@gulolab.fr) or [open an issue](https://github.com/GuloLab/GulOS-Windows/issues).
+
 ## License
 MIT — see [LICENSE](LICENSE).
